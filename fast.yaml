@@ -150,7 +150,7 @@ proxies:
   type: hysteria2
   udp: true
 - auth: 2c11e026-9a44-47f4-9232-712c7a5288ce
-  name: 🇺🇸 美国 | USA 4
+  name: 🇺🇸 美国 | USA 6
   obfs: salamander
   obfs-password: QDubtywIPbBBrO05cbzysuqjcsQf66JE
   password: 2c11e026-9a44-47f4-9232-712c7a5288ce
@@ -182,22 +182,21 @@ proxies:
   sni: 91.211.27.231
   tls: false
   type: hysteria2
-- name: '🇺🇸 美国 | USA #4'
-  obfs: salamander
-  obfs-password: salamander
-  password: 2c11e026-9a44-47f4-9232-712c7a5288ce
-  port: 8443
-  server: 179.254.186.152
-  skip-cert-verify: true
-  sni: portal-702s5.tokmods.top
-  tls: false
-  type: hysteria2
 - name: 🚹97@v2ray_configs_pools
   password: 2c366360-0333-4738-9423-6d5b378e3594
   port: 443
   server: 108.181.9.242
   skip-cert-verify: true
   sni: iosapps.itunes.apple.com
+  tls: false
+  type: hysteria2
+- name: 🇹🇷240403 | ⚡️Telegram = t.me/S...
+  obfs: salamander
+  obfs-password: 7922smqtd5qm70fu
+  password: 2gwalu0gd9ohznsz
+  port: 2098
+  server: tr.trapxan.ir
+  sni: tr.trapxan.ir
   tls: false
   type: hysteria2
 - name: 🪔2@oneclickvpnkeys
@@ -238,7 +237,7 @@ proxies:
   sni: fiproxy1.lockdwn.com
   tls: false
   type: hysteria2
-- name: '@v2ray_phoenix'
+- name: '@EXPRESSVPN_420'
   obfs: salamander
   obfs-password: ovhugc2itg9w5jyx
   password: 71rv8razg7dylovi
@@ -256,24 +255,6 @@ proxies:
   server: 216.73.157.142
   skip-cert-verify: false
   sni: 216.73.157.142
-  tls: false
-  type: hysteria2
-- auth: 7e68e32f-8015-4f37-9082-70e8b0b58043
-  fingerprint: 89:61:86:FE:B2:0C:B7:40:31:87:A4:5F:F3:BD:5D:DC:8B:FB:DD:41:9D:77:9D:55:D7:86:18:9D:36:73:1A:69
-  name: '🇰🇷 韩国 | KOR #1'
-  password: 7e68e32f-8015-4f37-9082-70e8b0b58043
-  port: 443
-  server: 3.36.109.24
-  skip-cert-verify: true
-  sni: www.bing.com
-  tls: false
-  type: hysteria2
-- name: '@VPsave'
-  password: 8b1faf91-b14b-49fb-8b48-5e836d1969ce
-  port: 51000
-  server: 192.9.179.140
-  skip-cert-verify: true
-  sni: cn.cremedelamer.com
   tls: false
   type: hysteria2
 - name: '@OutlineReleasedKey #2'
@@ -323,12 +304,10 @@ proxies:
   sni: docs.blog-forme.ru
   tls: false
   type: hysteria2
-- auth: 9f1c560b-441f-40a4-a5fd-14b81b53838e
-  name: '🇷🇴 罗马尼亚 | ROU #1'
+- name: '@VPsave'
   password: 9f1c560b-441f-40a4-a5fd-14b81b53838e
   port: 443
   server: 72.5.43.195
-  skip-cert-verify: true
   sni: buch-3.turbo-tunnel.com
   tls: false
   type: hysteria2
@@ -461,10 +440,12 @@ proxies:
   sni: big2.cf-data-sync.ru
   tls: false
   type: hysteria2
-- name: 🕹️68@oneclickvpnkeys
+- auth: a4b069f8-c87a-424a-a196-46743963f06c
+  name: '🇳🇱 荷兰 | NLD #3'
   password: a4b069f8-c87a-424a-a196-46743963f06c
   port: 443
   server: big2.cf-data-sync.ru
+  skip-cert-verify: true
   sni: big2.cf-data-sync.ru
   tls: false
   type: hysteria2
@@ -519,7 +500,7 @@ proxies:
   sni: vpn.local
   tls: false
   type: hysteria2
-- name: '@VPsave #2'
+- name: '@VPsave #1'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
   server: dc1.evilnet.lat
@@ -588,6 +569,15 @@ proxies:
   server: 130.49.161.70
   skip-cert-verify: false
   sni: hy2.aspidnet.xyz
+  tls: false
+  type: hysteria2
+- name: 🇹🇷240383 | ⚡️Telegram = t.me/S...
+  obfs: salamander
+  obfs-password: 7922smqtd5qm70fu
+  password: pogcxhkpvspxtkkk
+  port: 2098
+  server: tr.trapxan.ir
+  sni: tr.trapxan.ir
   tls: false
   type: hysteria2
 - name: برای اتصال دائمی جوین شو🫟 Tele...
@@ -710,7 +700,7 @@ proxies:
   type: anytls
   udp: true
 - client-fingerprint: chrome
-  name: 🇹🇼 台湾2|@ripaojiedian
+  name: 🇹🇼 🇨🇳 台湾 | TWN 2
   password: 0324fbc29561
   port: 443
   server: a54ge.df6h451rh.xin
@@ -735,7 +725,7 @@ proxies:
   sni: px.ads.linkedin.com
   type: anytls
   udp: true
-- name: 🇩🇪 德国 | DEU 7
+- name: 🇩🇪 德国|@ripaojiedian
   password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
   port: 443
   server: de004.fjolskylduoryggisverndar.com
@@ -743,91 +733,32 @@ proxies:
   sni: de004.fjolskylduoryggisverndar.com
   type: anytls
   udp: true
-- name: 🇬🇧 英国|@ripaojiedian
-  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
-  port: 443
-  server: gb002.fjolskylduoryggisverndar.com
-  skip-cert-verify: true
-  sni: gb002.fjolskylduoryggisverndar.com
-  type: anytls
-  udp: true
-- name: 🇬🇧 英国2|@ripaojiedian
-  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
-  port: 443
-  server: gb011.fjolskylduoryggisverndar.com
-  skip-cert-verify: true
-  sni: gb011.fjolskylduoryggisverndar.com
-  type: anytls
-  udp: true
-- fingerprint: ''
-  name: 🇺🇸US_9|2.7MB/s
-  password: 0324fbc29561
-  port: 443
-  server: sdf65h46wr.df6h451rh.xin
-  skip-cert-verify: true
-  sni: sdf65h46wr.df6h451rh.xin
-  type: anytls
-  udp: true
-  username: 0324fbc29561
-- alpn:
-  - h3
-  auth-str: dongtaiwang.com
-  down: '55'
-  name: 🇺🇸US_10|1.0MB/s
-  password: dongtaiwang.com
-  port: 11008
-  server: 38.6.222.131
-  servername: bing.com
-  skip-cert-verify: true
-  sni: bing.com
-  tls: true
-  type: hysteria
-  up: '11'
-- alpn:
-  - h3
-  auth-str: dongtaiwang.com
-  down: '55'
-  name: 🇺🇸US_11|1.4MB/s
-  password: dongtaiwang.com
-  port: 20022
-  server: 137.175.82.41
-  servername: bing.com
-  skip-cert-verify: true
-  sni: bing.com
-  tls: true
-  type: hysteria
-  up: '11'
 - client-fingerprint: chrome
-  name: 🇭🇰HK_3|2.8MB/s
+  name: 🇭🇰 香港 | HKG
   password: 0324fbc29561
   port: 443
   server: 5641sdds.df6h451rh.xin
-  servername: images.ctfassets.net
   skip-cert-verify: true
   sni: images.ctfassets.net
-  tls: true
   type: anytls
-- alpn:
-  - h3
-  auth-str: dongtaiwang.com
-  down: '20'
-  name: 🇺🇸US_12|1.3MB/s
-  password: dongtaiwang.com
-  port: 20022
-  server: 137.175.82.42
-  servername: bing.com
+  udp: true
+- auth: 7ce0ea0c-34d8-4e4b-b4ed-cac22487e158
+  name: '🇳🇱 荷兰 | NLD #5'
+  password: 7ce0ea0c-34d8-4e4b-b4ed-cac22487e158
+  port: 14443
+  server: nl.angelinavpn.com
   skip-cert-verify: true
-  sni: bing.com
-  tls: true
-  type: hysteria
-  up: '20'
-- auth: 41edb44c8e
-  name: '🇷🇺 俄罗斯 | RUS #1'
-  password: 41edb44c8e
-  port: 11592
-  server: 103.88.243.142
+  sni: top8hs.online
+  tls: false
+  type: hysteria2
+- auth: 7e68e32f-8015-4f37-9082-70e8b0b58043
+  fingerprint: C1:FD:40:94:1F:91:9B:5C:78:96:24:40:97:F2:2D:9D:95:8E:62:5C:D9:58:B7:5F:34:CC:FA:42:18:1F:50:B2
+  name: '🇸🇬 新加坡 | SGP #6'
+  password: 7e68e32f-8015-4f37-9082-70e8b0b58043
+  port: 443
+  server: 175.41.153.236
   skip-cert-verify: true
-  sni: srv-17e124.21freedom.net
+  sni: www.bing.com
   tls: false
   type: hysteria2
 - name: 🇹🇼 🇨🇳 台湾 | TWN
@@ -838,14 +769,40 @@ proxies:
   sni: docs.microsoft.com
   type: anytls
   udp: true
-- name: 🇩🇪 德国 | DEU 2
-  server: de004.fjolskylduoryggisverndar.com
+- name: 🇺🇸 美国 | USA 22
+  password: 0324fbc29561
   port: 443
-  type: anytls
-  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
-  udp: true
+  server: sdf65h46wr.df6h451rh.xin
   skip-cert-verify: true
-- name: 🇭🇰 香港 | HKG
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- name: '🇺🇸 美国 | USA #6'
+  obfs: salamander
+  obfs-password: salamander
+  password: 2c11e026-9a44-47f4-9232-712c7a5288ce
+  port: 8443
+  server: 179.254.186.152
+  skip-cert-verify: true
+  sni: portal-702s5.tokmods.top
+  tls: false
+  type: hysteria2
+- name: 🇭🇰 香港 | HKG 2
+  server: 46b61821-tki800-tlwmty-1gevg.pccw3.hyhuawei.com
+  port: 443
+  type: tuic
+  password: f02ee2b4-d760-11ec-bd7c-f23c913c8d2b
+  uuid: f02ee2b4-d760-11ec-bd7c-f23c913c8d2b
+  sni: 46b61821-tki800-tlwmty-1gevg.pccw3.hyhuawei.com
+  skip-cert-verify: true
+  alpn:
+  - h3
+  disable-sni: false
+  reduce-rtt: false
+  request-timeout: 0
+  udp-relay-mode: native
+  congestion-controller: bbr
+- name: 🇭🇰 香港 | HKG 3
   server: 5641sdds.df6h451rh.xin
   port: 443
   type: anytls
@@ -853,16 +810,38 @@ proxies:
   udp: true
   sni: images.ctfassets.net
   skip-cert-verify: true
-- name: 🇺🇸 美国 | USA 23
-  server: 179.254.186.152
-  port: 8443
+- name: 🇸🇬 新加坡 | SGP
+  server: 13.212.6.157
+  port: 443
   type: hysteria2
-  password: 2c11e026-9a44-47f4-9232-712c7a5288ce
-  auth: 2c11e026-9a44-47f4-9232-712c7a5288ce
-  sni: portal-702s5.tokmods.top
+  password: 7e68e32f-8015-4f37-9082-70e8b0b58043
+  auth: 7e68e32f-8015-4f37-9082-70e8b0b58043
+  fingerprint: C1:FD:40:94:1F:91:9B:5C:78:96:24:40:97:F2:2D:9D:95:8E:62:5C:D9:58:B7:5F:34:CC:FA:42:18:1F:50:B2
+  sni: www.bing.com
   skip-cert-verify: true
-  obfs: salamander
-  obfs-password: QDubtywIPbBBrO05cbzysuqjcsQf66JE
+- name: ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  server: a54ge.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: docs.microsoft.com
+  skip-cert-verify: true
+- name: 🇹🇼 🇨🇳 台湾 | TWN 3
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: px.ads.linkedin.com
+  skip-cert-verify: true
+- name: 🇺🇸 美国 | USA 11
+  server: 72.249.200.68
+  port: 8443
+  type: anytls
+  password: afacef5b14b6e315f63a996d
+  udp: true
+  skip-cert-verify: true
 proxy-groups:
 - name: 自动选择
   type: url-test
@@ -882,28 +861,26 @@ proxy-groups:
   - https://alvin9999.com
   - 'https://alvin9999.com #1'
   - 'https://alvin9999.com #2'
-  - 🇺🇸 美国 | USA 4
+  - 🇺🇸 美国 | USA 6
   - 🇺🇸139909 | ⚡️Telegram = t.me/S...
   - '@OutlineReleasedKey'
   - '@OutlineReleasedKey #1'
-  - '🇺🇸 美国 | USA #4'
   - 🚹97@v2ray_configs_pools
+  - 🇹🇷240403 | ⚡️Telegram = t.me/S...
   - 🪔2@oneclickvpnkeys
   - 🪔3@oneclickvpnkeys
   - 🪔5@oneclickvpnkeys
   - 🪔7@oneclickvpnkeys
   - Telegram:@v2rayng3
-  - '@v2ray_phoenix'
+  - '@EXPRESSVPN_420'
   - '@appsooner کانال تلگرام 🕊️'
-  - '🇰🇷 韩国 | KOR #1'
-  - '@VPsave'
   - '@OutlineReleasedKey #2'
   - '@OutlineReleasedKey #3'
   - '@OutlineReleasedKey #4'
   - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #6'
   - 🕹️31@oneclickvpnkeys
-  - '🇷🇴 罗马尼亚 | ROU #1'
+  - '@VPsave'
   - 🚹100@v2ray_configs_pools
   - 🪔74@oneclickvpnkeys
   - 🩵+@Azarakhsh_Proxy+🩷
@@ -918,13 +895,13 @@ proxy-groups:
   - 'Telegram@vpnjey #7'
   - 'Telegram@vpnjey #8'
   - 🕹️61@oneclickvpnkeys
-  - 🕹️68@oneclickvpnkeys
+  - '🇳🇱 荷兰 | NLD #3'
   - 🕹️3@oneclickvpnkeys
   - '@MigMigVPNSHOP'
   - '@KAFING_2'
   - '@KAFING_2 #2'
   - 🪔12@oneclickvpnkeys
-  - '@VPsave #2'
+  - '@VPsave #1'
   - '@vpnbaz'
   - 🪔62@oneclickvpnkeys
   - 🪔61@oneclickvpnkeys
@@ -932,6 +909,7 @@ proxy-groups:
   - 'Channel : @Daily_Configs'
   - 'Channel : @Daily_Configs #1'
   - '@confiig_hub #1'
+  - 🇹🇷240383 | ⚡️Telegram = t.me/S...
   - برای اتصال دائمی جوین شو🫟 Tele...
   - 'Telegram@vpnjey #9'
   - 'Telegram@vpnjey #10'
@@ -944,22 +922,22 @@ proxy-groups:
   - 'Telegram@vpnjey #17'
   - 'Telegram@vpnjey #18'
   - 🇭🇰 香港2|@ripaojiedian
-  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇹🇼 🇨🇳 台湾 | TWN 2
   - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 台湾|@ripaojiedian
-  - 🇩🇪 德国 | DEU 7
-  - 🇬🇧 英国|@ripaojiedian
-  - 🇬🇧 英国2|@ripaojiedian
-  - 🇺🇸US_9|2.7MB/s
-  - 🇺🇸US_10|1.0MB/s
-  - 🇺🇸US_11|1.4MB/s
-  - 🇭🇰HK_3|2.8MB/s
-  - 🇺🇸US_12|1.3MB/s
-  - '🇷🇺 俄罗斯 | RUS #1'
-  - 🇹🇼 🇨🇳 台湾 | TWN
-  - 🇩🇪 德国 | DEU 2
+  - 🇩🇪 德国|@ripaojiedian
   - 🇭🇰 香港 | HKG
-  - 🇺🇸 美国 | USA 23
+  - '🇳🇱 荷兰 | NLD #5'
+  - '🇸🇬 新加坡 | SGP #6'
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - 🇺🇸 美国 | USA 22
+  - '🇺🇸 美国 | USA #6'
+  - 🇭🇰 香港 | HKG 2
+  - 🇭🇰 香港 | HKG 3
+  - 🇸🇬 新加坡 | SGP
+  - ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - 🇺🇸 美国 | USA 11
 - name: 故障转移
   type: fallback
   url: https://www.gstatic.com/generate_204
@@ -982,28 +960,26 @@ proxy-groups:
   - https://alvin9999.com
   - 'https://alvin9999.com #1'
   - 'https://alvin9999.com #2'
-  - 🇺🇸 美国 | USA 4
+  - 🇺🇸 美国 | USA 6
   - 🇺🇸139909 | ⚡️Telegram = t.me/S...
   - '@OutlineReleasedKey'
   - '@OutlineReleasedKey #1'
-  - '🇺🇸 美国 | USA #4'
   - 🚹97@v2ray_configs_pools
+  - 🇹🇷240403 | ⚡️Telegram = t.me/S...
   - 🪔2@oneclickvpnkeys
   - 🪔3@oneclickvpnkeys
   - 🪔5@oneclickvpnkeys
   - 🪔7@oneclickvpnkeys
   - Telegram:@v2rayng3
-  - '@v2ray_phoenix'
+  - '@EXPRESSVPN_420'
   - '@appsooner کانال تلگرام 🕊️'
-  - '🇰🇷 韩国 | KOR #1'
-  - '@VPsave'
   - '@OutlineReleasedKey #2'
   - '@OutlineReleasedKey #3'
   - '@OutlineReleasedKey #4'
   - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #6'
   - 🕹️31@oneclickvpnkeys
-  - '🇷🇴 罗马尼亚 | ROU #1'
+  - '@VPsave'
   - 🚹100@v2ray_configs_pools
   - 🪔74@oneclickvpnkeys
   - 🩵+@Azarakhsh_Proxy+🩷
@@ -1018,13 +994,13 @@ proxy-groups:
   - 'Telegram@vpnjey #7'
   - 'Telegram@vpnjey #8'
   - 🕹️61@oneclickvpnkeys
-  - 🕹️68@oneclickvpnkeys
+  - '🇳🇱 荷兰 | NLD #3'
   - 🕹️3@oneclickvpnkeys
   - '@MigMigVPNSHOP'
   - '@KAFING_2'
   - '@KAFING_2 #2'
   - 🪔12@oneclickvpnkeys
-  - '@VPsave #2'
+  - '@VPsave #1'
   - '@vpnbaz'
   - 🪔62@oneclickvpnkeys
   - 🪔61@oneclickvpnkeys
@@ -1032,6 +1008,7 @@ proxy-groups:
   - 'Channel : @Daily_Configs'
   - 'Channel : @Daily_Configs #1'
   - '@confiig_hub #1'
+  - 🇹🇷240383 | ⚡️Telegram = t.me/S...
   - برای اتصال دائمی جوین شو🫟 Tele...
   - 'Telegram@vpnjey #9'
   - 'Telegram@vpnjey #10'
@@ -1044,22 +1021,22 @@ proxy-groups:
   - 'Telegram@vpnjey #17'
   - 'Telegram@vpnjey #18'
   - 🇭🇰 香港2|@ripaojiedian
-  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇹🇼 🇨🇳 台湾 | TWN 2
   - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 台湾|@ripaojiedian
-  - 🇩🇪 德国 | DEU 7
-  - 🇬🇧 英国|@ripaojiedian
-  - 🇬🇧 英国2|@ripaojiedian
-  - 🇺🇸US_9|2.7MB/s
-  - 🇺🇸US_10|1.0MB/s
-  - 🇺🇸US_11|1.4MB/s
-  - 🇭🇰HK_3|2.8MB/s
-  - 🇺🇸US_12|1.3MB/s
-  - '🇷🇺 俄罗斯 | RUS #1'
-  - 🇹🇼 🇨🇳 台湾 | TWN
-  - 🇩🇪 德国 | DEU 2
+  - 🇩🇪 德国|@ripaojiedian
   - 🇭🇰 香港 | HKG
-  - 🇺🇸 美国 | USA 23
+  - '🇳🇱 荷兰 | NLD #5'
+  - '🇸🇬 新加坡 | SGP #6'
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - 🇺🇸 美国 | USA 22
+  - '🇺🇸 美国 | USA #6'
+  - 🇭🇰 香港 | HKG 2
+  - 🇭🇰 香港 | HKG 3
+  - 🇸🇬 新加坡 | SGP
+  - ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - 🇺🇸 美国 | USA 11
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
