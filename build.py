@@ -79,7 +79,7 @@ def main() -> int:
             {
                 "name": "自动选择",
                 "type": "url-test",
-                "url": "https://www.gstatic.com/generate_204",
+                "url": "https://www.google.com/generate_204",
                 "interval": 300,
                 "tolerance": 80,
                 "proxies": names,
@@ -87,7 +87,7 @@ def main() -> int:
             {
                 "name": "故障转移",
                 "type": "fallback",
-                "url": "https://www.gstatic.com/generate_204",
+                "url": "https://www.google.com/generate_204",
                 "interval": 180,
                 "proxies": names,
             },
