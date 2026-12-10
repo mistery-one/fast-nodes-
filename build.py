@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
-"""抓取多个免费订阅源，按协议筛出 hysteria2/anytls/hysteria/tuic，
-生成一份完整的 Clash 配置 fast.yaml。由 GitHub Actions 定时执行。"""
-import re
+"""抓取多个免费订阅源 → 只保留 hysteria2/anytls/vless/trojan → 用 mihomo
+逐个实测能否连上 Google（generate_204）→ 只把通过的节点写进 fast.yaml。
+
+由 GitHub Actions 定时执行；本地没有 mihomo 时会自动下载 Linux 版内核。
+"""
+import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
+import time
+import urllib.parse
 import urllib.request
 
 import yaml
@@ -11,9 +20,23 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.yaml",
     "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml",
     "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/ripaojiedian/freenode@main/clash",
 ]
-KEEP_TYPES = ("hysteria2", "anytls", "hysteria", "tuic")
+KEEP_TYPES = ("hysteria2", "anytls", "vless", "trojan", "hysteria", "tuic")
+CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
+API = "http://127.0.0.1:19090"
+
+CFG_HEAD = {
+    "mixed-port": 17890,
+    "allow-lan": False,
+    "mode": "direct",
+    "log-level": "error",
+    "ipv6": False,
+    "external-controller": "127.0.0.1:19090",
+    "dns": {"enable": False},
+    "rules": ["MATCH,DIRECT"],
+}
 
 
 def fetch(url: str) -> str:
@@ -22,12 +45,12 @@ def fetch(url: str) -> str:
         return r.read().decode("utf-8", "ignore")
 
 
-def main() -> int:
+def collect() -> list:
     seen, nodes = set(), []
     for url in SOURCES:
         try:
             data = yaml.safe_load(fetch(url)) or {}
-        except Exception as e:                      # 某个源挂了不影响其它源
+        except Exception as e:
             print(f"跳过 {url}: {e}", file=sys.stderr)
             continue
         for p in data.get("proxies") or []:
@@ -38,12 +61,70 @@ def main() -> int:
                 continue
             seen.add(name)
             nodes.append(p)
+    return nodes
 
-    if not nodes:
-        print("没有抓到任何节点，放弃本次更新", file=sys.stderr)
-        return 1
 
+def ensure_mihomo() -> str:
+    path = shutil.which("mihomo") or "./mihomo"
+    if os.path.exists(path):
+        return path
+    import platform
+    arch = "arm64" if platform.machine() in ("aarch64", "arm64") else "amd64"
+    url = ("https://github.com/MetaCubeX/mihomo/releases/download/"
+           f"v1.19.34/mihomo-linux-{arch}-v1.19.34.gz")
+    print("下载 mihomo 内核…")
+    with urllib.request.urlopen(url, timeout=180) as r, open("mihomo.gz", "wb") as f:
+        shutil.copyfileobj(r, f)
+    os.system("gunzip -f mihomo.gz && chmod +x mihomo")
+    return "./mihomo"
+
+
+def probe(nodes: list) -> list:
+    """启动 mihomo，逐个测节点到 Google 的延迟，返回通过的节点。"""
+    binary = ensure_mihomo()
+    cfg = dict(CFG_HEAD)
+    cfg["proxies"] = nodes
+    workdir = tempfile.mkdtemp()
+    cfg_path = os.path.join(workdir, "probe.yaml")
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+
+    proc = subprocess.Popen([binary, "-d", workdir, "-f", cfg_path],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    # 等 API 就绪
+    for _ in range(30):
+        try:
+            urllib.request.urlopen(API + "/version", timeout=2).read()
+            break
+        except Exception:
+            time.sleep(1)
+
+    ok = []
+    for i, p in enumerate(nodes, 1):
+        name = urllib.parse.quote(p["name"], safe="")
+        url = f"{API}/proxies/{name}/delay?timeout=2500&url={urllib.parse.quote(CHECK_URL, safe='')}"
+        try:
+            body = json.loads(urllib.request.urlopen(url, timeout=8).read())
+            if body.get("delay", 0) > 0:
+                ok.append(p)
+        except Exception:
+            pass
+        if i % 50 == 0:
+            print(f"已测 {i}/{len(nodes)}，通过 {len(ok)}")
+
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except Exception:
+        proc.kill()
+    return ok
+
+
+def write(nodes: list) -> None:
     names = [n["name"] for n in nodes]
+    head = dict(CFG_HEAD)
+    head.pop("external-controller", None)
     cfg = {
         "mixed-port": 7890,
         "allow-lan": False,
@@ -58,40 +139,17 @@ def main() -> int:
             "ipv6": False,
             "enhanced-mode": "redir-host",
             "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-            "nameserver": [
-                "https://dns.alidns.com/dns-query",
-                "https://doh.pub/dns-query",
-            ],
+            "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
             "proxy-server-nameserver": ["https://dns.alidns.com/dns-query"],
-            "nameserver-policy": {
-                "geosite:cn": [
-                    "https://dns.alidns.com/dns-query",
-                    "https://doh.pub/dns-query",
-                ],
-                "geosite:geolocation-!cn": [
-                    "https://1.1.1.1/dns-query#自动选择",
-                    "https://dns.google/dns-query#自动选择",
-                ],
-            },
         },
         "proxies": nodes,
         "proxy-groups": [
-            {
-                "name": "自动选择",
-                "type": "url-test",
-                "url": "https://www.google.com/generate_204",
-                "interval": 300,
-                "tolerance": 80,
-                "proxies": names,
-            },
-            {
-                "name": "故障转移",
-                "type": "fallback",
-                "url": "https://www.google.com/generate_204",
-                "interval": 180,
-                "proxies": names,
-            },
-            {"name": "手动", "type": "select", "proxies": ["自动选择", "故障转移"] + names},
+            {"name": "自动选择", "type": "url-test", "url": CHECK_URL,
+             "interval": 300, "tolerance": 80, "proxies": names},
+            {"name": "故障转移", "type": "fallback", "url": CHECK_URL,
+             "interval": 180, "proxies": names},
+            {"name": "手动", "type": "select",
+             "proxies": ["自动选择", "故障转移"] + names},
         ],
         "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
@@ -103,7 +161,20 @@ def main() -> int:
     }
     with open(OUT, "w", encoding="utf-8") as f:
         yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
-    print(f"生成 {OUT}，节点 {len(nodes)} 个")
+
+
+def main() -> int:
+    nodes = collect()
+    print(f"候选节点 {len(nodes)} 个，开始实测 Google 连通性…")
+    if not nodes:
+        return 1
+    ok = probe(nodes)
+    print(f"通过 {len(ok)} / {len(nodes)}")
+    if len(ok) < 3:
+        print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
+        return 1
+    write(ok)
+    print(f"已写出 {OUT}，节点 {len(ok)} 个")
     return 0
 
 
