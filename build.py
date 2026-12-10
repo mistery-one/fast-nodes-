@@ -79,6 +79,27 @@ def ensure_mihomo() -> str:
     return "./mihomo"
 
 
+def tcp_alive(node: dict, timeout: float = 2.0) -> bool:
+    import socket
+    host, port = node.get("server"), int(node.get("port") or 0)
+    if not host or not port:
+        return False
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def prefilter(nodes: list) -> list:
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=40) as ex:
+        flags = list(ex.map(tcp_alive, nodes))
+    alive = [n for n, f in zip(nodes, flags) if f]
+    print(f"TCP 粗筛：{len(alive)} / {len(nodes)} 端口可达")
+    return alive
+
+
 def probe(nodes: list) -> list:
     """启动 mihomo，逐个测节点到 Google 的延迟，返回通过的节点。"""
     binary = ensure_mihomo()
@@ -100,18 +121,19 @@ def probe(nodes: list) -> list:
         except Exception:
             time.sleep(1)
 
-    ok = []
-    for i, p in enumerate(nodes, 1):
+    def check(p):
         name = urllib.parse.quote(p["name"], safe="")
         url = f"{API}/proxies/{name}/delay?timeout=2500&url={urllib.parse.quote(CHECK_URL, safe='')}"
         try:
             body = json.loads(urllib.request.urlopen(url, timeout=8).read())
-            if body.get("delay", 0) > 0:
-                ok.append(p)
+            return p if body.get("delay", 0) > 0 else None
         except Exception:
-            pass
-        if i % 50 == 0:
-            print(f"已测 {i}/{len(nodes)}，通过 {len(ok)}")
+            return None
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        ok = [r for r in ex.map(check, nodes) if r]
+    print(f"Google 实测：{len(ok)} / {len(nodes)} 可用")
 
     proc.terminate()
     try:
@@ -165,7 +187,10 @@ def write(nodes: list) -> None:
 
 def main() -> int:
     nodes = collect()
-    print(f"候选节点 {len(nodes)} 个，开始实测 Google 连通性…")
+    print(f"候选节点 {len(nodes)} 个")
+    if not nodes:
+        return 1
+    nodes = prefilter(nodes)
     if not nodes:
         return 1
     ok = probe(nodes)
