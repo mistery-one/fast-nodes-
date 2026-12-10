@@ -787,23 +787,60 @@ proxies:
   sni: portal-702s5.tokmods.top
   tls: false
   type: hysteria2
-- name: 🇰🇷 韩国 | KOR
-  server: 54.180.202.251
+- name: 🇭🇰 香港 | HKG 2
+  server: 46b61821-tki800-tlwmty-1gevg.pccw3.hyhuawei.com
   port: 443
-  type: hysteria2
-  password: 7e68e32f-8015-4f37-9082-70e8b0b58043
-  auth: 7e68e32f-8015-4f37-9082-70e8b0b58043
-  fingerprint: 89:61:86:FE:B2:0C:B7:40:31:87:A4:5F:F3:BD:5D:DC:8B:FB:DD:41:9D:77:9D:55:D7:86:18:9D:36:73:1A:69
-  sni: www.bing.com
+  type: tuic
+  password: f02ee2b4-d760-11ec-bd7c-f23c913c8d2b
+  uuid: f02ee2b4-d760-11ec-bd7c-f23c913c8d2b
+  sni: 46b61821-tki800-tlwmty-1gevg.pccw3.hyhuawei.com
+  skip-cert-verify: true
+  alpn:
+  - h3
+  disable-sni: false
+  reduce-rtt: false
+  request-timeout: 0
+  udp-relay-mode: native
+  congestion-controller: bbr
+- name: 🇭🇰 香港 | HKG 3
+  server: 5641sdds.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: images.ctfassets.net
   skip-cert-verify: true
 - name: 🇸🇬 新加坡 | SGP
-  server: 54.179.83.132
+  server: 13.212.6.157
   port: 443
   type: hysteria2
   password: 7e68e32f-8015-4f37-9082-70e8b0b58043
   auth: 7e68e32f-8015-4f37-9082-70e8b0b58043
   fingerprint: C1:FD:40:94:1F:91:9B:5C:78:96:24:40:97:F2:2D:9D:95:8E:62:5C:D9:58:B7:5F:34:CC:FA:42:18:1F:50:B2
   sni: www.bing.com
+  skip-cert-verify: true
+- name: ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  server: a54ge.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: docs.microsoft.com
+  skip-cert-verify: true
+- name: 🇹🇼 🇨🇳 台湾 | TWN 3
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: px.ads.linkedin.com
+  skip-cert-verify: true
+- name: 🇺🇸 美国 | USA 11
+  server: 72.249.200.68
+  port: 8443
+  type: anytls
+  password: afacef5b14b6e315f63a996d
+  udp: true
   skip-cert-verify: true
 proxy-groups:
 - name: 自动选择
@@ -895,8 +932,12 @@ proxy-groups:
   - 🇹🇼 🇨🇳 台湾 | TWN
   - 🇺🇸 美国 | USA 22
   - '🇺🇸 美国 | USA #6'
-  - 🇰🇷 韩国 | KOR
+  - 🇭🇰 香港 | HKG 2
+  - 🇭🇰 香港 | HKG 3
   - 🇸🇬 新加坡 | SGP
+  - ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - 🇺🇸 美国 | USA 11
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
@@ -990,8 +1031,12 @@ proxy-groups:
   - 🇹🇼 🇨🇳 台湾 | TWN
   - 🇺🇸 美国 | USA 22
   - '🇺🇸 美国 | USA #6'
-  - 🇰🇷 韩国 | KOR
+  - 🇭🇰 香港 | HKG 2
+  - 🇭🇰 香港 | HKG 3
   - 🇸🇬 新加坡 | SGP
+  - ProxyPool | 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - 🇺🇸 美国 | USA 11
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
