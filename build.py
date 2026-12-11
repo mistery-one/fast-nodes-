@@ -192,7 +192,7 @@ def write(nodes: list) -> None:
         "proxies": nodes,
         "proxy-groups": groups,
         "rules": [
-            "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+              "DOMAIN-SUFFIX,jsdelivr.net,DIRECT",       "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
             "DOMAIN-SUFFIX,cn,DIRECT",
             "GEOIP,CN,DIRECT",
