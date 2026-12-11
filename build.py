@@ -126,14 +126,17 @@ def probe(nodes: list) -> list:
         url = f"{API}/proxies/{name}/delay?timeout=2500&url={urllib.parse.quote(CHECK_URL, safe='')}"
         try:
             body = json.loads(urllib.request.urlopen(url, timeout=8).read())
-            return p if body.get("delay", 0) > 0 else None
+            d = body.get("delay", 0)
+            return (d, p) if d > 0 else None
         except Exception:
             return None
 
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=8) as ex:
-        ok = [r for r in ex.map(check, nodes) if r]
-    print(f"Google 实测：{len(ok)} / {len(nodes)} 可用")
+        got = [r for r in ex.map(check, nodes) if r]
+    got.sort(key=lambda x: x[0])                 # 按延迟升序
+    print(f"Google 实测：{len(got)} / {len(nodes)} 可用")
+    ok = [p for _, p in got]
 
     proc.terminate()
     try:
@@ -167,7 +170,7 @@ def write(nodes: list) -> None:
         "proxies": nodes,
         "proxy-groups": [
             {"name": "自动选择", "type": "url-test", "url": CHECK_URL,
-             "interval": 300, "tolerance": 80, "proxies": names},
+             "interval": 300, "tolerance": 150, "proxies": names},
             {"name": "故障转移", "type": "fallback", "url": CHECK_URL,
              "interval": 180, "proxies": names},
             {"name": "手动", "type": "select",
@@ -194,7 +197,8 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
-    print(f"通过 {len(ok)} / {len(nodes)}")
+    print(f"通过 {len(ok)} / {len(nodes)}，保留最快 {min(len(ok), 45)} 个")
+    ok = ok[:45]
     if len(ok) < 3:
         print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
         return 1
