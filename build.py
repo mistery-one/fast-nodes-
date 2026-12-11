@@ -100,6 +100,10 @@ def prefilter(nodes: list) -> list:
     return alive
 
 
+probe_pairs = []
+delays = {}
+
+
 def probe(nodes: list) -> list:
     """启动 mihomo，逐个测节点到 Google 的延迟，返回通过的节点。"""
     binary = ensure_mihomo()
@@ -136,7 +140,9 @@ def probe(nodes: list) -> list:
         got = [r for r in ex.map(check, nodes) if r]
     got.sort(key=lambda x: x[0])                 # 按延迟升序
     print(f"Google 实测：{len(got)} / {len(nodes)} 可用")
-    ok = [p for _, p in got]
+    global delays, probe_pairs
+    probe_pairs = got
+    delays = {p["name"]: d for d, p in got}
 
     proc.terminate()
     try:
@@ -147,7 +153,23 @@ def probe(nodes: list) -> list:
 
 
 def write(nodes: list) -> None:
+    from collections import defaultdict
     names = [n["name"] for n in nodes]
+    by_type = defaultdict(list)
+    for n in nodes:
+        by_type[n["type"]].append(n["name"])
+
+    groups = []
+    proto_group_names = []
+    for t, lst in by_type.items():
+        gname = f"自动-{t}"
+        groups.append({"name": gname, "type": "url-test", "url": CHECK_URL,
+                       "interval": 300, "tolerance": 150, "proxies": lst})
+        proto_group_names.append(gname)
+    groups.append({"name": "故障转移", "type": "fallback", "url": CHECK_URL,
+                   "interval": 180, "proxies": names})
+    groups.append({"name": "手动", "type": "select",
+                   "proxies": proto_group_names + ["故障转移"] + names})
     head = dict(CFG_HEAD)
     head.pop("external-controller", None)
     cfg = {
@@ -168,14 +190,7 @@ def write(nodes: list) -> None:
             "proxy-server-nameserver": ["https://dns.alidns.com/dns-query"],
         },
         "proxies": nodes,
-        "proxy-groups": [
-            {"name": "自动选择", "type": "url-test", "url": CHECK_URL,
-             "interval": 300, "tolerance": 150, "proxies": names},
-            {"name": "故障转移", "type": "fallback", "url": CHECK_URL,
-             "interval": 180, "proxies": names},
-            {"name": "手动", "type": "select",
-             "proxies": ["自动选择", "故障转移"] + names},
-        ],
+        "proxy-groups": groups,
         "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
@@ -197,8 +212,16 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
-    print(f"通过 {len(ok)} / {len(nodes)}，保留最快 {min(len(ok), 45)} 个")
-    ok = ok[:45]
+    # 按协议分组，每类按延迟取前 15 个
+    from collections import defaultdict
+    by_type = defaultdict(list)
+    for _, p in probe_pairs:
+        by_type[p["type"]].append(p)
+    ok = []
+    for t, lst in by_type.items():
+        lst.sort(key=lambda x: delays[x["name"]])
+        ok.extend(lst[:15])
+    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
     if len(ok) < 3:
         print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
         return 1
