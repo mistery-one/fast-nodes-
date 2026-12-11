@@ -143,7 +143,7 @@ def probe(nodes: list) -> list:
     global delays, probe_pairs
     probe_pairs = got
     delays = {p["name"]: d for d, p in got}
-    ok=[p for _,p in got]
+    ok = [p for _, p in got]
     proc.terminate()
     try:
         proc.wait(timeout=10)
