@@ -144,6 +144,7 @@ def probe(nodes: list) -> list:
     probe_pairs = got
     delays = {p["name"]: d for d, p in got}
     ok = [p for _, p in got]
+
     proc.terminate()
     try:
         proc.wait(timeout=10)
@@ -164,7 +165,7 @@ def write(nodes: list) -> None:
     for t, lst in by_type.items():
         gname = f"自动-{t}"
         groups.append({"name": gname, "type": "url-test", "url": CHECK_URL,
-                       "interval": 300, "tolerance": 150, "proxies": lst})
+                       "interval": 1800, "tolerance": 175, "lazy": True, "proxies": lst})
         proto_group_names.append(gname)
     groups.append({"name": "故障转移", "type": "fallback", "url": CHECK_URL,
                    "interval": 180, "proxies": names})
@@ -192,7 +193,7 @@ def write(nodes: list) -> None:
         "proxies": nodes,
         "proxy-groups": groups,
         "rules": [
-              "DOMAIN-SUFFIX,jsdelivr.net,DIRECT",       "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+            "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
             "DOMAIN-SUFFIX,cn,DIRECT",
             "GEOIP,CN,DIRECT",
