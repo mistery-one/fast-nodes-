@@ -19,31 +19,6 @@ dns:
   proxy-server-nameserver:
   - https://dns.alidns.com/dns-query
 proxies:
-- name: 🇬🇧[www.v2nodes.com] vless-GB-1...
-  port: 4443
-  server: 57.129.131.200
-  tls: false
-  type: vless
-  uuid: d300b913-0df9-47f9-a3eb-fec6bb879872
-- name: '🏳[www.v2nodes.com] vless- #1'
-  port: 49313
-  server: 159.195.207.238
-  tls: false
-  type: vless
-  uuid: 855c7aaa-e7d6-463e-971e-d36032744428
-- name: 法国 007
-  type: vless
-  network: ws
-  server: SC-TheNetherlands1.09vpn.com
-  port: 80
-  uuid: 40cc9b52-25b8-4cd5-8b45-715ae26e6baf
-  skip-cert-verify: false
-  tls: false
-  encryption: none
-  ws-opts:
-    headers:
-      Host: SC-TheNetherlands1.09vpn.com
-    path: /vless/
 - name: 美国 276
   type: vless
   network: ws
@@ -59,37 +34,53 @@ proxies:
     headers:
       Host: 3h-unitedstates3.09vpn.com
     path: /vless/
-- name: 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  encryption: none
-  network: ws
-  port: 80
-  server: OV-Germany1.09vpn.com
-  sub_tag: B007-260618
+- name: 🇬🇧[www.v2nodes.com] vless-GB-1...
+  port: 4443
+  server: 57.129.131.200
+  tls: false
   type: vless
-  udp: true
-  uuid: 7d90f043-ed7f-40c9-ac2f-352987904958
-  ws-opts:
-    headers:
-      Host: OV-Germany1.09vpn.com
-      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
-        Gecko) Chrome/53.0.2785.143 Safari/537.36
-    path: /vless/
-  xudp: true
-  packet-encoding: xudp
-- name: 比利时 003
+  uuid: d300b913-0df9-47f9-a3eb-fec6bb879872
+- name: '🏳[www.v2nodes.com] vless- #1'
+  port: 49313
+  server: 159.195.207.238
+  tls: false
+  type: vless
+  uuid: 855c7aaa-e7d6-463e-971e-d36032744428
+- name: 美国 379
   type: vless
   network: ws
-  server: OV-Germany1.09vpn.com
+  server: 152.228.162.19
   port: 80
-  uuid: 7d74eae4-8a06-4306-a923-ad686f30bf26
+  uuid: 5ce84688-f535-46ad-a512-37b17becf6ea
   skip-cert-verify: false
-  udp: true
+  tls: false
   encryption: none
-  xudp: true
-  packet-encoding: xudp
   ws-opts:
     headers:
-      Host: OV-Germany1.09vpn.com
+      Host: akamaized.net
+    path: /vless/
+- name: 美国 006
+  type: vless
+  network: ws
+  server: ov-france1.09vpn.com
+  port: 80
+  uuid: 25f86cb1-2140-4085-abcb-c3a0ea7a4be0
+  servername: ov-france1.09vpn.com
+  tls: false
+  ws-opts:
+    headers:
+      Host: ov-france1.09vpn.com
+    path: /vless/
+- name: 法国 001
+  type: vless
+  network: ws
+  server: 163.172.213.174
+  port: 80
+  uuid: e73df646-1f62-41bf-8c50-653497d603d0
+  tls: false
+  ws-opts:
+    headers:
+      Host: SC-TheNetherlands2.09vpn.com
     path: /vless/
 - name: '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
   network: ws
@@ -102,17 +93,90 @@ proxies:
     headers:
       Host: SC-TheNetherlands2.09vpn.com
     path: /vless/
-- name: 巴西 004
+- name: '🇫🇷[www.v2nodes.com] vless-FR-1... #1'
+  network: ws
+  port: 80
+  server: ov-france1.09vpn.com
+  servername: ov-france1.09vpn.com
+  tls: false
   type: vless
-  network: grpc
-  server: 179.254.166.8
+  uuid: 25f86cb1-2140-4085-abcb-c3a0ea7a4be0
+  ws-opts:
+    headers:
+      Host: ov-france1.09vpn.com
+    path: /vless/
+- name: 美国 867
+  type: vless
+  network: ws
+  server: xray-fqer2v7f-workspace-v5kuc1.cloady.io
   port: 443
-  uuid: ae63fc82-33cf-4e57-abf1-431067ee54ff
-  servername: rankbackoff.cleanfoodshop.org
+  uuid: 04716e85-9051-f320-8d18-a6e4396b80ac
+  servername: xray-fqer2v7f-workspace-v5kuc1.cloady.io
+  skip-cert-verify: false
   tls: true
-  client-fingerprint: firefox
-  grpc-opts:
-    grpc-service-name: /grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo/
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: xray-fqer2v7f-workspace-v5kuc1.cloady.io
+    path: /ffeb22b7540ede98
+- name: 🇰🇷[www.v2nodes.com] vless-KR-1...
+  network: ws
+  port: 25555
+  server: 152.69.226.63
+  tls: false
+  type: vless
+  uuid: 27c5483f-17f4-48ae-9a04-def53d88440d
+  ws-opts:
+    path: /
+- name: 美国 1042
+  type: vless
+  network: ws
+  server: zardaloo.soblink.workers.dev
+  port: 2087
+  uuid: 62282cac-e061-44e2-b071-3dddd96cb977
+  servername: zardaloo.soblink.workers.dev
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: zardaloo.soblink.workers.dev
+    path: /stream/DEVCOP/3dddd96cb977/loc-0?ed=2048
+- name: 🇸🇬 新加坡 | SGP
+  server: 43.163.97.118
+  port: 8443
+  type: vless
+  uuid: e64815c8-fb92-47aa-874c-fe34fa750ae7
+  tls: true
+  packet-encoding: xudp
+  flow: xtls-rprx-vision
+  reality-opts:
+    public-key: TjScdXaEGNH7Y3-NCilenjTq2anyOMS6DNELoBGQRjc
+    short-id: 0123456789abcdef
+  servername: www.apple.com
+  client-fingerprint: chrome
+  network: tcp
+  udp: true
+- name: 澳大利亚 026
+  type: vless
+  network: ws
+  server: 43.170.8.95
+  port: 443
+  uuid: 4e4f1f70-5e56-4a76-bb9d-db087f4690c4
+  servername: jp3.yohototo.top
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: jp3.yohototo.top
+    path: /tyxyws
 - client-fingerprint: firefox
   grpc-opts:
     grpc-service-name: 138-124-86-230-sslip-io
@@ -135,79 +199,6 @@ proxies:
   client-fingerprint: firefox
   grpc-opts:
     grpc-service-name: 138-124-86-230-sslip-io
-- type: vless
-  name: 塞舌尔(mibei77.com 米贝节点分享) (2)
-  server: c2a3fcg.de27.hopnode.icu
-  port: 443
-  uuid: e3a5bf36-5607-4fc7-bd56-a11d335e204b
-  udp: true
-  tls: true
-  servername: c2a3fcg.de27.hopnode.icu
-  sni: c2a3fcg.de27.hopnode.icu
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  reality-opts:
-    public-key: l9xUk5kMSafuW-cA6mn1lGqS4cgIL58RP-zv90C3j1s
-    short-id: 54a479e84023e8c0
-  network: grpc
-  grpc-opts:
-    grpc-service-name: 7b9452553f64
-- name: 美国 1042
-  type: vless
-  network: ws
-  server: zardaloo.soblink.workers.dev
-  port: 2087
-  uuid: 62282cac-e061-44e2-b071-3dddd96cb977
-  servername: zardaloo.soblink.workers.dev
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
-  client-fingerprint: chrome
-  ws-opts:
-    headers:
-      Host: zardaloo.soblink.workers.dev
-    path: /stream/DEVCOP/3dddd96cb977/loc-0?ed=2048
-- name: 美国 867
-  type: vless
-  network: ws
-  server: xray-fqer2v7f-workspace-v5kuc1.cloady.io
-  port: 443
-  uuid: 04716e85-9051-f320-8d18-a6e4396b80ac
-  servername: xray-fqer2v7f-workspace-v5kuc1.cloady.io
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
-  client-fingerprint: chrome
-  ws-opts:
-    headers:
-      Host: xray-fqer2v7f-workspace-v5kuc1.cloady.io
-    path: /ffeb22b7540ede98
-- name: 法国 001
-  type: vless
-  network: ws
-  server: 163.172.213.174
-  port: 80
-  uuid: e73df646-1f62-41bf-8c50-653497d603d0
-  tls: false
-  ws-opts:
-    headers:
-      Host: SC-TheNetherlands2.09vpn.com
-    path: /vless/
-- name: 美国 1158
-  type: vless
-  network: tcp
-  server: 196.198.111.205
-  port: 8443
-  uuid: adef9c8a-7d40-45c6-86a5-83aa26990e25
-  servername: 6b128932-v4.cervantes.org.uk
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
-  client-fingerprint: chrome
-  flow: xtls-rprx-vision
 - name: 🇯🇵 11@exclavevpn
   password: FuxeHy2_2026Pass
   port: 443
@@ -225,26 +216,6 @@ proxies:
   sni: app.streamru30.net
   tls: false
   type: hysteria2
-- name: '@OutlineReleasedKey #6'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '@VPsave #1'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: 💠41@oneclickvpnkeys
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
 - auth: 0xJ5rAQVkpnQxcwec26DWh
   name: '🇩🇪 德国 | DEU #1'
   password: 0xJ5rAQVkpnQxcwec26DWh
@@ -255,6 +226,14 @@ proxies:
   tls: false
   type: hysteria2
   udp: true
+- name: 🇹🇼 🇨🇳 台湾 | TWN 2
+  password: 2902c46c8493
+  port: 443
+  server: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
 - name: 🇹🇼 台湾3|@ripaojiedian
   server: er8u54dh.df6h451rh.xin
   port: 443
@@ -263,12 +242,13 @@ proxies:
   udp: true
   sni: px.ads.linkedin.com
   skip-cert-verify: true
-- name: 🇹🇼 🇨🇳 台湾 | TWN 2
-  password: 2902c46c8493
+- client-fingerprint: chrome
+  name: 🇭🇰 香港 | HKG 5
+  password: 0324fbc29561
   port: 443
-  server: er8u54dh.df6h451rh.xin
+  server: 5641sdds.df6h451rh.xin
   skip-cert-verify: true
-  sni: px.ads.linkedin.com
+  sni: images.ctfassets.net
   type: anytls
   udp: true
 - client-fingerprint: chrome
@@ -280,6 +260,15 @@ proxies:
   sni: docs.microsoft.com
   type: anytls
   udp: true
+- name: 🇭🇰 香港3|@ripaojiedian
+  server: 5641sdds.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  client-fingerprint: chrome
+  udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
 - client-fingerprint: chrome
   name: 🇹🇼 台湾|@ripaojiedian
   password: 0324fbc29561
@@ -296,24 +285,6 @@ proxies:
   skip-cert-verify: true
   sni: images.ctfassets.net
   type: anytls
-- client-fingerprint: chrome
-  name: 🇭🇰 香港 | HKG 5
-  password: 0324fbc29561
-  port: 443
-  server: 5641sdds.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-  udp: true
-- name: 🇭🇰 香港3|@ripaojiedian
-  server: 5641sdds.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 0324fbc29561
-  client-fingerprint: chrome
-  udp: true
-  sni: images.ctfassets.net
-  skip-cert-verify: true
 - name: 🇩🇪[www.v2nodes.com] trojan-DE-...
   password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
   port: 20003
@@ -328,21 +299,21 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
+  - 美国 276
   - 🇬🇧[www.v2nodes.com] vless-GB-1...
   - '🏳[www.v2nodes.com] vless- #1'
-  - 法国 007
-  - 美国 276
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - 比利时 003
+  - 美国 379
+  - 美国 006
+  - 法国 001
   - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 巴西 004
+  - '🇫🇷[www.v2nodes.com] vless-FR-1... #1'
+  - 美国 867
+  - 🇰🇷[www.v2nodes.com] vless-KR-1...
+  - 美国 1042
+  - 🇸🇬 新加坡 | SGP
+  - 澳大利亚 026
   - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
   - 瑞士 001
-  - 塞舌尔(mibei77.com 米贝节点分享) (2)
-  - 美国 1042
-  - 美国 867
-  - 法国 001
-  - 美国 1158
 - name: 自动-hysteria2
   type: url-test
   url: https://www.google.com/generate_204
@@ -352,9 +323,6 @@ proxy-groups:
   proxies:
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
-  - '@OutlineReleasedKey #6'
-  - '@VPsave #1'
-  - 💠41@oneclickvpnkeys
   - '🇩🇪 德国 | DEU #1'
 - name: 自动-anytls
   type: url-test
@@ -363,13 +331,13 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 5
   - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
   - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港 | HKG 4
-  - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -383,34 +351,31 @@ proxy-groups:
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
+  - 美国 276
   - 🇬🇧[www.v2nodes.com] vless-GB-1...
   - '🏳[www.v2nodes.com] vless- #1'
-  - 法国 007
-  - 美国 276
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - 比利时 003
+  - 美国 379
+  - 美国 006
+  - 法国 001
   - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 巴西 004
+  - '🇫🇷[www.v2nodes.com] vless-FR-1... #1'
+  - 美国 867
+  - 🇰🇷[www.v2nodes.com] vless-KR-1...
+  - 美国 1042
+  - 🇸🇬 新加坡 | SGP
+  - 澳大利亚 026
   - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
   - 瑞士 001
-  - 塞舌尔(mibei77.com 米贝节点分享) (2)
-  - 美国 1042
-  - 美国 867
-  - 法国 001
-  - 美国 1158
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
-  - '@OutlineReleasedKey #6'
-  - '@VPsave #1'
-  - 💠41@oneclickvpnkeys
   - '🇩🇪 德国 | DEU #1'
-  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 5
   - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
   - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港 | HKG 4
-  - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
   - 🇩🇪[www.v2nodes.com] trojan-DE-...
 - name: 手动
   type: select
@@ -420,34 +385,31 @@ proxy-groups:
   - 自动-anytls
   - 自动-trojan
   - 故障转移
+  - 美国 276
   - 🇬🇧[www.v2nodes.com] vless-GB-1...
   - '🏳[www.v2nodes.com] vless- #1'
-  - 法国 007
-  - 美国 276
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - 比利时 003
+  - 美国 379
+  - 美国 006
+  - 法国 001
   - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 巴西 004
+  - '🇫🇷[www.v2nodes.com] vless-FR-1... #1'
+  - 美国 867
+  - 🇰🇷[www.v2nodes.com] vless-KR-1...
+  - 美国 1042
+  - 🇸🇬 新加坡 | SGP
+  - 澳大利亚 026
   - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
   - 瑞士 001
-  - 塞舌尔(mibei77.com 米贝节点分享) (2)
-  - 美国 1042
-  - 美国 867
-  - 法国 001
-  - 美国 1158
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
-  - '@OutlineReleasedKey #6'
-  - '@VPsave #1'
-  - 💠41@oneclickvpnkeys
   - '🇩🇪 德国 | DEU #1'
-  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 5
   - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
   - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港 | HKG 4
-  - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
   - 🇩🇪[www.v2nodes.com] trojan-DE-...
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
