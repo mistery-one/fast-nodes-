@@ -196,6 +196,8 @@ def write(nodes: list) -> None:
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
             "DOMAIN-SUFFIX,cn,DIRECT",
+            "DOMAIN-KEYWORD,google,手动",
+            "DOMAIN-KEYWORD,dreamotion,手动",
             "GEOIP,CN,DIRECT",
             "MATCH,手动",
         ],
