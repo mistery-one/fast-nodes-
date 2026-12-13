@@ -165,7 +165,7 @@ def write(nodes: list) -> None:
     for t, lst in by_type.items():
         gname = f"自动-{t}"
         groups.append({"name": gname, "type": "url-test", "url": CHECK_URL,
-                       "interval": 1800, "tolerance": 175, "lazy": True, "proxies": lst})
+                       "interval": 900, "tolerance": 175, "lazy": True, "proxies": lst})
         proto_group_names.append(gname)
     groups.append({"name": "故障转移", "type": "fallback", "url": CHECK_URL,
                    "interval": 180, "proxies": names})
