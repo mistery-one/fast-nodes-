@@ -26,7 +26,39 @@ KEEP_TYPES = ("hysteria2", "anytls", "vless", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
-
+# 外网应用强制走代理（按包名匹配）
+PROXY_APPS = [
+    "com.dreamotion.roadtovalor",       # 勇猛之路：二战
+    "com.dreamotion.empire",            # 勇猛之路：帝国
+    "com.hotplaygames.gt",              # GamesToday
+    "com.worldwar2.ww2.strategy.games", # Grand War : WW2
+    "com.theonegames.gunshipbattle",    # GUNSHIP BATTLE
+    "com.forgegames.warshipswarfare",   # Warships Mobile
+    "com.android1939.kardsapk",         # KARDS
+    "com.kardz.www",                    # Kardz
+    "com.example.KARDSDIY",             # diykards
+    "com.easytech.wc3",                 # World Conqueror 3
+    "com.easytech.wc4",                 # World Conqueror 4
+    "com.easytech.wc4.android",         # 世界征服者4
+    "com.easytechsg.wc4",               # 世4 终夜改版
+    "com.easytech.wc5743",              # World Massage
+    "com.beta.wc5",                     # 世4 1.30 贝塔
+    "com.easytech.iron",                # 钢铁命令
+    "top.easytech.app1346",             # 模组分享站
+    "com.termux",                       # Termux
+    "dev.imranr.obtainium.fdroid",      # Obtainium
+    "com.android.vending",              # Play 商店
+    "com.google.android.play.games",    # Play 游戏
+    "com.google.android.gms",           # microG
+    "com.openai.chatgpt",
+    "com.google.android.apps.bard",     # Gemini
+    "ai.x.grok",                        # Grok
+    "com.google.android.googlequicksearchbox",
+    "jp.pxv.android",                   # pixiv
+    "org.eu.cocomi.pxvek",              # Pixiv Viewer
+    "com.xjs.ehviewer",                 # EhViewer
+    "com.github.android",
+]
 CFG_HEAD = {
     "mixed-port": 17890,
     "allow-lan": False,
@@ -195,7 +227,7 @@ def write(nodes: list) -> None:
         "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
-            "PROCESS-NAME,com.dreamotion.roadtovalor,手动",
+*[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
             "DOMAIN-SUFFIX,cn,DIRECT",
             "DOMAIN-KEYWORD,google,手动",
             "GEOIP,CN,DIRECT",
