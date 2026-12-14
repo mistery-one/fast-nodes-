@@ -223,10 +223,14 @@ def write(nodes: list) -> None:
         },
         "proxies": nodes,
         "proxy-groups": groups,
-        "rules": [
+                "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
-*[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
+            *[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
+            "DOMAIN-SUFFIX,gvt1.com,手动",
+            "DOMAIN-SUFFIX,gvt2.com,手动",
+            "DOMAIN-SUFFIX,googleusercontent.com,手动",
+            "DOMAIN-SUFFIX,ggpht.com,手动",
             "DOMAIN-SUFFIX,cn,DIRECT",
             "DOMAIN-KEYWORD,google,手动",
             "GEOIP,CN,DIRECT",
