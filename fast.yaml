@@ -19,183 +19,376 @@ dns:
   proxy-server-nameserver:
   - https://dns.alidns.com/dns-query
 proxies:
-- name: 🇬🇧[www.v2nodes.com] vless-GB-1...
-  port: 4443
-  server: 57.129.131.200
-  tls: false
-  type: vless
-  uuid: d300b913-0df9-47f9-a3eb-fec6bb879872
-- name: '🏳[www.v2nodes.com] vless- #1'
-  port: 49313
-  server: 159.195.207.238
-  tls: false
-  type: vless
-  uuid: 855c7aaa-e7d6-463e-971e-d36032744428
-- name: '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  network: ws
-  port: 80
-  server: 163.172.213.174
-  tls: false
-  type: vless
-  uuid: e73df646-1f62-41bf-8c50-653497d603d0
-  ws-opts:
-    headers:
-      Host: SC-TheNetherlands2.09vpn.com
-    path: /vless/
-- name: 法国 001
+- name: 美国 1197
   type: vless
   network: ws
-  server: 163.172.213.174
-  port: 80
-  uuid: e73df646-1f62-41bf-8c50-653497d603d0
+  server: 104.25.140.242
+  port: 443
+  uuid: ccf77c73-e06f-4bca-8fa7-08806ada8360
+  servername: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: micro-svc-d2e6ee-gw.nova-a6e6d4.workers.dev
+    path: /ef76a487a3a6a1fb?ed=2560
+- name: 美国 928
+  type: vless
+  network: ws
+  server: 172.67.177.145
+  port: 443
+  uuid: 225fd421-a6f4-42f4-82ee-02ba56525bb1
+  servername: auth-api-7e527c-gw.prod-relay-65065f.workers.dev
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: auth-api-7e527c-gw.prod-relay-65065f.workers.dev
+    path: /408be874076591ed?ed=2560
+- name: 美国 003
+  type: vless
+  network: ws
+  server: 104.26.13.31
+  port: 8080
+  uuid: 3e06b1db-2efb-446e-ba2d-68850dfd2f9d
+  servername: ip.sb
   tls: false
   ws-opts:
     headers:
-      Host: SC-TheNetherlands2.09vpn.com
-    path: /vless/
-- name: 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
+      Host: bdfba-cool-tree-b580.v8fz4kbv.workers.dev
+    path: /
+- name: 俄罗斯 018
+  type: vless
+  network: ws
+  server: 94.247.142.1
+  port: 443
+  uuid: 0a5df297-511f-411f-91a4-b7c86caec831
+  servername: 1fckussrnb.2eudh6nc7l.workers.dev
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: 1fckussrnb.2eudh6nc7l.workers.dev
+- name: 🇸🇬[www.v2nodes.com] vless-SG-2...
+  network: ws
+  port: 8080
+  server: 104.26.13.31
+  servername: ip.sb
+  tls: false
+  type: vless
+  uuid: 3e06b1db-2efb-446e-ba2d-68850dfd2f9d
+  ws-opts:
+    headers:
+      Host: bdfba-cool-tree-b580.v8fz4kbv.workers.dev
+    path: /
+- name: 美国 001
+  type: vless
+  network: ws
+  server: www.gov.se
+  port: 8080
+  uuid: 989d58b8-d2ea-4d28-b5ff-0f3cd078f2cf
+  servername: www.gov.se
+  tls: false
+  ws-opts:
+    headers:
+      Host: sdf23g-billowing-moon-348e.mzm468gc.workers.dev
+    path: /
+- name: 🇫🇷FR_13|292KB/s|M003-260806 [f4ff4845867b]
+  client-fingerprint: chrome
   encryption: none
   network: ws
-  port: 80
-  server: OV-Germany1.09vpn.com
-  sub_tag: B007-260618
+  port: 2087
+  server: 172.67.74.177
+  sub_tag: M003-260806
+  tls: true
   type: vless
   udp: true
-  uuid: 7d90f043-ed7f-40c9-ac2f-352987904958
+  uuid: 51a0af77-a60c-4d9b-81a4-f50e1b38d90b
   ws-opts:
     headers:
-      Host: OV-Germany1.09vpn.com
-      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
-        Gecko) Chrome/53.0.2785.143 Safari/537.36
-    path: /vless/
+      Host: ns4t32a2zc38o0on-ghqgwsswrh4mqda.pages.dev
+      User-Agent: Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/55.0.2883.87 Safari/537.36
+    path: /
   xudp: true
   packet-encoding: xudp
-- client-fingerprint: firefox
-  grpc-opts:
-    grpc-service-name: 138-124-86-230-sslip-io
-  name: '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
-  network: grpc
-  port: 48115
-  server: 138.124.86.230
-  servername: 138-124-86-230.sslip.io
-  tls: true
+  servername: ns4t32a2zc38o0on-ghqgwsswrh4mqda.pages.dev
+- name: 🇫🇷FR_5|718KB/s [683a77341b76]
+  network: ws
+  port: 80
+  server: 104.18.109.147
   type: vless
-  uuid: b2fe1fa4-6a79-4938-a3f4-63b54ae7f16b
-- name: 🇺🇸 美国 | USA 22
-  server: t6.iran.xyz.ci
+  udp: true
+  uuid: c29d39bd-92a4-45db-bb61-56013998617c
+  ws-opts:
+    headers:
+      Host: www.speedtest.net.www.1google.com.bing.com.visa.com.tls.xv98.ip-ddns.com
+      User-Agent: Mozilla/5.0 (Linux; Android 6.0; CAM-L21 Build/HUAWEICAM-L21; wv)
+        AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/62.0.3202.84 Mobile
+        Safari/537.36
+    path: /Telegram-XV2ry2
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2048
+  xudp: true
+  packet-encoding: xudp
+- alpn:
+  - http/1.1
+  name: '🇸🇬[www.v2nodes.com] vless-SG #4'
+  network: ws
   port: 443
-  type: vless
-  uuid: 9f0ae76a-6afb-4ac4-b545-1a25f01d594e
+  server: 188.114.97.6
+  servername: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
   tls: true
+  type: vless
+  uuid: b2f2f9f2-1864-48ea-839b-22815faff1f1
+  ws-opts:
+    headers:
+      Host: stf839dvvyog9d2qa4-b8z6ahgn7b7qi.pages.dev
+    path: /9BozNyvQ8VdRvsYX?ed=2560fp=unsafe
+- name: 美国 002
+  type: vless
+  network: ws
+  server: 104.18.109.147
+  port: 2052
+  uuid: c29d39bd-92a4-45db-bb61-56013998617c
+  tls: false
+  ws-opts:
+    headers:
+      Host: www.speedtest.net.www.1google.com.bing.com.visa.com.tls.xv98.ip-ddns.com
+    path: /Telegram-XV2ry2?ed=2048
+- name: 🇫🇷FR_19|74KB/s|M003-260806 [b87f5b2fdcc3]
+  client-fingerprint: random
+  network: ws
+  port: 2087
+  server: 104.26.4.57
+  sub_tag: M003-260806
+  tls: true
+  type: vless
+  udp: true
+  uuid: 767b6340-96dc-4aa0-8013-a8af7513d920
+  ws-opts:
+    headers:
+      Host: c7dabe95.proxy-978.pages.dev
+      User-Agent: Mozilla/5.0 (Linux; Android 6.0.1; SM-J500M Build/MMB29M) AppleWebKit/537.36
+        (KHTML, like Gecko) Chrome/69.0.3497.100 Mobile Safari/537.36
+    path: /
+  xudp: true
+  packet-encoding: xudp
+  servername: c7dabe95.proxy-978.pages.dev
+- name: 美国 011
+  type: vless
+  network: ws
+  server: 172.64.150.18
+  port: 443
+  uuid: 5dc15e15-f285-4a9d-959b-0e4fbdd77b63
+  servername: powered-by-surena.configfarsi695fce27aa549.workers.dev
+  tls: true
+  ws-opts:
+    headers:
+      Host: powered-by-surena.configfarsi695fce27aa549.workers.dev
+    path: /?edfp=chrome
+- type: vless
+  name: US美国(mibei77.com 米贝节点分享) (14)
+  server: 172.67.67.89
+  port: 443
+  uuid: 4859c235-2530-4062-9a0b-ea859cbbf861
+  udp: true
+  tls: true
+  servername: 1.proxy2.us.ci.
+  sni: 1.proxy2.us.ci.
+  skip-cert-verify: false
+  alpn:
+  - h3
+  - h2
+  - http/1.1
+  client-fingerprint: ios
+  network: ws
+  ws-opts:
+    path: /?ed=2560
+    headers:
+      Host: 1.proxy2.us.ci.
+- name: 美国 009
+  type: vless
+  network: ws
+  server: 172.67.76.35
+  port: 443
+  uuid: 13a35482-25e7-4939-831f-4fb3b70c493a
+  servername: jghj-4yv.pages.dev
+  tls: true
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: jghj-4yv.pages.dev
+    path: /redirect.html/proxyip=ProxyIP.US.CMLiussss.net
+- name: 巴西 029
+  type: vless
+  network: ws
+  server: 188.114.96.9
+  port: 443
+  uuid: 2e305ebe-f6e6-4689-b32f-cd04ab5ff541
+  servername: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
+  skip-cert-verify: false
+  tls: true
+  udp: true
+  tfo: false
+  client-fingerprint: chrome
+  ws-opts:
+    headers:
+      Host: idb8onmvbntuyt5t7t6cejfw8vlrb.pages.dev
+    path: /vl/9yvcoLdzdOXLUYfH7r5gwJhu1CHrj
+- name: '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
+  network: ws
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  port: 8443
+  server: www.wto.org
+  skip-cert-verify: true
+  sni: jiangjc.pages.dev
+  type: trojan
+  ws-opts:
+    headers:
+      Host: jiangjc.pages.dev
+    path: /
+- type: trojan
+  name: US美国(mibei77.com 米贝节点分享) (43)
+  server: www.wto.org
+  port: 8443
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  udp: true
+  tls: true
+  servername: jiangjc.pages.dev
+  sni: jiangjc.pages.dev
+  skip-cert-verify: false
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /
+- type: trojan
+  name: US美国(mibei77.com 米贝节点分享) (36)
+  server: 188.114.96.3
+  port: 2096
+  password: vP!XvZBNdw.e*ddSgmH!
+  udp: true
+  tls: true
+  servername: n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
+  sni: n0q4XPrJ2D4X4PRCQ29L8JKCZd0.pAGES.dev
+  skip-cert-verify: false
   alpn:
   - http/1.1
-  servername: t6.iran.xyz.ci
-  client-fingerprint: android
-  network: xhttp
-  xhttp-opts:
-    path: /FFgiB9ysBc3lhy3G4OSbb2Z9DxA
-    host: t6.iran.xyz.ci
-    mode: auto
-  udp: true
-- name: 美国 1158
-  type: vless
-  network: tcp
-  server: 196.198.111.205
+  client-fingerprint: chrome
+  network: ws
+  ws-opts:
+    path: /tr/ZFttmjSqvda5ohOQ?ed=2560
+- name: 美国 016
+  type: trojan
+  network: ws
+  server: www.wto.org
   port: 8443
-  uuid: adef9c8a-7d40-45c6-86a5-83aa26990e25
-  servername: 6b128932-v4.cervantes.org.uk
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  skip-cert-verify: true
+  sni: jiangjc.pages.dev
+  ws-opts:
+    headers:
+      Host: jiangjc.pages.dev
+    path: /
+- name: 🇸🇬[www.v2nodes.com] trojan-SG-...
+  network: ws
+  password: '123456'
+  port: 2096
+  server: 104.18.35.86
+  skip-cert-verify: true
+  sni: 321dfbc6.uir-9i6.pages.dev
+  type: trojan
+  ws-opts:
+    headers:
+      Host: 321dfbc6.uir-9i6.pages.dev
+    path: /
+- name: 美国 017
+  type: trojan
+  network: ws
+  server: 104.18.35.86
+  port: 2096
+  password: '123456'
+  skip-cert-verify: true
+  sni: 321dfbc6.uir-9i6.pages.dev
+  ws-opts:
+    headers:
+      Host: 321dfbc6.uir-9i6.pages.dev
+    path: /
+- name: 🇩🇪DE_6|207KB/s|F003-260618 [57eb4c82ff79]
   client-fingerprint: chrome
-  flow: xtls-rprx-vision
-- name: 美国 1157
-  type: vless
-  network: tcp
-  server: 196.198.111.198
+  network: ws
+  password: zhs000666
+  port: 443
+  server: 164.92.228.56
+  skip-cert-verify: true
+  sni: 666-4sd.pages.dev
+  sub_tag: F003-260618
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 5.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/60.0.3112.90 Safari/537.36
+    path: /
+- alpn:
+  - http/1.1
+  name: 🇫🇷[www.v2nodes.com] trojan-FR-...
+  network: ws
+  password: 790c6741-ea40-4af2-99e5-8eaf193d8acc
+  port: 2053
+  server: 159.69.25.32
+  skip-cert-verify: true
+  sni: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
+  type: trojan
+  ws-opts:
+    headers:
+      Host: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
+    path: /tr/xgIpW572ghv1vWk0aW9?ed=2560
+- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  sni: hk.catxstar.com
+  type: trojan
+- name: 💠41@oneclickvpnkeys
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 217.60.94.247
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #6'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@VPsave #1'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: 💠44@oneclickvpnkeys
+  obfs: salamander
+  obfs-password: HysteriaHowdy
+  password: HowdyHysteria2023w0W
   port: 8443
-  uuid: adef9c8a-7d40-45c6-86a5-83aa26990e25
-  servername: 6b128932-v4.cervantes.org.uk
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
-  client-fingerprint: chrome
-  flow: xtls-rprx-vision
-- name: 巴西 001
-  type: vless
-  network: grpc
-  server: 179.254.166.3
-  port: 443
-  uuid: 1c8a8bf6-f6a6-40a4-a573-4db5010b2bd2
-  servername: graphregion.cleanfoodshop.org
-  tls: true
-  client-fingerprint: firefox
-  grpc-opts:
-    grpc-service-name: /grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo/
-- client-fingerprint: chrome
-  name: '🇳🇱 荷兰 | NLD #3'
-  network: xhttp
-  port: 443
-  server: 201.34.142.108
-  tls: true
-  type: vless
-  udp: true
-  uuid: 4777d90d-265b-4927-a0d1-63f36ed1421c
-  xhttp-opts:
-    mode: auto
-    path: /assets/nlrelay01/
-- name: 巴西 006
-  type: vless
-  network: xhttp
-  server: 201.34.142.108
-  port: 443
-  uuid: 4777d90d-265b-4927-a0d1-63f36ed1421c
-  tls: true
-  udp: true
-  client-fingerprint: chrome
-  xhttp-opts:
-    mode: auto
-    path: /assets/nlrelay01/
-- name: 巴西 003
-  type: vless
-  network: grpc
-  server: 179.254.166.6
-  port: 443
-  uuid: adbd32cd-5086-413b-bb93-66b01ac33f7c
-  servername: voucherportal.cleanfoodshop.org
-  tls: true
-  client-fingerprint: firefox
-  grpc-opts:
-    grpc-service-name: /grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo/
-- type: vless
-  name: NL荷兰(mibei77.com 米贝节点分享) (6)
-  server: 55661dt.nl9.hopnode.icu
-  port: 443
-  uuid: 1921f41b-3860-4a73-93c1-2d89e7b44b0b
-  udp: true
-  tls: true
-  servername: 55661dt.nl9.hopnode.icu
-  sni: 55661dt.nl9.hopnode.icu
-  skip-cert-verify: false
-  client-fingerprint: firefox
-  reality-opts:
-    public-key: 9e1s10bsHZ6Vj7yNyMOvwi0M-94A8REhBIOke_zJFRY
-    short-id: e1fe01eaac657173
-- name: 美国 1159
-  type: vless
-  network: tcp
-  server: 196.198.111.212
-  port: 8443
-  uuid: adef9c8a-7d40-45c6-86a5-83aa26990e25
-  servername: 6b128932-v4.cervantes.org.uk
-  skip-cert-verify: false
-  tls: true
-  udp: true
-  tfo: false
-  client-fingerprint: chrome
-  flow: xtls-rprx-vision
+  server: hysteria.udpgw.com
+  skip-cert-verify: true
+  sni: sni-here.com
+  tls: false
+  type: hysteria2
 - name: 🇯🇵 11@exclavevpn
   password: FuxeHy2_2026Pass
   port: 443
@@ -213,72 +406,6 @@ proxies:
   sni: app.streamru30.net
   tls: false
   type: hysteria2
-- auth: 0xJ5rAQVkpnQxcwec26DWh
-  name: '🇩🇪 德国 | DEU #1'
-  password: 0xJ5rAQVkpnQxcwec26DWh
-  port: 443
-  server: 188.225.38.181
-  skip-cert-verify: true
-  sni: www.godotengine.org
-  tls: false
-  type: hysteria2
-  udp: true
-- name: 💠44@oneclickvpnkeys
-  obfs: salamander
-  obfs-password: HysteriaHowdy
-  password: HowdyHysteria2023w0W
-  port: 8443
-  server: hysteria.udpgw.com
-  skip-cert-verify: true
-  sni: sni-here.com
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #6'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: 💠41@oneclickvpnkeys
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '@VPsave #1'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: 🇹🇼 台湾3|@ripaojiedian
-  server: er8u54dh.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 2902c46c8493
-  udp: true
-  sni: px.ads.linkedin.com
-  skip-cert-verify: true
-- name: 🇭🇰 香港3|@ripaojiedian
-  server: 5641sdds.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 0324fbc29561
-  client-fingerprint: chrome
-  udp: true
-  sni: images.ctfassets.net
-  skip-cert-verify: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港2|@ripaojiedian
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
 - client-fingerprint: chrome
   name: 🇭🇰 香港 | HKG 5
   password: 0324fbc29561
@@ -288,15 +415,15 @@ proxies:
   sni: images.ctfassets.net
   type: anytls
   udp: true
-- client-fingerprint: chrome
-  name: 🇹🇼 台湾2|@ripaojiedian
-  password: 0324fbc29561
+- name: 🇭🇰 香港3|@ripaojiedian
+  server: 5641sdds.df6h451rh.xin
   port: 443
-  server: a54ge.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
   type: anytls
+  password: 0324fbc29561
+  client-fingerprint: chrome
   udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
 - name: 🇭🇰 香港 | HKG 4
   password: 2902c46c8493
   port: 443
@@ -304,20 +431,15 @@ proxies:
   skip-cert-verify: true
   sni: images.ctfassets.net
   type: anytls
-- name: 🇹🇼 🇨🇳 台湾 | TWN 2
+- client-fingerprint: chrome
+  name: 🇭🇰 香港2|@ripaojiedian
   password: 2902c46c8493
   port: 443
-  server: er8u54dh.df6h451rh.xin
+  server: ibsdsf.df6h451rh.xin
   skip-cert-verify: true
-  sni: px.ads.linkedin.com
+  sni: docs.microsoft.com
   type: anytls
   udp: true
-- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  sni: hk.catxstar.com
-  type: trojan
 proxy-groups:
 - name: 自动-vless
   type: url-test
@@ -326,49 +448,21 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - 🇬🇧[www.v2nodes.com] vless-GB-1...
-  - '🏳[www.v2nodes.com] vless- #1'
-  - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 法国 001
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
-  - 🇺🇸 美国 | USA 22
-  - 美国 1158
-  - 美国 1157
-  - 巴西 001
-  - '🇳🇱 荷兰 | NLD #3'
-  - 巴西 006
-  - 巴西 003
-  - NL荷兰(mibei77.com 米贝节点分享) (6)
-  - 美国 1159
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #8'
-  - '🇩🇪 德国 | DEU #1'
-  - 💠44@oneclickvpnkeys
-  - '@OutlineReleasedKey #6'
-  - 💠41@oneclickvpnkeys
-  - '@VPsave #1'
-- name: 自动-anytls
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港2|@ripaojiedian
-  - 🇭🇰 香港 | HKG 5
-  - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 美国 1197
+  - 美国 928
+  - 美国 003
+  - 俄罗斯 018
+  - 🇸🇬[www.v2nodes.com] vless-SG-2...
+  - 美国 001
+  - 🇫🇷FR_13|292KB/s|M003-260806 [f4ff4845867b]
+  - 🇫🇷FR_5|718KB/s [683a77341b76]
+  - '🇸🇬[www.v2nodes.com] vless-SG #4'
+  - 美国 002
+  - 🇫🇷FR_19|74KB/s|M003-260806 [b87f5b2fdcc3]
+  - 美国 011
+  - US美国(mibei77.com 米贝节点分享) (14)
+  - 美国 009
+  - 巴西 029
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -376,84 +470,152 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
+  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
+  - US美国(mibei77.com 米贝节点分享) (43)
+  - US美国(mibei77.com 米贝节点分享) (36)
+  - 美国 016
+  - 🇸🇬[www.v2nodes.com] trojan-SG-...
+  - 美国 017
+  - 🇩🇪DE_6|207KB/s|F003-260618 [57eb4c82ff79]
+  - 🇫🇷[www.v2nodes.com] trojan-FR-...
   - 🇩🇪[www.v2nodes.com] trojan-DE-...
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - 💠41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@VPsave #1'
+  - 💠44@oneclickvpnkeys
+  - 🇯🇵 11@exclavevpn
+  - '@OutlineReleasedKey #8'
+- name: 自动-anytls
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - 🇭🇰 香港 | HKG 5
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 4
+  - 🇭🇰 香港2|@ripaojiedian
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
-  - 🇬🇧[www.v2nodes.com] vless-GB-1...
-  - '🏳[www.v2nodes.com] vless- #1'
-  - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 法国 001
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
-  - 🇺🇸 美国 | USA 22
-  - 美国 1158
-  - 美国 1157
-  - 巴西 001
-  - '🇳🇱 荷兰 | NLD #3'
-  - 巴西 006
-  - 巴西 003
-  - NL荷兰(mibei77.com 米贝节点分享) (6)
-  - 美国 1159
+  - 美国 1197
+  - 美国 928
+  - 美国 003
+  - 俄罗斯 018
+  - 🇸🇬[www.v2nodes.com] vless-SG-2...
+  - 美国 001
+  - 🇫🇷FR_13|292KB/s|M003-260806 [f4ff4845867b]
+  - 🇫🇷FR_5|718KB/s [683a77341b76]
+  - '🇸🇬[www.v2nodes.com] vless-SG #4'
+  - 美国 002
+  - 🇫🇷FR_19|74KB/s|M003-260806 [b87f5b2fdcc3]
+  - 美国 011
+  - US美国(mibei77.com 米贝节点分享) (14)
+  - 美国 009
+  - 巴西 029
+  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
+  - US美国(mibei77.com 米贝节点分享) (43)
+  - US美国(mibei77.com 米贝节点分享) (36)
+  - 美国 016
+  - 🇸🇬[www.v2nodes.com] trojan-SG-...
+  - 美国 017
+  - 🇩🇪DE_6|207KB/s|F003-260618 [57eb4c82ff79]
+  - 🇫🇷[www.v2nodes.com] trojan-FR-...
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 💠41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@VPsave #1'
+  - 💠44@oneclickvpnkeys
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
-  - '🇩🇪 德国 | DEU #1'
-  - 💠44@oneclickvpnkeys
-  - '@OutlineReleasedKey #6'
-  - 💠41@oneclickvpnkeys
-  - '@VPsave #1'
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港2|@ripaojiedian
   - 🇭🇰 香港 | HKG 5
-  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
   - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 🇭🇰 香港2|@ripaojiedian
 - name: 手动
   type: select
   proxies:
   - 自动-vless
+  - 自动-trojan
   - 自动-hysteria2
   - 自动-anytls
-  - 自动-trojan
   - 故障转移
-  - 🇬🇧[www.v2nodes.com] vless-GB-1...
-  - '🏳[www.v2nodes.com] vless- #1'
-  - '🇳🇱[www.v2nodes.com] vless-NL-1... #1'
-  - 法国 001
-  - 🇩🇪DE_8|931KB/s|B007-260618 [b370e2cc9f15]
-  - '🇸🇪[www.v2nodes.com] vless-SE-1... #2'
-  - 🇺🇸 美国 | USA 22
-  - 美国 1158
-  - 美国 1157
-  - 巴西 001
-  - '🇳🇱 荷兰 | NLD #3'
-  - 巴西 006
-  - 巴西 003
-  - NL荷兰(mibei77.com 米贝节点分享) (6)
-  - 美国 1159
+  - 美国 1197
+  - 美国 928
+  - 美国 003
+  - 俄罗斯 018
+  - 🇸🇬[www.v2nodes.com] vless-SG-2...
+  - 美国 001
+  - 🇫🇷FR_13|292KB/s|M003-260806 [f4ff4845867b]
+  - 🇫🇷FR_5|718KB/s [683a77341b76]
+  - '🇸🇬[www.v2nodes.com] vless-SG #4'
+  - 美国 002
+  - 🇫🇷FR_19|74KB/s|M003-260806 [b87f5b2fdcc3]
+  - 美国 011
+  - US美国(mibei77.com 米贝节点分享) (14)
+  - 美国 009
+  - 巴西 029
+  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
+  - US美国(mibei77.com 米贝节点分享) (43)
+  - US美国(mibei77.com 米贝节点分享) (36)
+  - 美国 016
+  - 🇸🇬[www.v2nodes.com] trojan-SG-...
+  - 美国 017
+  - 🇩🇪DE_6|207KB/s|F003-260618 [57eb4c82ff79]
+  - 🇫🇷[www.v2nodes.com] trojan-FR-...
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 💠41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@VPsave #1'
+  - 💠44@oneclickvpnkeys
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
-  - '🇩🇪 德国 | DEU #1'
-  - 💠44@oneclickvpnkeys
-  - '@OutlineReleasedKey #6'
-  - 💠41@oneclickvpnkeys
-  - '@VPsave #1'
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港2|@ripaojiedian
   - 🇭🇰 香港 | HKG 5
-  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
   - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 🇭🇰 香港2|@ripaojiedian
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
 - PROCESS-NAME,com.dreamotion.roadtovalor,手动
+- PROCESS-NAME,com.dreamotion.empire,手动
+- PROCESS-NAME,com.hotplaygames.gt,手动
+- PROCESS-NAME,com.worldwar2.ww2.strategy.games,手动
+- PROCESS-NAME,com.theonegames.gunshipbattle,手动
+- PROCESS-NAME,com.forgegames.warshipswarfare,手动
+- PROCESS-NAME,com.android1939.kardsapk,手动
+- PROCESS-NAME,com.kardz.www,手动
+- PROCESS-NAME,com.example.KARDSDIY,手动
+- PROCESS-NAME,com.easytech.wc3,手动
+- PROCESS-NAME,com.easytech.wc4,手动
+- PROCESS-NAME,com.easytech.wc4.android,手动
+- PROCESS-NAME,com.easytechsg.wc4,手动
+- PROCESS-NAME,com.easytech.wc5743,手动
+- PROCESS-NAME,com.beta.wc5,手动
+- PROCESS-NAME,com.easytech.iron,手动
+- PROCESS-NAME,top.easytech.app1346,手动
+- PROCESS-NAME,dev.imranr.obtainium.fdroid,手动
+- PROCESS-NAME,com.android.vending,手动
+- PROCESS-NAME,com.google.android.play.games,手动
+- PROCESS-NAME,com.google.android.gms,手动
+- PROCESS-NAME,com.openai.chatgpt,手动
+- PROCESS-NAME,com.google.android.apps.bard,手动
+- PROCESS-NAME,ai.x.grok,手动
+- PROCESS-NAME,com.google.android.googlequicksearchbox,手动
+- PROCESS-NAME,jp.pxv.android,手动
+- PROCESS-NAME,org.eu.cocomi.pxvek,手动
+- PROCESS-NAME,com.xjs.ehviewer,手动
+- PROCESS-NAME,com.github.android,手动
 - DOMAIN-SUFFIX,cn,DIRECT
 - DOMAIN-KEYWORD,google,手动
 - GEOIP,CN,DIRECT
