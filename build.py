@@ -22,7 +22,7 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml",
     "https://cdn.jsdelivr.net/gh/ripaojiedian/freenode@main/clash",
 ]
-KEEP_TYPES = ("hysteria2", "anytls", "vless", "trojan", "hysteria", "tuic")
+KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
@@ -220,10 +220,13 @@ def write(nodes: list) -> None:
             "default-nameserver": ["223.5.5.5", "119.29.29.29"],
             "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
             "proxy-server-nameserver": ["https://dns.alidns.com/dns-query"],
+            "nameserver-policy": {
+                "geosite:geolocation-!cn": "https://dns.google/dns-query#手动",
+            },
         },
         "proxies": nodes,
         "proxy-groups": groups,
-                "rules": [
+        "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
             *[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
@@ -231,6 +234,8 @@ def write(nodes: list) -> None:
             "DOMAIN-SUFFIX,gvt2.com,手动",
             "DOMAIN-SUFFIX,googleusercontent.com,手动",
             "DOMAIN-SUFFIX,ggpht.com,手动",
+            "DOMAIN-SUFFIX,openai.com,手动",
+            "DOMAIN-SUFFIX,chatgpt.com,手动",
             "DOMAIN-SUFFIX,cn,DIRECT",
             "DOMAIN-KEYWORD,google,手动",
             "GEOIP,CN,DIRECT",
