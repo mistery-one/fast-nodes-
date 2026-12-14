@@ -45,7 +45,6 @@ PROXY_APPS = [
     "com.beta.wc5",                     # 世4 1.30 贝塔
     "com.easytech.iron",                # 钢铁命令
     "top.easytech.app1346",             # 模组分享站
-    "com.termux",                       # Termux
     "dev.imranr.obtainium.fdroid",      # Obtainium
     "com.android.vending",              # Play 商店
     "com.google.android.play.games",    # Play 游戏
