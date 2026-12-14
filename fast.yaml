@@ -29,13 +29,46 @@ proxies:
   udp: true
   sni: ip5.934618.xyz
   skip-cert-verify: true
-- name: 🇹🇼 🇨🇳 台湾 | TWN 2
-  server: rtifgjdr.df6h451rh.xin
+- client-fingerprint: chrome
+  name: 🇭🇰 香港2|@ripaojiedian
+  password: 2902c46c8493
+  port: 443
+  server: ibsdsf.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
+- client-fingerprint: chrome
+  name: 🇭🇰 香港3|@ripaojiedian
+  password: 0324fbc29561
+  port: 443
+  server: 5641sdds.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- name: 🇹🇼 台湾3|@ripaojiedian
+  password: 2902c46c8493
+  port: 443
+  server: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
+- name: 🇭🇰 香港 | HKG
+  server: 5641sdds.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
+- name: 🇭🇰 香港 | HKG 4
+  server: 56481.df6h451rh.xin
   port: 443
   type: anytls
   password: 2902c46c8493
-  udp: true
-  sni: docs.microsoft.com
+  sni: images.ctfassets.net
   skip-cert-verify: true
 - client-fingerprint: chrome
   name: 🇹🇼 台湾2|@ripaojiedian
@@ -54,63 +87,14 @@ proxies:
   udp: true
   sni: docs.microsoft.com
   skip-cert-verify: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港3|@ripaojiedian
-  password: 0324fbc29561
-  port: 443
-  server: 5641sdds.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-  udp: true
-- name: 🇭🇰 香港 | HKG
-  server: 5641sdds.df6h451rh.xin
+- name: 🇹🇼 🇨🇳 台湾 | TWN 2
+  server: rtifgjdr.df6h451rh.xin
   port: 443
   type: anytls
-  password: 0324fbc29561
-  udp: true
-  sni: images.ctfassets.net
-  skip-cert-verify: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港2|@ripaojiedian
   password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
+  udp: true
   sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- name: 🇹🇼 🇨🇳 台湾 | TWN 3
-  server: a54ge.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 0324fbc29561
-  udp: true
   skip-cert-verify: true
-- name: 🇭🇰 香港 | HKG 4
-  server: 56481.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 2902c46c8493
-  sni: images.ctfassets.net
-  skip-cert-verify: true
-- name: 🇹🇼 台湾3|@ripaojiedian
-  password: 2902c46c8493
-  port: 443
-  server: er8u54dh.df6h451rh.xin
-  skip-cert-verify: true
-  sni: px.ads.linkedin.com
-  type: anytls
-  udp: true
-- client-fingerprint: chrome
-  name: 🇹🇼 台湾|@ripaojiedian
-  password: 0324fbc29561
-  port: 443
-  server: mfjh645drfj1dr6j5.df6h451rh.xin
-  skip-cert-verify: true
-  sni: px.ads.linkedin.com
-  type: anytls
-  udp: true
 - name: '@OutlineReleasedKey #4'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
@@ -126,20 +110,20 @@ proxies:
   sni: jp.fuxe-source.top
   tls: false
   type: hysteria2
-- name: '@OutlineReleasedKey #7'
-  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
-  port: 443
-  server: 66.90.116.144
-  skip-cert-verify: true
-  sni: app.streamru30.net
-  tls: false
-  type: hysteria2
 - alpn:
   - h3
   name: '@OutlineReleasedKey #6'
   password: ff7af332-575f-4078-b4cc-0c6945a90fa6
   port: 443
   server: 66.90.116.144
+  sni: app.streamru30.net
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #7'
+  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
+  port: 443
+  server: 66.90.116.144
+  skip-cert-verify: true
   sni: app.streamru30.net
   tls: false
   type: hysteria2
@@ -160,14 +144,6 @@ proxies:
   sni: hk.catxstar.com
   type: trojan
   udp: true
-- name: 🇹🇼 🇨🇳 台湾 | TWN
-  server: ddrr2.tube-cat.com
-  port: 25476
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: r.KR3.cat.bilibili.com
-  skip-cert-verify: true
-  udp: true
 proxy-groups:
 - name: 自动-anytls
   type: url-test
@@ -177,16 +153,14 @@ proxy-groups:
   lazy: true
   proxies:
   - 🇫🇷 法国 | FRA 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇭🇰 香港2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港 | HKG 4
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港2|@ripaojiedian
-  - 🇹🇼 🇨🇳 台湾 | TWN 3
-  - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇹🇼 台湾|@ripaojiedian
+  - 🇹🇼 🇨🇳 台湾 | TWN 2
 - name: 自动-hysteria2
   type: url-test
   url: https://www.google.com/generate_204
@@ -196,8 +170,8 @@ proxy-groups:
   proxies:
   - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
   - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #7'
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -207,30 +181,26 @@ proxy-groups:
   proxies:
   - 🇩🇪 德国 | DEU 7
   - '🇩🇪 德国 | DEU #3'
-  - 🇹🇼 🇨🇳 台湾 | TWN
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
   - 🇫🇷 法国 | FRA 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇭🇰 香港2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港 | HKG 4
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港2|@ripaojiedian
-  - 🇹🇼 🇨🇳 台湾 | TWN 3
-  - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇹🇼 台湾|@ripaojiedian
+  - 🇹🇼 🇨🇳 台湾 | TWN 2
   - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
   - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #7'
   - 🇩🇪 德国 | DEU 7
   - '🇩🇪 德国 | DEU #3'
-  - 🇹🇼 🇨🇳 台湾 | TWN
 - name: 手动
   type: select
   proxies:
@@ -239,23 +209,20 @@ proxy-groups:
   - 自动-trojan
   - 故障转移
   - 🇫🇷 法国 | FRA 4
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇭🇰 香港2|@ripaojiedian
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港 | HKG 4
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港 | HKG 5
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港2|@ripaojiedian
-  - 🇹🇼 🇨🇳 台湾 | TWN 3
-  - 🇭🇰 香港 | HKG 4
-  - 🇹🇼 台湾3|@ripaojiedian
-  - 🇹🇼 台湾|@ripaojiedian
+  - 🇹🇼 🇨🇳 台湾 | TWN 2
   - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
   - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #7'
   - 🇩🇪 德国 | DEU 7
   - '🇩🇪 德国 | DEU #3'
-  - 🇹🇼 🇨🇳 台湾 | TWN
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
