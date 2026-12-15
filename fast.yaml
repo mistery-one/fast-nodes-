@@ -21,14 +21,6 @@ dns:
   nameserver-policy:
     github.com,githubusercontent.com,githubassets.com,github.io: https://1.1.1.1/dns-query#手动
 proxies:
-- name: 🇫🇷 法国 | FRA 2
-  server: ip5.934618.xyz
-  port: 36650
-  type: anytls
-  password: dongtaiwang.com
-  udp: true
-  sni: ip5.934618.xyz
-  skip-cert-verify: true
 - name: '[ermaozi#010] 🇫🇷 法国 | FRA 4'
   server: ip5.934618.xyz
   port: 36650
@@ -37,31 +29,27 @@ proxies:
   udp: true
   sni: ip5.934618.xyz
   skip-cert-verify: true
-- name: ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  client-fingerprint: chrome
-  network: tcp
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: 217.217.222.230
-  skip-cert-verify: false
-  sni: hk.catxstar.com
-  sub_tag: A004-260618
-  type: trojan
+- name: ProxyPool | 🇫🇷 法国 | FRA
+  server: ip5.934618.xyz
+  port: 36650
+  type: anytls
+  password: dongtaiwang.com
   udp: true
-- name: 📤41@oneclickvpnkeys
-  obfs: salamander
-  obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
-  password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
-  port: 443
-  server: hhhhh.apruxdomain.lol
-  sni: hhhhh.apruxdomain.lol
-  tls: false
-  type: hysteria2
+  sni: ip5.934618.xyz
+  skip-cert-verify: true
 - name: '[NoMoreWalls#044] @OutlineReleasedKey #4'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
   server: 217.60.94.247
   sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
+  password: FuxeHy2_2026Pass
+  port: 443
+  server: 38.207.136.9
+  skip-cert-verify: true
+  sni: jp.fuxe-source.top
   tls: false
   type: hysteria2
 - name: '@OutlineReleasedKey #5'
@@ -79,6 +67,26 @@ proxies:
   sni: dc1.evilnet.lat
   tls: false
   type: hysteria2
+- name: 📤41@oneclickvpnkeys
+  obfs: salamander
+  obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
+  password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
+  port: 443
+  server: hhhhh.apruxdomain.lol
+  sni: hhhhh.apruxdomain.lol
+  tls: false
+  type: hysteria2
+- name: ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
 proxy-groups:
 - name: 自动-anytls
   type: url-test
@@ -87,8 +95,20 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - 🇫🇷 法国 | FRA 2
   - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
+  - ProxyPool | 🇫🇷 法国 | FRA
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #4'
+  - 📤41@oneclickvpnkeys
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -97,43 +117,34 @@ proxy-groups:
   lazy: true
   proxies:
   - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - 📤41@oneclickvpnkeys
-  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #4'
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
-  - 🇫🇷 法国 | FRA 2
   - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
-  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  - 📤41@oneclickvpnkeys
+  - ProxyPool | 🇫🇷 法国 | FRA
   - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
   - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #4'
+  - 📤41@oneclickvpnkeys
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
 - name: 手动
   type: select
   proxies:
   - 自动-anytls
-  - 自动-trojan
   - 自动-hysteria2
+  - 自动-trojan
   - 故障转移
-  - 🇫🇷 法国 | FRA 2
   - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
-  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  - 📤41@oneclickvpnkeys
+  - ProxyPool | 🇫🇷 法国 | FRA
   - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
   - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #4'
+  - 📤41@oneclickvpnkeys
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
