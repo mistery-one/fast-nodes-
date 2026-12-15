@@ -31,13 +31,6 @@ proxies:
     headers:
       Host: jiangjc.pages.dev
     path: /
-- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
-  sni: hk.catxstar.com
-  type: trojan
 - name: 🇩🇪 德国 | DEU 8
   server: sclass-c2.catcat321.com
   port: 20003
@@ -46,6 +39,13 @@ proxies:
   sni: hk.catxstar.com
   skip-cert-verify: true
   udp: true
+- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  skip-cert-verify: true
+  sni: hk.catxstar.com
+  type: trojan
 - name: '🇵🇭 菲律宾 | PHL #1'
   password: 38208e6f-9957-403d-a363-ab64e9664262
   port: 11000
@@ -83,18 +83,18 @@ proxies:
   sni: www.biliimg.com
   type: trojan
   udp: true
-- name: '@OutlineReleasedKey #4'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
 - name: '@OutlineReleasedKey #5'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
   server: 31.58.118.183
   skip-cert-verify: false
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #4'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 217.60.94.247
   sni: dc1.evilnet.lat
   tls: false
   type: hysteria2
@@ -131,33 +131,15 @@ proxies:
   udp: true
   sni: ip5.934618.xyz
   skip-cert-verify: true
-- client-fingerprint: chrome
-  name: 🇹🇼 台湾2|@ripaojiedian
+- name: 🇹🇼 台湾|@ripaojiedian
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  port: 443
+  type: anytls
   password: 0324fbc29561
-  port: 443
-  server: a54ge.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- name: 🇭🇰 香港|@ripaojiedian
-  server: 56481.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 2902c46c8493
   client-fingerprint: chrome
   udp: true
-  sni: images.ctfassets.net
+  sni: px.ads.linkedin.com
   skip-cert-verify: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港 | HKG 3
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
 - client-fingerprint: chrome
   name: 🇭🇰 香港3|@ripaojiedian
   password: 0324fbc29561
@@ -167,6 +149,24 @@ proxies:
   sni: images.ctfassets.net
   type: anytls
   udp: true
+- client-fingerprint: chrome
+  name: 🇹🇼 台湾2|@ripaojiedian
+  password: 0324fbc29561
+  port: 443
+  server: a54ge.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
+- client-fingerprint: chrome
+  name: 🇭🇰 香港 | HKG 3
+  password: 2902c46c8493
+  port: 443
+  server: ibsdsf.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
 - name: 🇭🇰 香港 | HKG
   password: 2902c46c8493
   port: 443
@@ -174,6 +174,14 @@ proxies:
   skip-cert-verify: true
   sni: images.ctfassets.net
   type: anytls
+- name: 🇹🇼 台湾3|@ripaojiedian
+  password: 2902c46c8493
+  port: 443
+  server: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
 - client-fingerprint: chrome
   name: 🇹🇼 🇨🇳 台湾 | TWN 3
   password: 0324fbc29561
@@ -192,8 +200,8 @@ proxy-groups:
   lazy: true
   proxies:
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - 🇩🇪 德国 | DEU 8
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '🇵🇭 菲律宾 | PHL #1'
   - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
   - US美国(mibei77.com 米贝节点分享) (3)
@@ -205,8 +213,8 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - '@OutlineReleasedKey #4'
   - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
   - '@OutlineReleasedKey #7'
@@ -218,11 +226,12 @@ proxy-groups:
   lazy: true
   proxies:
   - 🇫🇷 法国 | FRA 2
-  - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港|@ripaojiedian
-  - 🇭🇰 香港 | HKG 3
+  - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
   - 🇭🇰 香港 | HKG
+  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 3
 - name: 故障转移
   type: fallback
@@ -230,23 +239,24 @@ proxy-groups:
   interval: 180
   proxies:
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - 🇩🇪 德国 | DEU 8
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '🇵🇭 菲律宾 | PHL #1'
   - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
   - US美国(mibei77.com 米贝节点分享) (3)
   - '🇮🇩 印尼 | IDN #1'
-  - '@OutlineReleasedKey #4'
   - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
   - '@OutlineReleasedKey #7'
   - 🇫🇷 法国 | FRA 2
-  - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港|@ripaojiedian
-  - 🇭🇰 香港 | HKG 3
+  - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
   - 🇭🇰 香港 | HKG
+  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 3
 - name: 手动
   type: select
@@ -256,23 +266,24 @@ proxy-groups:
   - 自动-anytls
   - 故障转移
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - 🇩🇪 德国 | DEU 8
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '🇵🇭 菲律宾 | PHL #1'
   - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
   - US美国(mibei77.com 米贝节点分享) (3)
   - '🇮🇩 印尼 | IDN #1'
-  - '@OutlineReleasedKey #4'
   - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #4'
   - 🇯🇵 11@exclavevpn
   - '@OutlineReleasedKey #8'
   - '@OutlineReleasedKey #7'
   - 🇫🇷 法国 | FRA 2
-  - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港|@ripaojiedian
-  - 🇭🇰 香港 | HKG 3
+  - 🇹🇼 台湾|@ripaojiedian
   - 🇭🇰 香港3|@ripaojiedian
+  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
   - 🇭🇰 香港 | HKG
+  - 🇹🇼 台湾3|@ripaojiedian
   - 🇹🇼 🇨🇳 台湾 | TWN 3
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
