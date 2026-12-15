@@ -21,6 +21,24 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml",
     "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml",
     "https://cdn.jsdelivr.net/gh/ripaojiedian/freenode@main/clash",
+    "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.yml",
+    "https://raw.githubusercontent.com/aiboboxx/clashfree/main/clash.yml",
+    "https://raw.githubusercontent.com/ermaozi01/free_clash_subscribe/master/clash.yaml",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/clash.yaml",
+    "https://raw.githubusercontent.com/v2fire/free/master/clash.yaml",
+    "https://raw.githubusercontent.com/zhangkaiitugithub/passcro/main/speednodes.yaml",
+    "https://raw.githubusercontent.com/lengfeng8/free-nodes/main/clash.yaml",
+    "https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/main/Jsnzkpg",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_yaml.yml",
+    "https://raw.githubusercontent.com/Leon406/SubCrawler/main/sub/share/all.yml",
+    "https://raw.githubusercontent.com/OpenRunner/clash-freenode/main/clash.yaml",
+    "https://raw.githubusercontent.com/xc-18/Clash/main/Clash.yaml",
+    "https://raw.githubusercontent.com/free-nodes/free-nodes/main/clash.yaml",
+    "https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash.yaml",
+    "https://raw.githubusercontent.com/snakem982/proxypool/main/source/clash-meta.yaml",
+    "https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.yml",
+    "https://raw.githubusercontent.com/ts-sf/fly/main/clash",
 ]
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
@@ -83,6 +101,9 @@ def collect() -> list:
             data = yaml.safe_load(fetch(url)) or {}
         except Exception as e:
             print(f"跳过 {url}: {e}", file=sys.stderr)
+            continue
+        if not isinstance(data, dict):
+            print(f"跳过 {url}: 不是 Clash 配置", file=sys.stderr)
             continue
         for p in data.get("proxies") or []:
             if p.get("type") not in KEEP_TYPES:
