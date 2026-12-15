@@ -220,9 +220,6 @@ def write(nodes: list) -> None:
             "default-nameserver": ["223.5.5.5", "119.29.29.29"],
             "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
             "proxy-server-nameserver": ["https://dns.alidns.com/dns-query"],
-            "nameserver-policy": {
-                "geosite:geolocation-!cn": "https://dns.google/dns-query#手动",
-            },
         },
         "proxies": nodes,
         "proxy-groups": groups,
