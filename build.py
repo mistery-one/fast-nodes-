@@ -122,6 +122,8 @@ KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
+MAX_DELAY = 600
+PER_TYPE = 8
 # 外网应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
@@ -364,7 +366,7 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
-    # 按协议分组，每类按延迟取前 15 个
+    # 按协议分组：延迟 >MAX_DELAY 的不要，每类最多 PER_TYPE 个
     from collections import defaultdict
     by_type = defaultdict(list)
     for _, p in probe_pairs:
@@ -372,10 +374,19 @@ def main() -> int:
     ok = []
     for t, lst in by_type.items():
         lst.sort(key=lambda x: delays[x["name"]])
-        ok.extend(lst[:15])
-    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
+        lst = [p for p in lst if delays[p["name"]] <= MAX_DELAY][:PER_TYPE]
+        ok.extend(lst)
+    print("初筛保留：" + "，".join(f"{t} {sum(1 for p in l if delays[p['name']] <= MAX_DELAY)}" for t, l in by_type.items()))
     if len(ok) < 3:
         print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
+        return 1
+    # 二次复测：隔 5 秒再测一遍，两次都过才保留
+    time.sleep(5)
+    pass2 = {p["name"] for p in probe(ok)}
+    ok = [p for p in ok if p["name"] in pass2]
+    print(f"二次复测后：{len(ok)} 个")
+    if len(ok) < 3:
+        print("二次复测后节点太少，保留上一次的 fast.yaml", file=sys.stderr)
         return 1
     write(ok)
     print(f"已写出 {OUT}，节点 {len(ok)} 个")
