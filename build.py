@@ -172,16 +172,26 @@ def fetch(url: str) -> str:
         return r.read().decode("utf-8", "ignore")
 
 
+def fetch_one(url: str):
+    try:
+        data = yaml.safe_load(fetch(url)) or {}
+    except Exception as e:
+        print(f"跳过 {url}: {e}", file=sys.stderr)
+        return None
+    if not isinstance(data, dict):
+        print(f"跳过 {url}: 不是 Clash 配置", file=sys.stderr)
+        return None
+    return data
+
+
 def collect() -> list:
+    from concurrent.futures import ThreadPoolExecutor
     seen, nodes = set(), []
-    for url in SOURCES:
-        try:
-            data = yaml.safe_load(fetch(url)) or {}
-        except Exception as e:
-            print(f"跳过 {url}: {e}", file=sys.stderr)
-            continue
-        if not isinstance(data, dict):
-            print(f"跳过 {url}: 不是 Clash 配置", file=sys.stderr)
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        datas = list(ex.map(fetch_one, SOURCES))
+    print(f"源抓取完成：{sum(1 for d in datas if d)} / {len(SOURCES)}")
+    for data in datas:
+        if not data:
             continue
         for p in data.get("proxies") or []:
             if p.get("type") not in KEEP_TYPES:
