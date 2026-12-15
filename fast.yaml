@@ -21,6 +21,134 @@ dns:
   nameserver-policy:
     github.com,githubusercontent.com,githubassets.com,github.io: https://1.1.1.1/dns-query#手动
 proxies:
+- name: ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  skip-cert-verify: true
+  sni: hk.catxstar.com
+  tls: true
+  type: trojan
+- name: ❓Other_26|111KB/s|A004-260618 [15621c062e56]
+  client-fingerprint: chrome
+  network: tcp
+  password: UX82473651
+  port: 443
+  server: 87.121.33.206
+  skip-cert-verify: false
+  sni: inviting-serval.otter826.click
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- type: trojan
+  name: US美国(mibei77.com 米贝节点分享) (3)_2
+  server: sclass-c2.catcat321.com
+  port: 20003
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  udp: true
+  tls: true
+  servername: hk.catxstar.com
+  sni: hk.catxstar.com
+  skip-cert-verify: false
+- name: 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  servername: hk.catxstar.com
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: R002-260618
+  type: trojan
+  udp: true
+  x-toolall-mihomo: true
+  network: tcp
+- name: 🇺🇸 171
+  server: sclass-c2.catcat321.com
+  port: 20003
+  type: trojan
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  sni: hk.catxstar.com
+  skip-cert-verify: true
+  udp: true
+- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  skip-cert-verify: true
+  sni: hk.catxstar.com
+  type: trojan
+- name: 🇩🇪 德国 | DEU 8
+  server: sclass-c2.catcat321.com
+  port: 20003
+  type: trojan
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  sni: hk.catxstar.com
+  skip-cert-verify: true
+  udp: true
+- type: trojan
+  name: US美国(mibei77.com 米贝节点分享) (20)
+  server: sclass-c2.catcat321.com
+  port: 20003
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  udp: true
+  tls: true
+  servername: hk.catxstar.com
+  sni: hk.catxstar.com
+  skip-cert-verify: false
+  client-fingerprint: chrome
+- type: trojan
+  name: '[free18#102] 🇸🇬_新加坡 (4)'
+  server: 45.135.228.80
+  port: 443
+  password: UX82473651
+  udp: true
+  tls: true
+  servername: faithful-lemming.otter826.click
+  sni: faithful-lemming.otter826.click
+  skip-cert-verify: false
+- name: 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
+  client-fingerprint: chrome
+  network: tcp
+  password: sshs8_6481354771
+  port: 2087
+  server: 86.38.247.109
+  skip-cert-verify: true
+  sni: ul-singapore1.09vpn.com
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+- name: 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  skip-cert-verify: true
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+  sni: sclass-c2.catcat321.com
+- type: trojan
+  name: US美国(mibei77.com 米贝节点分享) (3)
+  server: sclass-c2.catcat321.com
+  port: 20003
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  udp: true
+  tls: true
+  servername: hk.catxstar.com
+  sni: hk.catxstar.com
+  skip-cert-verify: false
 - name: '[ermaozi#010] 🇫🇷 法国 | FRA 4'
   server: ip5.934618.xyz
   port: 36650
@@ -29,47 +157,6 @@ proxies:
   udp: true
   sni: ip5.934618.xyz
   skip-cert-verify: true
-- name: '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
-  password: 2902c46c8493
-  port: 443
-  server: 56481.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-  x-toolall-mihomo: true
-- name: '[freeSub#003] A🟢🇭🇰res[🧩📺🎵🎞️]_dokng.com_2b94c21f'
-  password: c06066fd-e1d4-4bbc-9b7d-b8933d7476c5
-  port: 55102
-  server: h1.woyaosongwaimai.top
-  skip-cert-verify: true
-  sni: atlhk2.jueduibupao.top
-  type: anytls
-  x-toolall-mihomo: true
-- client-fingerprint: chrome
-  name: '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
-  password: 0324fbc29561
-  port: 443
-  server: 5641sdds.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-  udp: true
-- name: 🇭🇰 香港 | HKG
-  password: 2902c46c8493
-  port: 443
-  server: 56481.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-- client-fingerprint: chrome
-  name: 🇭🇰 香港3|@ripaojiedian
-  password: 0324fbc29561
-  port: 443
-  server: 5641sdds.df6h451rh.xin
-  skip-cert-verify: true
-  sni: images.ctfassets.net
-  type: anytls
-  udp: true
 - name: 🇫🇷 法国 | FRA 2
   server: ip5.934618.xyz
   port: 36650
@@ -87,6 +174,67 @@ proxies:
   type: anytls
   udp: true
   x-toolall-mihomo: true
+- client-fingerprint: chrome
+  name: '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
+  password: 2902c46c8493
+  port: 443
+  server: ibsdsf.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
+  x-toolall-mihomo: true
+- client-fingerprint: chrome
+  name: '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
+  password: 0324fbc29561
+  port: 443
+  server: 5641sdds.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- client-fingerprint: chrome
+  name: 🇹🇼 🇨🇳 台湾 | TWN 3
+  password: 0324fbc29561
+  port: 443
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
+- name: '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
+  password: 2902c46c8493
+  port: 443
+  server: 56481.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  x-toolall-mihomo: true
+- name: 🇭🇰 香港 | HKG
+  password: 2902c46c8493
+  port: 443
+  server: 56481.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+- client-fingerprint: chrome
+  name: 🇭🇰 香港3|@ripaojiedian
+  password: 0324fbc29561
+  port: 443
+  server: 5641sdds.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- client-fingerprint: chrome
+  name: 🇭🇰 香港 | HKG 3
+  password: 2902c46c8493
+  port: 443
+  server: ibsdsf.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
 - client-fingerprint: chrome
   name: '[freeSub#002] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_73feb876'
   password: 0324fbc29561
@@ -114,52 +262,22 @@ proxies:
   sni: px.ads.linkedin.com
   type: anytls
   udp: true
-- name: '[freeSub#005] A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_8844a8e1'
-  password: 2902c46c8493
+- name: 🇯🇵 11@exclavevpn
+  password: FuxeHy2_2026Pass
   port: 443
-  server: rtifgjdr.df6h451rh.xin
-  servername: docs.microsoft.com
+  server: 38.207.136.9
   skip-cert-verify: true
-  sni: docs.microsoft.com
-  tls: true
-  type: anytls
-  x-toolall-mihomo: true
-- name: '[freeSub#108] D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_c061b781'
-  password: 0324fbc29561
-  port: 443
-  server: sdf65h46wr.df6h451rh.xin
-  skip-cert-verify: true
-  sni: sdf65h46wr.df6h451rh.xin
-  type: anytls
-  udp: true
-  x-toolall-mihomo: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港 | HKG 3
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- client-fingerprint: chrome
-  name: '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-  x-toolall-mihomo: true
-- name: '@OutlineReleasedKey #4'
+  sni: jp.fuxe-source.top
+  tls: false
+  type: hysteria2
+- name: '[NoMoreWalls#044] @OutlineReleasedKey #4'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
   server: 217.60.94.247
   sni: dc1.evilnet.lat
   tls: false
   type: hysteria2
-- name: '[NoMoreWalls#044] @OutlineReleasedKey #4'
+- name: '@OutlineReleasedKey #4'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
   server: 217.60.94.247
@@ -174,20 +292,12 @@ proxies:
   sni: dc1.evilnet.lat
   tls: false
   type: hysteria2
-- name: '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
-  password: FuxeHy2_2026Pass
+- name: '@OutlineReleasedKey #8'
+  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
   port: 443
-  server: 38.207.136.9
+  server: 66.90.116.144
   skip-cert-verify: true
-  sni: jp.fuxe-source.top
-  tls: false
-  type: hysteria2
-- name: 🇯🇵 11@exclavevpn
-  password: FuxeHy2_2026Pass
-  port: 443
-  server: 38.207.136.9
-  skip-cert-verify: true
-  sni: jp.fuxe-source.top
+  sni: app.streamru30.net
   tls: false
   type: hysteria2
 - alpn:
@@ -196,14 +306,6 @@ proxies:
   password: ff7af332-575f-4078-b4cc-0c6945a90fa6
   port: 443
   server: 66.90.116.144
-  sni: app.streamru30.net
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #8'
-  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
-  port: 443
-  server: 66.90.116.144
-  skip-cert-verify: true
   sni: app.streamru30.net
   tls: false
   type: hysteria2
@@ -216,188 +318,7 @@ proxies:
   sni: app.streamru30.net
   tls: false
   type: hysteria2
-- name: ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  client-fingerprint: chrome
-  network: tcp
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: 217.217.222.230
-  skip-cert-verify: false
-  sni: hk.catxstar.com
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
-  sni: hk.catxstar.com
-  tls: true
-  type: trojan
-- name: 🇺🇸 171
-  server: sclass-c2.catcat321.com
-  port: 20003
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
-  skip-cert-verify: true
-  udp: true
-- type: trojan
-  name: '[free18#102] 🇸🇬_新加坡 (4)'
-  server: 45.135.228.80
-  port: 443
-  password: UX82473651
-  udp: true
-  tls: true
-  servername: faithful-lemming.otter826.click
-  sni: faithful-lemming.otter826.click
-  skip-cert-verify: false
-- type: trojan
-  name: US美国(mibei77.com 米贝节点分享) (20)
-  server: sclass-c2.catcat321.com
-  port: 20003
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  udp: true
-  tls: true
-  servername: hk.catxstar.com
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-  client-fingerprint: chrome
-- name: 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  servername: hk.catxstar.com
-  skip-cert-verify: false
-  sni: hk.catxstar.com
-  sub_tag: R002-260618
-  type: trojan
-  udp: true
-  x-toolall-mihomo: true
-  network: tcp
-- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
-  sni: hk.catxstar.com
-  type: trojan
-- name: 🇩🇪 德国 | DEU 8
-  server: sclass-c2.catcat321.com
-  port: 20003
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
-  skip-cert-verify: true
-  udp: true
-- type: trojan
-  name: US美国(mibei77.com 米贝节点分享) (3)_2
-  server: sclass-c2.catcat321.com
-  port: 20003
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  udp: true
-  tls: true
-  servername: hk.catxstar.com
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: ❓Other_26|111KB/s|A004-260618 [15621c062e56]
-  client-fingerprint: chrome
-  network: tcp
-  password: UX82473651
-  port: 443
-  server: 87.121.33.206
-  skip-cert-verify: false
-  sni: inviting-serval.otter826.click
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- type: trojan
-  name: US美国(mibei77.com 米贝节点分享) (3)
-  server: sclass-c2.catcat321.com
-  port: 20003
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  udp: true
-  tls: true
-  servername: hk.catxstar.com
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
-  client-fingerprint: chrome
-  network: tcp
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-  sni: sclass-c2.catcat321.com
-- name: 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
-  client-fingerprint: chrome
-  network: tcp
-  password: sshs8_6481354771
-  port: 2087
-  server: 86.38.247.109
-  skip-cert-verify: true
-  sni: ul-singapore1.09vpn.com
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-- name: '🇮🇩 印尼 | IDN #1'
-  password: da2ba9e8-dccd-44a5-ac80-dacbe128609c
-  port: 11000
-  server: op.bcv1.com
-  skip-cert-verify: true
-  sni: www.biliimg.com
-  type: trojan
-  udp: true
-- name: '[ermaozi#021] 🇹🇼 🇨🇳 台湾 | TWN'
-  server: ddrr2.tube-cat.com
-  port: 25476
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: r.KR3.cat.bilibili.com
-  skip-cert-verify: true
-  udp: true
 proxy-groups:
-- name: 自动-anytls
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
-  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
-  - '[freeSub#003] A🟢🇭🇰res[🧩📺🎵🎞️]_dokng.com_2b94c21f'
-  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港3|@ripaojiedian
-  - 🇫🇷 法国 | FRA 2
-  - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
-  - '[freeSub#002] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_73feb876'
-  - 🇹🇼 台湾2|@ripaojiedian
-  - 🇹🇼 台湾3|@ripaojiedian
-  - '[freeSub#005] A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_8844a8e1'
-  - '[freeSub#108] D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_c061b781'
-  - 🇭🇰 香港 | HKG 3
-  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - '@OutlineReleasedKey #4'
-  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
-  - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
-  - '@OutlineReleasedKey #8'
-  - '[NoMoreWalls#046] @OutlineReleasedKey #6'
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -407,107 +328,129 @@ proxy-groups:
   proxies:
   - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
   - '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
-  - 🇺🇸 171
-  - '[free18#102] 🇸🇬_新加坡 (4)'
-  - US美国(mibei77.com 米贝节点分享) (20)
+  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
+  - US美国(mibei77.com 米贝节点分享) (3)_2
   - 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
+  - 🇺🇸 171
   - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - 🇩🇪 德国 | DEU 8
-  - US美国(mibei77.com 米贝节点分享) (3)_2
-  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
-  - US美国(mibei77.com 米贝节点分享) (3)
-  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
+  - US美国(mibei77.com 米贝节点分享) (20)
+  - '[free18#102] 🇸🇬_新加坡 (4)'
   - 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
-  - '🇮🇩 印尼 | IDN #1'
-  - '[ermaozi#021] 🇹🇼 🇨🇳 台湾 | TWN'
+  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
+  - US美国(mibei77.com 米贝节点分享) (3)
+- name: 自动-anytls
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
+  - 🇫🇷 法国 | FRA 2
+  - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
+  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
+  - '[freeSub#002] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_73feb876'
+  - 🇹🇼 台湾2|@ripaojiedian
+  - 🇹🇼 台湾3|@ripaojiedian
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - 🇯🇵 11@exclavevpn
+  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #8'
+  - '@OutlineReleasedKey #7'
+  - '[NoMoreWalls#046] @OutlineReleasedKey #6'
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  - '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
+  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
+  - US美国(mibei77.com 米贝节点分享) (3)_2
+  - 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
+  - 🇺🇸 171
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 🇩🇪 德国 | DEU 8
+  - US美国(mibei77.com 米贝节点分享) (20)
+  - '[free18#102] 🇸🇬_新加坡 (4)'
+  - 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
+  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
+  - US美国(mibei77.com 米贝节点分享) (3)
   - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
-  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
-  - '[freeSub#003] A🟢🇭🇰res[🧩📺🎵🎞️]_dokng.com_2b94c21f'
-  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港3|@ripaojiedian
   - 🇫🇷 法国 | FRA 2
   - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
+  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
   - '[freeSub#002] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_73feb876'
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇹🇼 台湾3|@ripaojiedian
-  - '[freeSub#005] A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_8844a8e1'
-  - '[freeSub#108] D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_c061b781'
-  - 🇭🇰 香港 | HKG 3
-  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
-  - '@OutlineReleasedKey #4'
-  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
   - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
+  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #8'
+  - '@OutlineReleasedKey #7'
   - '[NoMoreWalls#046] @OutlineReleasedKey #6'
-  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  - '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
-  - 🇺🇸 171
-  - '[free18#102] 🇸🇬_新加坡 (4)'
-  - US美国(mibei77.com 米贝节点分享) (20)
-  - 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
-  - 🇩🇪 德国 | DEU 8
-  - US美国(mibei77.com 米贝节点分享) (3)_2
-  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
-  - US美国(mibei77.com 米贝节点分享) (3)
-  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
-  - 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
-  - '🇮🇩 印尼 | IDN #1'
-  - '[ermaozi#021] 🇹🇼 🇨🇳 台湾 | TWN'
 - name: 手动
   type: select
   proxies:
+  - 自动-trojan
   - 自动-anytls
   - 自动-hysteria2
-  - 自动-trojan
   - 故障转移
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  - '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
+  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
+  - US美国(mibei77.com 米贝节点分享) (3)_2
+  - 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
+  - 🇺🇸 171
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
+  - 🇩🇪 德国 | DEU 8
+  - US美国(mibei77.com 米贝节点分享) (20)
+  - '[free18#102] 🇸🇬_新加坡 (4)'
+  - 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
+  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
+  - US美国(mibei77.com 米贝节点分享) (3)
   - '[ermaozi#010] 🇫🇷 法国 | FRA 4'
-  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
-  - '[freeSub#003] A🟢🇭🇰res[🧩📺🎵🎞️]_dokng.com_2b94c21f'
-  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
-  - 🇭🇰 香港 | HKG
-  - 🇭🇰 香港3|@ripaojiedian
   - 🇫🇷 法国 | FRA 2
   - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
+  - '[NoMoreWalls#192] 🇭🇰 香港3|@ripaojiedian'
+  - 🇹🇼 🇨🇳 台湾 | TWN 3
+  - '[freeSub#190] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_1fad2a88'
+  - 🇭🇰 香港 | HKG
+  - 🇭🇰 香港3|@ripaojiedian
+  - 🇭🇰 香港 | HKG 3
   - '[freeSub#002] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_73feb876'
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇹🇼 台湾3|@ripaojiedian
-  - '[freeSub#005] A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_8844a8e1'
-  - '[freeSub#108] D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_c061b781'
-  - 🇭🇰 香港 | HKG 3
-  - '[freeSub#022] A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_84946c90'
-  - '@OutlineReleasedKey #4'
-  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '[NoMoreWalls#016] 🇯🇵 11@exclavevpn'
   - 🇯🇵 11@exclavevpn
-  - '@OutlineReleasedKey #7'
+  - '[NoMoreWalls#044] @OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
   - '@OutlineReleasedKey #8'
+  - '@OutlineReleasedKey #7'
   - '[NoMoreWalls#046] @OutlineReleasedKey #6'
-  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
-  - '[freeSub#224] U⚪🏳️ukn[🤖💬🔮🎵]_dokng.com_39f15239'
-  - 🇺🇸 171
-  - '[free18#102] 🇸🇬_新加坡 (4)'
-  - US美国(mibei77.com 米贝节点分享) (20)
-  - 🇩🇪DE_29|555KB/s|R002-260618 [ce464593f806]
-  - 🇩🇪[www.v2nodes.com] trojan-DE-...
-  - 🇩🇪 德国 | DEU 8
-  - US美国(mibei77.com 米贝节点分享) (3)_2
-  - ❓Other_26|111KB/s|A004-260618 [15621c062e56]
-  - US美国(mibei77.com 米贝节点分享) (3)
-  - 🇩🇪DE_3|117KB/s|A004-260618 [3629c4b98340]
-  - 🇸🇬SG_9|88KB/s|M003-260806 [d9f55048f304]
-  - '🇮🇩 印尼 | IDN #1'
-  - '[ermaozi#021] 🇹🇼 🇨🇳 台湾 | TWN'
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
