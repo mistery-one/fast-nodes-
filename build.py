@@ -123,7 +123,7 @@ CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
 MAX_DELAY = 600
-PER_TYPE = 8
+PER_TYPE = 16
 # 外网应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
@@ -166,6 +166,7 @@ CFG_HEAD = {
     "dns": {"enable": False},
     "rules": ["MATCH,DIRECT"],
 }
+src_of = {}
 
 
 def fetch(url: str) -> str:
@@ -192,7 +193,7 @@ def collect() -> list:
     with ThreadPoolExecutor(max_workers=16) as ex:
         datas = list(ex.map(fetch_one, SOURCES))
     print(f"源抓取完成：{sum(1 for d in datas if d)} / {len(SOURCES)}")
-    for data in datas:
+    for url, data in zip(SOURCES, datas):
         if not data:
             continue
         for p in data.get("proxies") or []:
@@ -202,6 +203,7 @@ def collect() -> list:
             if not name or name in seen:
                 continue
             seen.add(name)
+            src_of[name] = url
             nodes.append(p)
     return nodes
 
@@ -366,17 +368,35 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
-    # 按协议分组：延迟 >MAX_DELAY 的不要，每类最多 PER_TYPE 个
+    # 按协议分组：延迟 >MAX_DELAY 的不要；名额按各源通过的节点数比例分配
     from collections import defaultdict
     by_type = defaultdict(list)
     for _, p in probe_pairs:
-        by_type[p["type"]].append(p)
+        if delays[p["name"]] <= MAX_DELAY:
+            by_type[p["type"]].append(p)
+
     ok = []
     for t, lst in by_type.items():
-        lst.sort(key=lambda x: delays[x["name"]])
-        lst = [p for p in lst if delays[p["name"]] <= MAX_DELAY][:PER_TYPE]
-        ok.extend(lst)
-    print("初筛保留：" + "，".join(f"{t} {sum(1 for p in l if delays[p['name']] <= MAX_DELAY)}" for t, l in by_type.items()))
+        cnt = defaultdict(int)
+        for p in lst:
+            cnt[src_of.get(p["name"], "")] += 1
+        total = sum(cnt.values())
+        quota = min(PER_TYPE, total)
+        raw = {s: quota * c / total for s, c in cnt.items()}
+        alloc = {s: int(raw[s]) for s in raw}
+        left = quota - sum(alloc.values())
+        for s in sorted(raw, key=lambda s: raw[s] - alloc[s], reverse=True)[:left]:
+            alloc[s] += 1
+        per = defaultdict(list)
+        for p in lst:
+            per[src_of.get(p["name"], "")].append(p)
+        picked = 0
+        for s, n in alloc.items():
+            per[s].sort(key=lambda x: delays[x["name"]])
+            ok.extend(per[s][:n])
+            picked += min(n, len(per[s]))
+        print(f"{t}: 可用 {total}，按源分配取 {picked}")
+    print(f"初筛保留：{len(ok)} 个")
     if len(ok) < 3:
         print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
         return 1
