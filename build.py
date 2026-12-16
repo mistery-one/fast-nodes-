@@ -122,8 +122,8 @@ KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
-MAX_DELAY = 600
-PER_TYPE = 16
+MAX_DELAY = 900
+PER_TYPE = 20
 # 外网应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
