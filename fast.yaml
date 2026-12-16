@@ -21,81 +21,27 @@ dns:
   nameserver-policy:
     github.com,githubusercontent.com,githubassets.com,github.io: https://1.1.1.1/dns-query#手动
 proxies:
-- name: '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
+- name: 🇫🇷FR_180|136KB/s|M003-260806 [7da7e65d9b9a]
+  alpn:
+  - h3
+  client-fingerprint: chrome
   network: ws
-  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
-  port: 8443
-  server: www.wto.org
-  skip-cert-verify: true
-  sni: jiangjc.pages.dev
+  password: bpb-trojan
+  port: 443
+  server: russia.com
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
   type: trojan
-  ws-opts:
-    headers:
-      Host: jiangjc.pages.dev
-    path: /
-- name: '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  network: ws
-  password: '123456'
-  port: 2096
-  server: 104.18.35.86
-  skip-cert-verify: true
-  sni: 321dfbc6.uir-9i6.pages.dev
-  type: trojan
-  ws-opts:
-    headers:
-      Host: 321dfbc6.uir-9i6.pages.dev
-    path: /
-- name: 美国 043
-  type: trojan
-  network: ws
-  server: www.wto.org
-  port: 8443
-  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
-  skip-cert-verify: true
-  sni: jiangjc.pages.dev
-  ws-opts:
-    headers:
-      Host: jiangjc.pages.dev
-    path: /
-- name: 美国 046
-  type: trojan
-  network: ws
-  server: 104.18.35.86
-  port: 2096
-  password: '123456'
-  skip-cert-verify: true
-  sni: 321dfbc6.uir-9i6.pages.dev
-  ws-opts:
-    headers:
-      Host: 321dfbc6.uir-9i6.pages.dev
-    path: /
-- name: 🇺🇸 121
-  server: www.wto.org
-  port: 8443
-  type: trojan
-  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
-  sni: jiangjc.pages.dev
-  skip-cert-verify: true
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: jiangjc.pages.dev
   udp: true
-- name: '133'
-  server: 104.18.35.86
-  port: 2096
-  type: trojan
-  password: '123456'
-  sni: 321dfbc6.uir-9i6.pages.dev
-  skip-cert-verify: true
-  network: ws
   ws-opts:
-    path: /
     headers:
-      Host: 321dfbc6.uir-9i6.pages.dev
-  udp: true
-- name: 🇫🇷FR_16|366KB/s|M003-260806 [e7838015d398]
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/54.0.2840.99 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇫🇷FR_72|314KB/s|M003-260806 [e7838015d398]
   alpn:
   - h3
   client-fingerprint: chrome
@@ -115,7 +61,45 @@ proxies:
     path: /tr
     early-data-header-name: Sec-WebSocket-Protocol
     max-early-data: 2560
-- name: 🇫🇷FR_17|731KB/s|M003-260806 [1c2e94992bcd]
+- name: 🇫🇷FR_179|946KB/s|M003-260806 [96499ba5aa39]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: 172.67.71.122
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/62.0.3202.94 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇫🇷FR_181|954KB/s|M003-260806 [1f303449d9d6]
+  alpn:
+  - http/1.1
+  client-fingerprint: chrome
+  network: ws
+  password: e7TTceggMwUMg+aFN:F4
+  port: 443
+  server: 188.114.97.0
+  skip-cert-verify: false
+  sni: Apkd964o1oghltGhhT0L0oF.PAGEs.DeV
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/70.0.3538.102 Safari/537.36
+    path: /tr/K6yFgCX8e93ySqOO4K?ed
+- name: ❓Other_32|354KB/s|M003-260806 [1c2e94992bcd]
   alpn:
   - h3
   network: ws
@@ -134,33 +118,63 @@ proxies:
     path: /tr
     early-data-header-name: Sec-WebSocket-Protocol
     max-early-data: 2560
-- type: trojan
-  name: US美国(mibei77.com 米贝节点分享) (14)_2
-  server: 104.19.9.47
-  port: 2096
-  password: vP!XvZBNdw.e*ddSgmH!
-  udp: true
-  tls: true
-  servername: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-  skip-cert-verify: false
+- name: 🇫🇷FR_178|990KB/s|M003-260806 [b51c553c1a85]
   alpn:
-  - http/1.1
+  - h3
   client-fingerprint: chrome
   network: ws
-  ws-opts:
-    path: /tr/lqCTAonDgcErIZylZuNyy?ed=2560
-- name: '[NoMoreWalls#187] 🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  network: ws
-  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
-  port: 8443
-  server: www.wto.org
-  skip-cert-verify: true
-  sni: jiangjc.pages.dev
+  password: bpb-trojan
+  port: 443
+  server: 104.26.5.57
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
   type: trojan
+  udp: true
   ws-opts:
     headers:
-      Host: jiangjc.pages.dev
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/51.0.2704.63 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: true
+  sni: 217.217.222.230
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  client-fingerprint: chrome
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  network: tcp
+- name: 🇩🇪DE_145|956KB/s|B004-260618 [17e133ab3bb3]
+  client-fingerprint: chrome
+  network: ws
+  password: zhs000666
+  port: 443
+  server: 164.92.228.56
+  skip-cert-verify: true
+  sni: 666-4sd.pages.dev
+  sub_tag: B004-260618
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/63.0.3239.132 Safari/537.36
     path: /
 - type: trojan
   name: '[free18#021] 美国 (24)'
@@ -177,93 +191,36 @@ proxies:
     path: /
     headers:
       Host: 666-4sd.pages.dev
-- type: trojan
-  name: '[free18#009] 美国 (8)'
-  server: 190.93.246.83
+- name: '@OutlineReleasedKey #4'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
-  password: GanNiNiangJiBai-Gun
-  udp: true
-  tls: true
-  servername: ganniniang-hahaha.pages.dev
-  sni: ganniniang-hahaha.pages.dev
-  skip-cert-verify: false
-  network: ws
-  ws-opts:
-    path: /
-    headers:
-      Host: ganniniang-hahaha.pages.dev
-- name: '[NoMoreWalls#198] 🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  network: ws
-  password: '123456'
-  port: 2096
-  server: 104.18.35.86
-  skip-cert-verify: true
-  sni: 321dfbc6.uir-9i6.pages.dev
-  type: trojan
-  ws-opts:
-    headers:
-      Host: 321dfbc6.uir-9i6.pages.dev
-    path: /
-- type: trojan
-  name: '[free18#004] 免费VPN：tt.vg/FJOE2Mm'
-  server: 104.19.9.47
-  port: 2096
-  password: vP!XvZBNdw.e*ddSgmH!
-  udp: true
-  tls: true
-  servername: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-  sni: N0Q4xprJ2d4X4pRCQ29l8JkcZd0.paGES.DeV
-  skip-cert-verify: false
-  alpn:
-  - http/1.1
-  client-fingerprint: chrome
-  network: ws
-  ws-opts:
-    path: /tr/lqCTAonDgcErIZylZuNyy?ed=2560
-- name: 🇸🇬[www.v2nodes.com] trojan-SG
-  network: ws
-  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
-  port: 8443
-  server: www.wto.org
-  skip-cert-verify: true
-  sni: jiangjc.pages.dev
-  type: trojan
-  ws-opts:
-    headers:
-      Host: jiangjc.pages.dev
-    path: /
-- name: ❓Other_35|115KB/s|M003-260806 [97be5abf6bd9]
-  client-fingerprint: chrome
-  network: ws
-  password: pH[]S[Bh:_:D6T4k
+  server: 217.60.94.247
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #5'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
-  server: 104.19.45.195
+  server: 31.58.118.183
   skip-cert-verify: false
-  sni: AZaDneT-692.PagEs.DEv
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  ws-opts:
-    headers:
-      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
-        like Gecko) Chrome/70.0.3538.77 Safari/537.36
-    path: /trsVu9Ualb1DOfGjpw
-- name: '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  server: ip5.934618.xyz
-  port: 36650
-  type: anytls
-  password: dongtaiwang.com
-  udp: true
-  sni: ip5.934618.xyz
-  skip-cert-verify: true
-- name: ProxyPool | 🇫🇷 法国 | FRA
-  server: ip5.934618.xyz
-  port: 36650
-  type: anytls
-  password: dongtaiwang.com
-  udp: true
-  sni: ip5.934618.xyz
-  skip-cert-verify: true
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #6'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: 📤41@oneclickvpnkeys
+  obfs: salamander
+  obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
+  password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
+  port: 443
+  server: hhhhh.apruxdomain.lol
+  sni: hhhhh.apruxdomain.lol
+  tls: false
+  type: hysteria2
 - name: '[NoMoreWalls#047] @OutlineReleasedKey #5'
   password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
   port: 443
@@ -279,21 +236,14 @@ proxies:
   sni: dc1.evilnet.lat
   tls: false
   type: hysteria2
-- name: '@OutlineReleasedKey #5'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 31.58.118.183
-  skip-cert-verify: false
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #4'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
+- name: '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
+  server: ip5.934618.xyz
+  port: 36650
+  type: anytls
+  password: dongtaiwang.com
+  udp: true
+  sni: ip5.934618.xyz
+  skip-cert-verify: true
 proxy-groups:
 - name: 自动-trojan
   type: url-test
@@ -302,22 +252,29 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - 美国 043
-  - 美国 046
-  - 🇺🇸 121
-  - '133'
-  - 🇫🇷FR_16|366KB/s|M003-260806 [e7838015d398]
-  - 🇫🇷FR_17|731KB/s|M003-260806 [1c2e94992bcd]
-  - US美国(mibei77.com 米贝节点分享) (14)_2
-  - '[NoMoreWalls#187] 🇸🇬[www.v2nodes.com] trojan-SG-... #4'
+  - 🇫🇷FR_180|136KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇫🇷FR_72|314KB/s|M003-260806 [e7838015d398]
+  - 🇫🇷FR_179|946KB/s|M003-260806 [96499ba5aa39]
+  - 🇫🇷FR_181|954KB/s|M003-260806 [1f303449d9d6]
+  - ❓Other_32|354KB/s|M003-260806 [1c2e94992bcd]
+  - 🇫🇷FR_178|990KB/s|M003-260806 [b51c553c1a85]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_145|956KB/s|B004-260618 [17e133ab3bb3]
   - '[free18#021] 美国 (24)'
-  - '[free18#009] 美国 (8)'
-  - '[NoMoreWalls#198] 🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '[free18#004] 免费VPN：tt.vg/FJOE2Mm'
-  - 🇸🇬[www.v2nodes.com] trojan-SG
-  - ❓Other_35|115KB/s|M003-260806 [97be5abf6bd9]
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #6'
+  - 📤41@oneclickvpnkeys
+  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
+  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
 - name: 自动-anytls
   type: url-test
   url: https://www.google.com/generate_204
@@ -326,74 +283,52 @@ proxy-groups:
   lazy: true
   proxies:
   - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - ProxyPool | 🇫🇷 法国 | FRA
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
-  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #4'
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - 美国 043
-  - 美国 046
-  - 🇺🇸 121
-  - '133'
-  - 🇫🇷FR_16|366KB/s|M003-260806 [e7838015d398]
-  - 🇫🇷FR_17|731KB/s|M003-260806 [1c2e94992bcd]
-  - US美国(mibei77.com 米贝节点分享) (14)_2
-  - '[NoMoreWalls#187] 🇸🇬[www.v2nodes.com] trojan-SG-... #4'
+  - 🇫🇷FR_180|136KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇫🇷FR_72|314KB/s|M003-260806 [e7838015d398]
+  - 🇫🇷FR_179|946KB/s|M003-260806 [96499ba5aa39]
+  - 🇫🇷FR_181|954KB/s|M003-260806 [1f303449d9d6]
+  - ❓Other_32|354KB/s|M003-260806 [1c2e94992bcd]
+  - 🇫🇷FR_178|990KB/s|M003-260806 [b51c553c1a85]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_145|956KB/s|B004-260618 [17e133ab3bb3]
   - '[free18#021] 美国 (24)'
-  - '[free18#009] 美国 (8)'
-  - '[NoMoreWalls#198] 🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '[free18#004] 免费VPN：tt.vg/FJOE2Mm'
-  - 🇸🇬[www.v2nodes.com] trojan-SG
-  - ❓Other_35|115KB/s|M003-260806 [97be5abf6bd9]
-  - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - ProxyPool | 🇫🇷 法国 | FRA
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #6'
+  - 📤41@oneclickvpnkeys
   - '[NoMoreWalls#047] @OutlineReleasedKey #5'
   - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #4'
+  - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
 - name: 手动
   type: select
   proxies:
   - 自动-trojan
-  - 自动-anytls
   - 自动-hysteria2
+  - 自动-anytls
   - 故障转移
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #4'
-  - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - 美国 043
-  - 美国 046
-  - 🇺🇸 121
-  - '133'
-  - 🇫🇷FR_16|366KB/s|M003-260806 [e7838015d398]
-  - 🇫🇷FR_17|731KB/s|M003-260806 [1c2e94992bcd]
-  - US美国(mibei77.com 米贝节点分享) (14)_2
-  - '[NoMoreWalls#187] 🇸🇬[www.v2nodes.com] trojan-SG-... #4'
+  - 🇫🇷FR_180|136KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇫🇷FR_72|314KB/s|M003-260806 [e7838015d398]
+  - 🇫🇷FR_179|946KB/s|M003-260806 [96499ba5aa39]
+  - 🇫🇷FR_181|954KB/s|M003-260806 [1f303449d9d6]
+  - ❓Other_32|354KB/s|M003-260806 [1c2e94992bcd]
+  - 🇫🇷FR_178|990KB/s|M003-260806 [b51c553c1a85]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_145|956KB/s|B004-260618 [17e133ab3bb3]
   - '[free18#021] 美国 (24)'
-  - '[free18#009] 美国 (8)'
-  - '[NoMoreWalls#198] 🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '[free18#004] 免费VPN：tt.vg/FJOE2Mm'
-  - 🇸🇬[www.v2nodes.com] trojan-SG
-  - ❓Other_35|115KB/s|M003-260806 [97be5abf6bd9]
-  - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - ProxyPool | 🇫🇷 法国 | FRA
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #6'
+  - 📤41@oneclickvpnkeys
   - '[NoMoreWalls#047] @OutlineReleasedKey #5'
   - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #4'
+  - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
