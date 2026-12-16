@@ -21,99 +21,6 @@ dns:
   nameserver-policy:
     github.com,githubusercontent.com,githubassets.com,github.io: https://1.1.1.1/dns-query#手动
 proxies:
-- name: '@OutlineReleasedKey #4'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #5'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 31.58.118.183
-  skip-cert-verify: false
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #6'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: 📤41@oneclickvpnkeys
-  obfs: salamander
-  obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
-  password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
-  port: 443
-  server: hhhhh.apruxdomain.lol
-  sni: hhhhh.apruxdomain.lol
-  tls: false
-  type: hysteria2
-- name: '@OutlineReleasedKey #9'
-  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
-  port: 443
-  server: 66.90.116.144
-  skip-cert-verify: true
-  sni: app.streamru30.net
-  tls: false
-  type: hysteria2
-- alpn:
-  - h3
-  name: '@OutlineReleasedKey #8'
-  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
-  port: 443
-  server: 66.90.116.144
-  sni: app.streamru30.net
-  tls: false
-  type: hysteria2
-- name: '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: '[NoMoreWalls#047] @OutlineReleasedKey #5'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 31.58.118.183
-  skip-cert-verify: false
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- alpn:
-  - h3
-  name: '[NoMoreWalls#049] @OutlineReleasedKey #7'
-  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
-  port: 443
-  server: 66.90.116.144
-  sni: app.streamru30.net
-  tls: false
-  type: hysteria2
-- name: 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
-  client-fingerprint: chrome
-  network: tcp
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: 217.217.222.230
-  skip-cert-verify: true
-  sni: 217.217.222.230
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
-  client-fingerprint: chrome
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: 217.217.222.230
-  skip-cert-verify: false
-  sni: hk.catxstar.com
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
 - name: 🇯🇵JP_47|310KB/s|M003-260806 [d0af7790683c]
   client-fingerprint: chrome
   password: UX82473651
@@ -133,6 +40,61 @@ proxies:
   server: 94.177.131.173
   skip-cert-verify: false
   sni: logical-kodiak.otter826.click
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇭🇰HK_30|252KB/s|A004-260618 [935fb07622cc]
+  client-fingerprint: chrome
+  network: tcp
+  password: UX82473651
+  port: 443
+  server: 185.14.47.138
+  skip-cert-verify: false
+  sni: peaceful-lamprey.otter826.click
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇭🇰HK_68|426KB/s|B007-260618 [adbc5f86fdc0]
+  client-fingerprint: chrome
+  password: UX82473651
+  port: 443
+  server: peaceful-lamprey.otter826.click
+  skip-cert-verify: true
+  sni: peaceful-lamprey.otter826.click
+  sub_tag: B007-260618
+  type: trojan
+  udp: true
+  network: tcp
+- name: 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  client-fingerprint: chrome
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  network: tcp
+- name: 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: true
+  sni: 217.217.222.230
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇭🇰HK_42|334KB/s|A004-260618 [098712a0db1c]
+  client-fingerprint: chrome
+  network: tcp
+  password: UX82473651
+  port: 443
+  server: peaceful-lamprey.otter826.click
+  skip-cert-verify: true
+  sni: peaceful-lamprey.otter826.click
   sub_tag: A004-260618
   type: trojan
   udp: true
@@ -158,115 +120,104 @@ proxies:
   type: trojan
   udp: true
   network: tcp
-- name: 🇦🇺AU_8|111KB/s|B007-260618 [d1ac6d230f74]
+- name: 🇯🇵JP_16|288KB/s|B007-260618 [afc3e1f35c84]
   client-fingerprint: chrome
   password: UX82473651
   port: 443
-  server: inviting-serval.otter826.click
+  server: logical-kodiak.otter826.click
   skip-cert-verify: true
-  sni: inviting-serval.otter826.click
+  sni: logical-kodiak.otter826.click
   sub_tag: B007-260618
   type: trojan
   udp: true
   network: tcp
-- name: 🇦🇺AU_3|188KB/s|A004-260618 [14cf89a4352a]
+- name: 🇭🇰HK_17|387KB/s|A004-260618 [935fb07622cc]
   client-fingerprint: chrome
   network: tcp
   password: UX82473651
   port: 443
-  server: 87.121.33.34
+  server: 185.14.47.138
   skip-cert-verify: false
-  sni: liked-doe.otter826.click
+  sni: peaceful-lamprey.otter826.click
   sub_tag: A004-260618
   type: trojan
   udp: true
-- name: 🇦🇺AU_5|237KB/s|A004-260618 [6b0a8b05e452]
-  client-fingerprint: chrome
-  network: tcp
-  password: UX82473651
-  port: 443
-  server: liked-doe.otter826.click
-  skip-cert-verify: false
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-  sni: liked-doe.otter826.click
-- name: 🇸🇬SG_47|417KB/s|B007-260618 [c872e4ce7615]
-  client-fingerprint: chrome
-  password: UX82473651
-  port: 443
-  server: 45.135.228.80
-  skip-cert-verify: false
-  sni: faithful-lemming.otter826.click
-  sub_tag: B007-260618
-  type: trojan
-  udp: true
-  network: tcp
-- name: 🇦🇺AU_9|187KB/s|A004-260618 [e610e34e83e7]
-  client-fingerprint: chrome
-  network: tcp
-  password: UX82473651
-  port: 443
-  server: liked-doe.otter826.click
-  skip-cert-verify: true
-  sni: liked-doe.otter826.click
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: 🇦🇺AU_2|290KB/s|A004-260618 [62f811c6ef65]
-  client-fingerprint: chrome
-  network: tcp
-  password: UX82473651
-  port: 443
-  server: glad-mallard.otter826.click
-  skip-cert-verify: false
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-  sni: glad-mallard.otter826.click
-- name: 🇩🇪DE_98|184KB/s|M003-260806 [1e74455b6e97]
+- name: 🇩🇪DE_69|3.1MB/s|A004-260618 [edbcf35861cd]
   client-fingerprint: chrome
   network: tcp
   password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
   port: 20003
-  server: 157.254.38.210
+  server: 217.217.222.230
   skip-cert-verify: true
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-- name: ❓Other_6|1.0MB/s|A004-260618 [3629c4b98340]
-  client-fingerprint: chrome
-  network: tcp
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
+  sni: 217.217.222.230
   sub_tag: A004-260618
   type: trojan
   udp: true
-  sni: sclass-c2.catcat321.com
-- name: 🇩🇪DE_23|1.9MB/s|M003-260806 [34b25a27eb52]
-  client-fingerprint: chrome
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  port: 20003
-  server: sclass-c2.catcat321.com
-  skip-cert-verify: true
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
-  sni: sclass-c2.catcat321.com
-- name: 🇩🇪DE_54|3.1MB/s|B006-260618 [9e0b596f9d84]
+- name: 🇩🇪DE_5|1.1MB/s|A004-260618 [6f182c70ea66]
   client-fingerprint: chrome
   network: tcp
   password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
   port: 20003
-  server: sclass-c2.catcat321.com
+  server: 217.217.222.230
   skip-cert-verify: false
   sni: hk.catxstar.com
-  sub_tag: B006-260618
+  sub_tag: A004-260618
   type: trojan
   udp: true
+- name: ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇩🇪DE_56|988KB/s|A004-260618 [c4e175964535]
+  client-fingerprint: chrome
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: true
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇭🇰HK_39|257KB/s|B007-260618 [adbc5f86fdc0]
+  client-fingerprint: chrome
+  password: UX82473651
+  port: 443
+  server: peaceful-lamprey.otter826.click
+  skip-cert-verify: true
+  sni: peaceful-lamprey.otter826.click
+  sub_tag: B007-260618
+  type: trojan
+  udp: true
+  network: tcp
+- name: 🇭🇰HK_24|156KB/s|A004-260618 [098712a0db1c]
+  client-fingerprint: chrome
+  network: tcp
+  password: UX82473651
+  port: 443
+  server: peaceful-lamprey.otter826.click
+  skip-cert-verify: true
+  sni: peaceful-lamprey.otter826.click
+  sub_tag: A004-260618
+  type: trojan
+  udp: true
+- name: 🇩🇪DE_76|203KB/s|M003-260806 [69d19853bcf9]
+  client-fingerprint: chrome
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: 217.217.222.230
+  skip-cert-verify: false
+  sni: hk.catxstar.com
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  network: tcp
 - name: '🇩🇪 德国 | DEU #3'
   password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
   port: 20003
@@ -287,24 +238,34 @@ proxies:
   type: trojan
   udp: true
   x-toolall-mihomo: true
-- type: trojan
-  name: US美国(mibei77.com 米贝节点分享) (4)
-  server: sclass-c2.catcat321.com
-  port: 20003
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+- name: TW - zhuhai.uk
+  type: anytls
+  server: rtifgjdr.df6h451rh.xin
+  port: 443
+  password: 2902c46c8493
   udp: true
-  tls: true
-  servername: hk.catxstar.com
-  sni: hk.catxstar.com
-  skip-cert-verify: false
-- name: 🇺🇸 122
-  server: sclass-c2.catcat321.com
-  port: 20003
-  type: trojan
-  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
-  sni: hk.catxstar.com
+  sni: rtifgjdr.df6h451rh.xin
   skip-cert-verify: true
+  client-fingerprint: chrome
+- name: '[freeSub#003] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  password: 2902c46c8493
+  port: 443
+  server: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
   udp: true
+  x-toolall-mihomo: true
+- name: '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_8844a8e1'
+  password: 2902c46c8493
+  port: 443
+  server: rtifgjdr.df6h451rh.xin
+  servername: docs.microsoft.com
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  tls: true
+  type: anytls
+  x-toolall-mihomo: true
 - name: '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
   server: ip5.934618.xyz
   port: 36650
@@ -313,24 +274,6 @@ proxies:
   udp: true
   sni: ip5.934618.xyz
   skip-cert-verify: true
-- client-fingerprint: chrome
-  name: '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
-  password: 0324fbc29561
-  port: 443
-  server: a54ge.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- client-fingerprint: chrome
-  name: '[NoMoreWalls#201] 🇭🇰 香港 | HKG 3'
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
 - name: '[NoMoreWalls#210] 🇭🇰 香港 | HKG'
   password: 2902c46c8493
   port: 443
@@ -339,7 +282,7 @@ proxies:
   sni: images.ctfassets.net
   type: anytls
 - client-fingerprint: chrome
-  name: 🇹🇼 🇨🇳 台湾 | TWN
+  name: '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
   password: 0324fbc29561
   port: 443
   server: a54ge.df6h451rh.xin
@@ -356,31 +299,95 @@ proxies:
   sni: docs.microsoft.com
   type: anytls
   udp: true
-- name: 🇭🇰 香港 | HKG
-  server: ibsdsf.df6h451rh.xin
+- client-fingerprint: chrome
+  name: 🇹🇼 🇨🇳 台湾 | TWN
+  password: 0324fbc29561
   port: 443
-  type: anytls
-  password: 2902c46c8493
-  udp: true
-  sni: docs.microsoft.com
+  server: a54ge.df6h451rh.xin
   skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
+- name: 🇹🇼 台湾3|@ripaojiedian
+  password: 2902c46c8493
+  port: 443
+  server: er8u54dh.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
+- client-fingerprint: chrome
+  name: 🇭🇰 香港|@ripaojiedian
+  password: 2902c46c8493
+  port: 443
+  server: 56481.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- name: 📤41@oneclickvpnkeys
+  obfs: salamander
+  obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
+  password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
+  port: 443
+  server: hhhhh.apruxdomain.lol
+  sni: hhhhh.apruxdomain.lol
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #6'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #4'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 217.60.94.247
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #5'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 31.58.118.183
+  skip-cert-verify: false
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '@OutlineReleasedKey #9'
+  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
+  port: 443
+  server: 66.90.116.144
+  skip-cert-verify: true
+  sni: app.streamru30.net
+  tls: false
+  type: hysteria2
+- name: '[NoMoreWalls#047] @OutlineReleasedKey #5'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 31.58.118.183
+  skip-cert-verify: false
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: '[NoMoreWalls#046] @OutlineReleasedKey #4'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 217.60.94.247
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- alpn:
+  - h3
+  name: '[NoMoreWalls#049] @OutlineReleasedKey #7'
+  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
+  port: 443
+  server: 66.90.116.144
+  sni: app.streamru30.net
+  tls: false
+  type: hysteria2
 proxy-groups:
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  lazy: true
-  proxies:
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #6'
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #9'
-  - '@OutlineReleasedKey #8'
-  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
-  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -388,26 +395,26 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
-  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
-  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
   - 🇯🇵JP_47|310KB/s|M003-260806 [d0af7790683c]
   - ❓Other_40|80KB/s|A004-260618 [47d1a6644dad]
+  - 🇭🇰HK_30|252KB/s|A004-260618 [935fb07622cc]
+  - 🇭🇰HK_68|426KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇭🇰HK_42|334KB/s|A004-260618 [098712a0db1c]
   - 🇦🇺AU_1|178KB/s|A004-260618 [15621c062e56]
   - 🇦🇺AU_6|126KB/s|B007-260618 [e93e29758807]
-  - 🇦🇺AU_8|111KB/s|B007-260618 [d1ac6d230f74]
-  - 🇦🇺AU_3|188KB/s|A004-260618 [14cf89a4352a]
-  - 🇦🇺AU_5|237KB/s|A004-260618 [6b0a8b05e452]
-  - 🇸🇬SG_47|417KB/s|B007-260618 [c872e4ce7615]
-  - 🇦🇺AU_9|187KB/s|A004-260618 [e610e34e83e7]
-  - 🇦🇺AU_2|290KB/s|A004-260618 [62f811c6ef65]
-  - 🇩🇪DE_98|184KB/s|M003-260806 [1e74455b6e97]
-  - ❓Other_6|1.0MB/s|A004-260618 [3629c4b98340]
-  - 🇩🇪DE_23|1.9MB/s|M003-260806 [34b25a27eb52]
-  - 🇩🇪DE_54|3.1MB/s|B006-260618 [9e0b596f9d84]
+  - 🇯🇵JP_16|288KB/s|B007-260618 [afc3e1f35c84]
+  - 🇭🇰HK_17|387KB/s|A004-260618 [935fb07622cc]
+  - 🇩🇪DE_69|3.1MB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_5|1.1MB/s|A004-260618 [6f182c70ea66]
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  - 🇩🇪DE_56|988KB/s|A004-260618 [c4e175964535]
+  - 🇭🇰HK_39|257KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇭🇰HK_24|156KB/s|A004-260618 [098712a0db1c]
+  - 🇩🇪DE_76|203KB/s|M003-260806 [69d19853bcf9]
   - '🇩🇪 德国 | DEU #3'
   - '[freeSub#179] D🔴🇩🇪hos[🤖🔮🧩🎵]_dokng.com_ba3fec06'
-  - US美国(mibei77.com 米贝节点分享) (4)
-  - 🇺🇸 122
 - name: 自动-anytls
   type: url-test
   url: https://www.google.com/generate_204
@@ -415,97 +422,119 @@ proxy-groups:
   tolerance: 175
   lazy: true
   proxies:
+  - TW - zhuhai.uk
+  - '[freeSub#003] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_8844a8e1'
   - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
-  - '[NoMoreWalls#201] 🇭🇰 香港 | HKG 3'
   - '[NoMoreWalls#210] 🇭🇰 香港 | HKG'
-  - 🇹🇼 🇨🇳 台湾 | TWN
+  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
   - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港 | HKG
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港|@ripaojiedian
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  lazy: true
+  proxies:
+  - 📤41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #9'
+  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
+  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   proxies:
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #6'
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #9'
-  - '@OutlineReleasedKey #8'
-  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
-  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
-  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
-  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
   - 🇯🇵JP_47|310KB/s|M003-260806 [d0af7790683c]
   - ❓Other_40|80KB/s|A004-260618 [47d1a6644dad]
+  - 🇭🇰HK_30|252KB/s|A004-260618 [935fb07622cc]
+  - 🇭🇰HK_68|426KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇭🇰HK_42|334KB/s|A004-260618 [098712a0db1c]
   - 🇦🇺AU_1|178KB/s|A004-260618 [15621c062e56]
   - 🇦🇺AU_6|126KB/s|B007-260618 [e93e29758807]
-  - 🇦🇺AU_8|111KB/s|B007-260618 [d1ac6d230f74]
-  - 🇦🇺AU_3|188KB/s|A004-260618 [14cf89a4352a]
-  - 🇦🇺AU_5|237KB/s|A004-260618 [6b0a8b05e452]
-  - 🇸🇬SG_47|417KB/s|B007-260618 [c872e4ce7615]
-  - 🇦🇺AU_9|187KB/s|A004-260618 [e610e34e83e7]
-  - 🇦🇺AU_2|290KB/s|A004-260618 [62f811c6ef65]
-  - 🇩🇪DE_98|184KB/s|M003-260806 [1e74455b6e97]
-  - ❓Other_6|1.0MB/s|A004-260618 [3629c4b98340]
-  - 🇩🇪DE_23|1.9MB/s|M003-260806 [34b25a27eb52]
-  - 🇩🇪DE_54|3.1MB/s|B006-260618 [9e0b596f9d84]
+  - 🇯🇵JP_16|288KB/s|B007-260618 [afc3e1f35c84]
+  - 🇭🇰HK_17|387KB/s|A004-260618 [935fb07622cc]
+  - 🇩🇪DE_69|3.1MB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_5|1.1MB/s|A004-260618 [6f182c70ea66]
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  - 🇩🇪DE_56|988KB/s|A004-260618 [c4e175964535]
+  - 🇭🇰HK_39|257KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇭🇰HK_24|156KB/s|A004-260618 [098712a0db1c]
+  - 🇩🇪DE_76|203KB/s|M003-260806 [69d19853bcf9]
   - '🇩🇪 德国 | DEU #3'
   - '[freeSub#179] D🔴🇩🇪hos[🤖🔮🧩🎵]_dokng.com_ba3fec06'
-  - US美国(mibei77.com 米贝节点分享) (4)
-  - 🇺🇸 122
+  - TW - zhuhai.uk
+  - '[freeSub#003] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_8844a8e1'
   - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
-  - '[NoMoreWalls#201] 🇭🇰 香港 | HKG 3'
   - '[NoMoreWalls#210] 🇭🇰 香港 | HKG'
-  - 🇹🇼 🇨🇳 台湾 | TWN
+  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
   - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港 | HKG
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港|@ripaojiedian
+  - 📤41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #9'
+  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
+  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
 - name: 手动
   type: select
   proxies:
-  - 自动-hysteria2
   - 自动-trojan
   - 自动-anytls
+  - 自动-hysteria2
   - 故障转移
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - '@OutlineReleasedKey #6'
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #9'
-  - '@OutlineReleasedKey #8'
-  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
-  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
-  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
-  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
-  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
   - 🇯🇵JP_47|310KB/s|M003-260806 [d0af7790683c]
   - ❓Other_40|80KB/s|A004-260618 [47d1a6644dad]
+  - 🇭🇰HK_30|252KB/s|A004-260618 [935fb07622cc]
+  - 🇭🇰HK_68|426KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇩🇪DE_158|2.9MB/s|M003-260806 [69d19853bcf9]
+  - 🇩🇪DE_143|410KB/s|A004-260618 [edbcf35861cd]
+  - 🇭🇰HK_42|334KB/s|A004-260618 [098712a0db1c]
   - 🇦🇺AU_1|178KB/s|A004-260618 [15621c062e56]
   - 🇦🇺AU_6|126KB/s|B007-260618 [e93e29758807]
-  - 🇦🇺AU_8|111KB/s|B007-260618 [d1ac6d230f74]
-  - 🇦🇺AU_3|188KB/s|A004-260618 [14cf89a4352a]
-  - 🇦🇺AU_5|237KB/s|A004-260618 [6b0a8b05e452]
-  - 🇸🇬SG_47|417KB/s|B007-260618 [c872e4ce7615]
-  - 🇦🇺AU_9|187KB/s|A004-260618 [e610e34e83e7]
-  - 🇦🇺AU_2|290KB/s|A004-260618 [62f811c6ef65]
-  - 🇩🇪DE_98|184KB/s|M003-260806 [1e74455b6e97]
-  - ❓Other_6|1.0MB/s|A004-260618 [3629c4b98340]
-  - 🇩🇪DE_23|1.9MB/s|M003-260806 [34b25a27eb52]
-  - 🇩🇪DE_54|3.1MB/s|B006-260618 [9e0b596f9d84]
+  - 🇯🇵JP_16|288KB/s|B007-260618 [afc3e1f35c84]
+  - 🇭🇰HK_17|387KB/s|A004-260618 [935fb07622cc]
+  - 🇩🇪DE_69|3.1MB/s|A004-260618 [edbcf35861cd]
+  - 🇩🇪DE_5|1.1MB/s|A004-260618 [6f182c70ea66]
+  - ❓Other_25|105KB/s|A004-260618 [6f182c70ea66]
+  - 🇩🇪DE_56|988KB/s|A004-260618 [c4e175964535]
+  - 🇭🇰HK_39|257KB/s|B007-260618 [adbc5f86fdc0]
+  - 🇭🇰HK_24|156KB/s|A004-260618 [098712a0db1c]
+  - 🇩🇪DE_76|203KB/s|M003-260806 [69d19853bcf9]
   - '🇩🇪 德国 | DEU #3'
   - '[freeSub#179] D🔴🇩🇪hos[🤖🔮🧩🎵]_dokng.com_ba3fec06'
-  - US美国(mibei77.com 米贝节点分享) (4)
-  - 🇺🇸 122
+  - TW - zhuhai.uk
+  - '[freeSub#003] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_1eb50e96'
+  - '[freeSub#001] A🟢🇹🇼res[🤖💬🧩📺]_dokng.com_8844a8e1'
   - '[ermaozi#001] ProxyPool | 🇫🇷 法国 | FRA'
-  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
-  - '[NoMoreWalls#201] 🇭🇰 香港 | HKG 3'
   - '[NoMoreWalls#210] 🇭🇰 香港 | HKG'
-  - 🇹🇼 🇨🇳 台湾 | TWN
+  - '[NoMoreWalls#202] 🇹🇼 台湾2|@ripaojiedian'
   - 🇹🇼 台湾2|@ripaojiedian
-  - 🇭🇰 香港 | HKG
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - 🇹🇼 台湾3|@ripaojiedian
+  - 🇭🇰 香港|@ripaojiedian
+  - 📤41@oneclickvpnkeys
+  - '@OutlineReleasedKey #6'
+  - '@OutlineReleasedKey #4'
+  - '@OutlineReleasedKey #5'
+  - '@OutlineReleasedKey #9'
+  - '[NoMoreWalls#047] @OutlineReleasedKey #5'
+  - '[NoMoreWalls#046] @OutlineReleasedKey #4'
+  - '[NoMoreWalls#049] @OutlineReleasedKey #7'
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
