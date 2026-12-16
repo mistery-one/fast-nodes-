@@ -213,10 +213,10 @@ def write(nodes: list) -> None:
     for t, lst in by_type.items():
         gname = f"自动-{t}"
         groups.append({"name": gname, "type": "url-test", "url": CHECK_URL,
-                       "interval": 900, "tolerance": 175, "lazy": True, "proxies": lst})
+                       "interval": 900, "tolerance": 175, "timeout": 3000, "lazy": True, "proxies": lst})
         proto_group_names.append(gname)
     groups.append({"name": "故障转移", "type": "fallback", "url": CHECK_URL,
-                   "interval": 180, "proxies": names})
+                   "interval": 180, "timeout": 3000, "proxies": names})
     groups.append({"name": "手动", "type": "select",
                    "proxies": proto_group_names + ["故障转移"] + names})
     head = dict(CFG_HEAD)
@@ -229,7 +229,11 @@ def write(nodes: list) -> None:
         "ipv6": False,
         "unified-delay": True,
         "tcp-concurrent": True,
+        "keep-alive-idle": 600,
+        "keep-alive-interval": 15,
+        "find-process-mode": "strict",
         "dns": {
+            "cache-algorithm": "arc",
             "enable": True,
             "listen": "0.0.0.0:1053",
             "ipv6": False,
