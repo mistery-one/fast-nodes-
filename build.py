@@ -17,113 +17,19 @@ import urllib.request
 import yaml
 
 SOURCES = [
-    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.yaml",
-    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.yaml",
-    "https://cdn.jsdelivr.net/gh/PuddinCat/BestClash@main/proxies.yaml",
-    "https://cdn.jsdelivr.net/gh/ReaJason/Clash-Butler@master/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/ReaJason/Clash-Butler@master/conf/clash_release.yaml",
-    "https://cdn.jsdelivr.net/gh/ReaJason/Clash-Butler@master/conf/clash_test.yaml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260301.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260302.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260303.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260304.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260305.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260306.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260307.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260308.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260309.yml",
-    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@master/clash20260310.yml",
-    "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/config.yml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0001.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0003.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0004.yaml",
+    "https://cdn.jsdelivr.net/gh/lyy00702/clash-node-aggregator@main/dist/clash.yaml",
     "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.yml",
-    "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/sub.yaml",
-    "https://cdn.jsdelivr.net/gh/jifeng250/free-nodes@main/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/config.yaml",
-    "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/list.meta.yml",
-    "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/sources.yaml",
-    "https://cdn.jsdelivr.net/gh/learnLi/free-nodes@main/config.yml",
-    "https://cdn.jsdelivr.net/gh/nodesfree/clashnode@main/subscribe/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/nodesfree/clashnode@main/subscribe/clash.yml",
-    "https://cdn.jsdelivr.net/gh/nodesfree/v2raynode@main/subscribe/clash.yml",
-    "https://cdn.jsdelivr.net/gh/nonPointer/ClashHelper@master/template.yaml",
-    "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/config.yml",
-    "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.meta.yml",
-    "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.yml",
-    "https://cdn.jsdelivr.net/gh/poolguy/FreeNodes@main/nodes/all.yaml",
-    "https://cdn.jsdelivr.net/gh/poolguy/FreeNodes@main/nodes/history.yaml",
-    "https://cdn.jsdelivr.net/gh/poolguy/FreeNodes@main/nodes/mihomo.yaml",
-    "https://cdn.jsdelivr.net/gh/rokcso/dimrail@main/configs/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/shuaidaoya/FreeNodes@main/nodes/all.yaml",
-    "https://cdn.jsdelivr.net/gh/shuaidaoya/FreeNodes@main/nodes/history.yaml",
-    "https://cdn.jsdelivr.net/gh/shuaidaoya/FreeNodes@main/nodes/mihomo.yaml",
-    "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta-2.yaml",
-    "https://cdn.jsdelivr.net/gh/vxiaov/free_proxies@main/clash/clash.provider.yaml",
-    "https://cdn.jsdelivr.net/gh/wanghaojie319-bot/FreeNodes@main/nodes/all.yaml",
-    "https://cdn.jsdelivr.net/gh/wanghaojie319-bot/FreeNodes@main/nodes/history.yaml",
-    "https://cdn.jsdelivr.net/gh/wanghaojie319-bot/FreeNodes@main/nodes/mihomo.yaml",
-    "https://cdn.jsdelivr.net/gh/wkwyygy168/FreeNodes@main/nodes/all.yaml",
-    "https://cdn.jsdelivr.net/gh/wkwyygy168/FreeNodes@main/nodes/history.yaml",
-    "https://cdn.jsdelivr.net/gh/wkwyygy168/FreeNodes@main/nodes/mihomo.yaml",
-    "https://cdn.jsdelivr.net/gh/yy1588133/proxy-pool@main/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/zhangkaiitugithub/passcro@main/meta.yaml",
-    "https://cdn.jsdelivr.net/gh/zhangkaiitugithub/passcro@main/speednodes.yaml",
+    "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/global.yaml",
+    "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.yaml",
     "https://cdn.jsdelivr.net/gh/zhuhaiuk/free-nodes@main/clash_config.yaml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_CN.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_DE.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_FR.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_GB.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_HK.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_HK.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_JP.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_JP.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_RU.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_SG.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_SG.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_US.meta.yml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/snippets/nodes_US.yml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/10-28.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/10-29.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/10-30.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-02.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-04.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-05.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-06.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-07.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-11.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-12.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-13.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-14.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-15.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-18.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-21.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-24.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-25.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-26.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-27.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-28.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-29.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/11-30.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-01.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-02.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-04.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-05.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-06.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-07.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-09.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-10.yaml",
-    "https://cdn.jsdelivr.net/gh/go4sharing/sub@main/2025/12-11.yaml",
 ]
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
-MAX_DELAY = 900
-PER_TYPE = 20
 # 外网应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
@@ -166,7 +72,6 @@ CFG_HEAD = {
     "dns": {"enable": False},
     "rules": ["MATCH,DIRECT"],
 }
-src_of = {}
 
 
 def fetch(url: str) -> str:
@@ -193,7 +98,7 @@ def collect() -> list:
     with ThreadPoolExecutor(max_workers=16) as ex:
         datas = list(ex.map(fetch_one, SOURCES))
     print(f"源抓取完成：{sum(1 for d in datas if d)} / {len(SOURCES)}")
-    for url, data in zip(SOURCES, datas):
+    for data in datas:
         if not data:
             continue
         for p in data.get("proxies") or []:
@@ -203,7 +108,6 @@ def collect() -> list:
             if not name or name in seen:
                 continue
             seen.add(name)
-            src_of[name] = url
             nodes.append(p)
     return nodes
 
@@ -223,7 +127,7 @@ def ensure_mihomo() -> str:
     return "./mihomo"
 
 
-def tcp_alive(node: dict, timeout: float = 2.0) -> bool:
+def tcp_alive(node: dict, timeout: float = 1.2) -> bool:
     import socket
     host, port = node.get("server"), int(node.get("port") or 0)
     if not host or not port:
@@ -237,7 +141,7 @@ def tcp_alive(node: dict, timeout: float = 2.0) -> bool:
 
 def prefilter(nodes: list) -> list:
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=40) as ex:
+    with ThreadPoolExecutor(max_workers=80) as ex:
         flags = list(ex.map(tcp_alive, nodes))
     alive = [n for n, f in zip(nodes, flags) if f]
     print(f"TCP 粗筛：{len(alive)} / {len(nodes)} 端口可达")
@@ -280,7 +184,7 @@ def probe(nodes: list) -> list:
             return None
 
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         got = [r for r in ex.map(check, nodes) if r]
     got.sort(key=lambda x: x[0])                 # 按延迟升序
     print(f"Google 实测：{len(got)} / {len(nodes)} 可用")
@@ -368,45 +272,18 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
-    # 按协议分组：延迟 >MAX_DELAY 的不要；名额按各源通过的节点数比例分配
+    # 按协议分组，每类按延迟取前 15 个
     from collections import defaultdict
     by_type = defaultdict(list)
     for _, p in probe_pairs:
-        if delays[p["name"]] <= MAX_DELAY:
-            by_type[p["type"]].append(p)
-
+        by_type[p["type"]].append(p)
     ok = []
     for t, lst in by_type.items():
-        cnt = defaultdict(int)
-        for p in lst:
-            cnt[src_of.get(p["name"], "")] += 1
-        total = sum(cnt.values())
-        quota = min(PER_TYPE, total)
-        raw = {s: quota * c / total for s, c in cnt.items()}
-        alloc = {s: int(raw[s]) for s in raw}
-        left = quota - sum(alloc.values())
-        for s in sorted(raw, key=lambda s: raw[s] - alloc[s], reverse=True)[:left]:
-            alloc[s] += 1
-        per = defaultdict(list)
-        for p in lst:
-            per[src_of.get(p["name"], "")].append(p)
-        picked = 0
-        for s, n in alloc.items():
-            per[s].sort(key=lambda x: delays[x["name"]])
-            ok.extend(per[s][:n])
-            picked += min(n, len(per[s]))
-        print(f"{t}: 可用 {total}，按源分配取 {picked}")
-    print(f"初筛保留：{len(ok)} 个")
+        lst.sort(key=lambda x: delays[x["name"]])
+        ok.extend(lst[:15])
+    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
     if len(ok) < 3:
         print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
-        return 1
-    # 二次复测：隔 5 秒再测一遍，两次都过才保留
-    time.sleep(5)
-    pass2 = {p["name"] for p in probe(ok)}
-    ok = [p for p in ok if p["name"] in pass2]
-    print(f"二次复测后：{len(ok)} 个")
-    if len(ok) < 3:
-        print("二次复测后节点太少，保留上一次的 fast.yaml", file=sys.stderr)
         return 1
     write(ok)
     print(f"已写出 {OUT}，节点 {len(ok)} 个")
