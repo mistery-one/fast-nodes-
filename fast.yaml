@@ -37,18 +37,6 @@ proxies:
     headers:
       Host: jiangjc.pages.dev
     path: /
-- name: '🇸🇬[www.v2nodes.com] trojan-SG #1'
-  network: ws
-  password: '123456'
-  port: 2096
-  server: 104.18.35.86
-  skip-cert-verify: true
-  sni: 321dfbc6.uir-9i6.pages.dev
-  type: trojan
-  ws-opts:
-    headers:
-      Host: 321dfbc6.uir-9i6.pages.dev
-    path: /
 - name: 🇺🇸 [411.7ms +/-4ms] trojan-2170486278
   server: 107.174.218.92
   port: 8443
@@ -64,6 +52,34 @@ proxies:
   password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
   sni: hk.catxstar.com
   udp: true
+- name: 🇯🇵 [488.4ms +/-1ms] trojan-2158596865
+  server: 94.177.131.173
+  port: 443
+  type: trojan
+  password: UX82473651
+  sni: logical-kodiak.otter826.click
+  udp: true
+- name: '[492.9ms +/-0ms] trojan-2152772654'
+  server: logical-kodiak.otter826.click
+  port: 443
+  type: trojan
+  password: UX82473651
+  sni: logical-kodiak.otter826.click
+  udp: true
+  skip-cert-verify: true
+- name: 🇺🇸 美国 36
+  type: trojan
+  server: proxy.csctvawtfagent.com
+  port: 443
+  password: SvCfTrojanbcdd0a945ddc
+  udp: true
+  skip-cert-verify: true
+  sni: proxy.csctvawtfagent.com
+  network: ws
+  ws-opts:
+    path: /trojan-cf
+    headers:
+      Host: proxy.csctvawtfagent.com
 - alpn:
   - http/1.1
   name: '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
@@ -78,43 +94,43 @@ proxies:
     headers:
       Host: wEb-50b051-Fd1a77.KInGneT7dMN.Biz.id
     path: /tr/xgIpW572ghv1vWk0aW9?ed=2560
-- name: trojan-2001073954
-  password: F3NzMNuYnG7akU2mSlBY
-  port: 8443
-  server: 193.123.160.109
-  skip-cert-verify: true
-  sni: www.microsoft.com
-  type: trojan
-  udp: true
-- name: trojan-2006569441
-  password: F3NzMNuYnG7akU2mSlBY
-  port: 8443
-  server: 193.123.160.109
-  skip-cert-verify: true
-  sni: www.microsoft.com
-  type: trojan
-  udp: true
-- name: '[492.9ms +/-0ms] trojan-2152772654'
-  server: logical-kodiak.otter826.click
+- name: 🇸🇬 [656.0ms +/-6ms] trojan-2150855425
+  server: 45.135.228.80
   port: 443
   type: trojan
   password: UX82473651
-  sni: logical-kodiak.otter826.click
+  sni: faithful-lemming.otter826.click
   udp: true
   skip-cert-verify: true
-- name: 🇯🇵 [488.4ms +/-1ms] trojan-2158596865
-  server: 94.177.131.173
-  port: 443
-  type: trojan
-  password: UX82473651
-  sni: logical-kodiak.otter826.click
-  udp: true
-- name: 🇦🇺 [765.8ms +/-2ms] trojan-2155585583
-  server: 87.121.33.34
+- name: '[703.4ms +/-1ms] trojan-2155860644'
+  server: liked-doe.otter826.click
   port: 443
   type: trojan
   password: UX82473651
   sni: liked-doe.otter826.click
+  udp: true
+  skip-cert-verify: true
+- name: trojan-2058993064
+  password: sshs8_6481354771
+  port: 2087
+  server: 86.38.247.109
+  skip-cert-verify: true
+  sni: ul-singapore1.09vpn.com
+  type: trojan
+  udp: true
+- name: 🇩🇪[www.v2nodes.com] trojan-DE-...
+  network: tcp
+  password: ca71cf46-cebd-42f1-8c1f-42f60dac6246
+  port: 20003
+  server: sclass-c2.catcat321.com
+  sni: hk.catxstar.com
+  type: trojan
+- name: '[768.5ms +/-1ms] trojan-2155860645'
+  server: inviting-serval.otter826.click
+  port: 443
+  type: trojan
+  password: UX82473651
+  sni: inviting-serval.otter826.click
   udp: true
   skip-cert-verify: true
 - name: 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
@@ -124,29 +140,14 @@ proxies:
   password: UX82473651
   sni: glad-mallard.otter826.click
   udp: true
-- name: 🇦🇺 [863.1ms +/-1ms] trojan-2156870674
-  server: 87.121.33.206
-  port: 443
+- name: trojan-2050327168
+  password: sshs8_6481354771
+  port: 2087
+  server: 86.38.247.109
+  skip-cert-verify: false
+  sni: ul-singapore1.09vpn.com
   type: trojan
-  password: UX82473651
-  sni: inviting-serval.otter826.click
   udp: true
-- name: '[703.4ms +/-1ms] trojan-2155860644'
-  server: liked-doe.otter826.click
-  port: 443
-  type: trojan
-  password: UX82473651
-  sni: liked-doe.otter826.click
-  udp: true
-  skip-cert-verify: true
-- name: '[768.5ms +/-1ms] trojan-2155860645'
-  server: inviting-serval.otter826.click
-  port: 443
-  type: trojan
-  password: UX82473651
-  sni: inviting-serval.otter826.click
-  udp: true
-  skip-cert-verify: true
 - name: '[703.7ms +/-5ms] trojan-2155272478'
   server: glad-mallard.otter826.click
   port: 443
@@ -154,13 +155,6 @@ proxies:
   password: UX82473651
   sni: glad-mallard.otter826.click
   udp: true
-- name: '[272.5ms +/-2ms] 4Jadi-6ac195e3bc'
-  server: 34.24.25.1
-  port: 443
-  type: hysteria2
-  password: 8dOHZ13sx33R1/PQbhTK/w==
-  sni: bing.com
-  skip-cert-verify: true
 - name: 🇺🇸 [479.4ms +/-108ms] hysteria2-2169040476
   server: 129.153.202.120
   port: 443
@@ -175,13 +169,6 @@ proxies:
   skip-cert-verify: true
   sni: 66.94.121.46
   type: hysteria2
-- name: hysteria2-1853503215
-  password: gf1:gfhysteria2024
-  port: 443
-  server: 66.94.121.46
-  skip-cert-verify: true
-  sni: ''
-  type: hysteria2
 - name: hysteria2-1832764823
   password: gf1:gfhysteria2024
   port: 443
@@ -189,19 +176,64 @@ proxies:
   skip-cert-verify: true
   sni: www.broadcom.com
   type: hysteria2
-- name: hysteria2-1827145474
-  password: dongtaiwang.com
-  port: 22000
-  server: 62.210.124.146
+- name: hysteria2-1853503215
+  password: gf1:gfhysteria2024
+  port: 443
+  server: 66.94.121.46
   skip-cert-verify: true
-  sni: www.microsoft.com
+  sni: ''
   type: hysteria2
-- name: S03-048-hysteria2-hhhhh.apruxdomain.lol
+- name: '@OutlineReleasedKey #3'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 31.58.118.183
+  skip-cert-verify: false
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: S03-044-hysteria2-dc1.evilnet.lat
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+  udp: true
+- name: '@OutlineReleasedKey #4'
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+- name: 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
+  server: 31.58.118.183
+  port: 443
+  type: hysteria2
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  sni: dc1.evilnet.lat
+- name: S03-043-hysteria2-31.58.118.183
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 31.58.118.183
+  skip-cert-verify: false
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+  udp: true
+- name: S03-042-hysteria2-217.60.94.247
+  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+  port: 443
+  server: 217.60.94.247
+  sni: dc1.evilnet.lat
+  tls: false
+  type: hysteria2
+  udp: true
+- name: S03-013-hysteria2-hhhhh.apruxdomain.lol
   obfs: salamander
   obfs-password: qtcRpbf5MPDoZwa2cjpDv5c3
   password: t2lvBYjIC4MotWkAiOwURbQKd25rtE3O
   port: 443
   server: hhhhh.apruxdomain.lol
+  skip-cert-verify: true
   sni: hhhhh.apruxdomain.lol
   tls: false
   type: hysteria2
@@ -216,54 +248,29 @@ proxies:
   sni: hhhhh.apruxdomain.lol
   tls: false
   type: hysteria2
-- name: '@OutlineReleasedKey #4'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+- name: hysteria2-1827145474
+  password: dongtaiwang.com
+  port: 22000
+  server: 62.210.124.146
+  skip-cert-verify: true
+  sni: www.microsoft.com
+  type: hysteria2
+- name: 🇸🇬 16@exclavevpn
+  obfs: salamander
+  obfs-password: DjFbPdJgVUbY3WtH3TgAn6T5Mkxqw6OY
+  password: lcukeQcjj91y5esgo4RzHjczY4Dv4UJy
   port: 443
-  server: 31.58.118.183
-  skip-cert-verify: false
-  sni: dc1.evilnet.lat
+  server: 66.42.62.253
+  skip-cert-verify: true
+  sni: www.cloudflare.com
   tls: false
   type: hysteria2
-- name: '@OutlineReleasedKey #5'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
+- name: S03-047-hysteria2-66.90.116.144
+  password: ff7af332-575f-4078-b4cc-0c6945a90fa6
   port: 443
-  server: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: S03-043-hysteria2-dc1.evilnet.lat
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-  udp: true
-- name: 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
-  server: 31.58.118.183
-  port: 443
-  type: hysteria2
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  sni: dc1.evilnet.lat
-- name: S03-041-hysteria2-217.60.94.247
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-  udp: true
-- name: '@OutlineReleasedKey #3'
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 217.60.94.247
-  sni: dc1.evilnet.lat
-  tls: false
-  type: hysteria2
-- name: S03-042-hysteria2-31.58.118.183
-  password: cf4bb54a-7b88-4edf-962b-8068c7ecfffa
-  port: 443
-  server: 31.58.118.183
-  skip-cert-verify: false
-  sni: dc1.evilnet.lat
+  server: 66.90.116.144
+  skip-cert-verify: true
+  sni: app.streamru30.net
   tls: false
   type: hysteria2
   udp: true
@@ -275,23 +282,6 @@ proxies:
   sni: px.ads.linkedin.com
   type: anytls
   udp: true
-- name: S02-004-anytls-er8u54dh.df6h451rh.xin
-  server: er8u54dh.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 2902c46c8493
-  udp: true
-  sni: px.ads.linkedin.com
-  skip-cert-verify: true
-- name: S02-013-anytls-56481.df6h451rh.xin
-  server: 56481.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 2902c46c8493
-  client-fingerprint: chrome
-  udp: true
-  sni: images.ctfassets.net
-  skip-cert-verify: true
 - client-fingerprint: chrome
   name: 🇹🇼 台湾2|@ripaojiedian
   password: 0324fbc29561
@@ -310,15 +300,6 @@ proxies:
   sni: images.ctfassets.net
   type: anytls
   udp: true
-- name: S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
-  server: mfjh645drfj1dr6j5.df6h451rh.xin
-  port: 443
-  type: anytls
-  password: 0324fbc29561
-  client-fingerprint: chrome
-  udp: true
-  sni: px.ads.linkedin.com
-  skip-cert-verify: true
 - name: S02-002-anytls-a54ge.df6h451rh.xin
   server: a54ge.df6h451rh.xin
   port: 443
@@ -327,6 +308,49 @@ proxies:
   client-fingerprint: chrome
   udp: true
   sni: docs.microsoft.com
+  skip-cert-verify: true
+- name: S02-013-anytls-56481.df6h451rh.xin
+  server: 56481.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 2902c46c8493
+  client-fingerprint: chrome
+  udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
+- name: 🇹🇼 🇨🇳 台湾 | TWN
+  password: 2902c46c8493
+  port: 443
+  server: rtifgjdr.df6h451rh.xin
+  skip-cert-verify: true
+  sni: docs.microsoft.com
+  type: anytls
+  udp: true
+- name: S02-004-anytls-er8u54dh.df6h451rh.xin
+  server: er8u54dh.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 2902c46c8493
+  udp: true
+  sni: px.ads.linkedin.com
+  skip-cert-verify: true
+- client-fingerprint: chrome
+  name: 🇹🇼 台湾|@ripaojiedian
+  password: 0324fbc29561
+  port: 443
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  skip-cert-verify: true
+  sni: px.ads.linkedin.com
+  type: anytls
+  udp: true
+- name: S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
+  server: mfjh645drfj1dr6j5.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 0324fbc29561
+  client-fingerprint: chrome
+  udp: true
+  sni: px.ads.linkedin.com
   skip-cert-verify: true
 proxy-groups:
 - name: 自动-trojan
@@ -338,19 +362,19 @@ proxy-groups:
   lazy: true
   proxies:
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '🇸🇬[www.v2nodes.com] trojan-SG #1'
   - 🇺🇸 [411.7ms +/-4ms] trojan-2170486278
   - 🇩🇪 [589.3ms +/-1ms] trojan-2170419211
-  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
-  - trojan-2001073954
-  - trojan-2006569441
-  - '[492.9ms +/-0ms] trojan-2152772654'
   - 🇯🇵 [488.4ms +/-1ms] trojan-2158596865
-  - 🇦🇺 [765.8ms +/-2ms] trojan-2155585583
-  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
-  - 🇦🇺 [863.1ms +/-1ms] trojan-2156870674
+  - '[492.9ms +/-0ms] trojan-2152772654'
+  - 🇺🇸 美国 36
+  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
+  - 🇸🇬 [656.0ms +/-6ms] trojan-2150855425
   - '[703.4ms +/-1ms] trojan-2155860644'
+  - trojan-2058993064
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '[768.5ms +/-1ms] trojan-2155860645'
+  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
+  - trojan-2050327168
   - '[703.7ms +/-5ms] trojan-2155272478'
 - name: 自动-hysteria2
   type: url-test
@@ -360,21 +384,21 @@ proxy-groups:
   timeout: 3000
   lazy: true
   proxies:
-  - '[272.5ms +/-2ms] 4Jadi-6ac195e3bc'
   - 🇺🇸 [479.4ms +/-108ms] hysteria2-2169040476
   - hysteria2-1853166912
-  - hysteria2-1853503215
   - hysteria2-1832764823
-  - hysteria2-1827145474
-  - S03-048-hysteria2-hhhhh.apruxdomain.lol
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - S03-043-hysteria2-dc1.evilnet.lat
-  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
-  - S03-041-hysteria2-217.60.94.247
+  - hysteria2-1853503215
   - '@OutlineReleasedKey #3'
-  - S03-042-hysteria2-31.58.118.183
+  - S03-044-hysteria2-dc1.evilnet.lat
+  - '@OutlineReleasedKey #4'
+  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
+  - S03-043-hysteria2-31.58.118.183
+  - S03-042-hysteria2-217.60.94.247
+  - S03-013-hysteria2-hhhhh.apruxdomain.lol
+  - 📤41@oneclickvpnkeys
+  - hysteria2-1827145474
+  - 🇸🇬 16@exclavevpn
+  - S03-047-hysteria2-66.90.116.144
 - name: 自动-anytls
   type: url-test
   url: https://www.google.com/generate_204
@@ -384,12 +408,14 @@ proxy-groups:
   lazy: true
   proxies:
   - 🇹🇼 台湾3|@ripaojiedian
-  - S02-004-anytls-er8u54dh.df6h451rh.xin
-  - S02-013-anytls-56481.df6h451rh.xin
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港|@ripaojiedian
-  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
   - S02-002-anytls-a54ge.df6h451rh.xin
+  - S02-013-anytls-56481.df6h451rh.xin
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - S02-004-anytls-er8u54dh.df6h451rh.xin
+  - 🇹🇼 台湾|@ripaojiedian
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
@@ -397,42 +423,44 @@ proxy-groups:
   timeout: 3000
   proxies:
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '🇸🇬[www.v2nodes.com] trojan-SG #1'
   - 🇺🇸 [411.7ms +/-4ms] trojan-2170486278
   - 🇩🇪 [589.3ms +/-1ms] trojan-2170419211
-  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
-  - trojan-2001073954
-  - trojan-2006569441
-  - '[492.9ms +/-0ms] trojan-2152772654'
   - 🇯🇵 [488.4ms +/-1ms] trojan-2158596865
-  - 🇦🇺 [765.8ms +/-2ms] trojan-2155585583
-  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
-  - 🇦🇺 [863.1ms +/-1ms] trojan-2156870674
+  - '[492.9ms +/-0ms] trojan-2152772654'
+  - 🇺🇸 美国 36
+  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
+  - 🇸🇬 [656.0ms +/-6ms] trojan-2150855425
   - '[703.4ms +/-1ms] trojan-2155860644'
+  - trojan-2058993064
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '[768.5ms +/-1ms] trojan-2155860645'
+  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
+  - trojan-2050327168
   - '[703.7ms +/-5ms] trojan-2155272478'
-  - '[272.5ms +/-2ms] 4Jadi-6ac195e3bc'
   - 🇺🇸 [479.4ms +/-108ms] hysteria2-2169040476
   - hysteria2-1853166912
-  - hysteria2-1853503215
   - hysteria2-1832764823
-  - hysteria2-1827145474
-  - S03-048-hysteria2-hhhhh.apruxdomain.lol
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - S03-043-hysteria2-dc1.evilnet.lat
-  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
-  - S03-041-hysteria2-217.60.94.247
+  - hysteria2-1853503215
   - '@OutlineReleasedKey #3'
-  - S03-042-hysteria2-31.58.118.183
+  - S03-044-hysteria2-dc1.evilnet.lat
+  - '@OutlineReleasedKey #4'
+  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
+  - S03-043-hysteria2-31.58.118.183
+  - S03-042-hysteria2-217.60.94.247
+  - S03-013-hysteria2-hhhhh.apruxdomain.lol
+  - 📤41@oneclickvpnkeys
+  - hysteria2-1827145474
+  - 🇸🇬 16@exclavevpn
+  - S03-047-hysteria2-66.90.116.144
   - 🇹🇼 台湾3|@ripaojiedian
-  - S02-004-anytls-er8u54dh.df6h451rh.xin
-  - S02-013-anytls-56481.df6h451rh.xin
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港|@ripaojiedian
-  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
   - S02-002-anytls-a54ge.df6h451rh.xin
+  - S02-013-anytls-56481.df6h451rh.xin
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - S02-004-anytls-er8u54dh.df6h451rh.xin
+  - 🇹🇼 台湾|@ripaojiedian
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 - name: 手动
   type: select
   proxies:
@@ -441,42 +469,44 @@ proxy-groups:
   - 自动-anytls
   - 故障转移
   - '🇸🇬[www.v2nodes.com] trojan-SG-... #1'
-  - '🇸🇬[www.v2nodes.com] trojan-SG #1'
   - 🇺🇸 [411.7ms +/-4ms] trojan-2170486278
   - 🇩🇪 [589.3ms +/-1ms] trojan-2170419211
-  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
-  - trojan-2001073954
-  - trojan-2006569441
-  - '[492.9ms +/-0ms] trojan-2152772654'
   - 🇯🇵 [488.4ms +/-1ms] trojan-2158596865
-  - 🇦🇺 [765.8ms +/-2ms] trojan-2155585583
-  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
-  - 🇦🇺 [863.1ms +/-1ms] trojan-2156870674
+  - '[492.9ms +/-0ms] trojan-2152772654'
+  - 🇺🇸 美国 36
+  - '🇫🇷[www.v2nodes.com] trojan-FR-... #2'
+  - 🇸🇬 [656.0ms +/-6ms] trojan-2150855425
   - '[703.4ms +/-1ms] trojan-2155860644'
+  - trojan-2058993064
+  - 🇩🇪[www.v2nodes.com] trojan-DE-...
   - '[768.5ms +/-1ms] trojan-2155860645'
+  - 🇦🇺 [767.3ms +/-1ms] trojan-2158596864
+  - trojan-2050327168
   - '[703.7ms +/-5ms] trojan-2155272478'
-  - '[272.5ms +/-2ms] 4Jadi-6ac195e3bc'
   - 🇺🇸 [479.4ms +/-108ms] hysteria2-2169040476
   - hysteria2-1853166912
-  - hysteria2-1853503215
   - hysteria2-1832764823
-  - hysteria2-1827145474
-  - S03-048-hysteria2-hhhhh.apruxdomain.lol
-  - 📤41@oneclickvpnkeys
-  - '@OutlineReleasedKey #4'
-  - '@OutlineReleasedKey #5'
-  - S03-043-hysteria2-dc1.evilnet.lat
-  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
-  - S03-041-hysteria2-217.60.94.247
+  - hysteria2-1853503215
   - '@OutlineReleasedKey #3'
-  - S03-042-hysteria2-31.58.118.183
+  - S03-044-hysteria2-dc1.evilnet.lat
+  - '@OutlineReleasedKey #4'
+  - 🇩🇪 [610.5ms +/-1ms] @OutlineReleasedKey
+  - S03-043-hysteria2-31.58.118.183
+  - S03-042-hysteria2-217.60.94.247
+  - S03-013-hysteria2-hhhhh.apruxdomain.lol
+  - 📤41@oneclickvpnkeys
+  - hysteria2-1827145474
+  - 🇸🇬 16@exclavevpn
+  - S03-047-hysteria2-66.90.116.144
   - 🇹🇼 台湾3|@ripaojiedian
-  - S02-004-anytls-er8u54dh.df6h451rh.xin
-  - S02-013-anytls-56481.df6h451rh.xin
   - 🇹🇼 台湾2|@ripaojiedian
   - 🇭🇰 香港|@ripaojiedian
-  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
   - S02-002-anytls-a54ge.df6h451rh.xin
+  - S02-013-anytls-56481.df6h451rh.xin
+  - 🇹🇼 🇨🇳 台湾 | TWN
+  - S02-004-anytls-er8u54dh.df6h451rh.xin
+  - 🇹🇼 台湾|@ripaojiedian
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
