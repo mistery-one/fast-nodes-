@@ -25,6 +25,11 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/global.yaml",
     "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.yaml",
     "https://cdn.jsdelivr.net/gh/zhuhaiuk/free-nodes@main/clash_config.yaml",
+    "https://cdn.jsdelivr.net/gh/lorenzazy7kenyon/free-vpn-subscriptions@main/output/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/elvisl8/sub-collector@main/out/merged-clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Ruk1ng001/freeSub@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml",
+    "https://cdn.jsdelivr.net/gh/jostar1101/free-clash-sub@main/clash-merged-clean.yaml",
 ]
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
@@ -175,7 +180,7 @@ def probe(nodes: list) -> list:
 
     def check(p):
         name = urllib.parse.quote(p["name"], safe="")
-        url = f"{API}/proxies/{name}/delay?timeout=2500&url={urllib.parse.quote(CHECK_URL, safe='')}"
+        url = f"{API}/proxies/{name}/delay?timeout=1800&url={urllib.parse.quote(CHECK_URL, safe='')}"
         try:
             body = json.loads(urllib.request.urlopen(url, timeout=8).read())
             d = body.get("delay", 0)
@@ -184,7 +189,7 @@ def probe(nodes: list) -> list:
             return None
 
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=16) as ex:
+    with ThreadPoolExecutor(max_workers=32) as ex:
         got = [r for r in ex.map(check, nodes) if r]
     got.sort(key=lambda x: x[0])                 # 按延迟升序
     print(f"Google 实测：{len(got)} / {len(nodes)} 可用")
