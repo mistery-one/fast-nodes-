@@ -30,6 +30,13 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/Ruk1ng001/freeSub@main/clash.yaml",
     "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml",
     "https://cdn.jsdelivr.net/gh/jostar1101/free-clash-sub@main/clash-merged-clean.yaml",
+    "https://cdn.jsdelivr.net/gh/vastguo/clash-nodes@main/clash/latest.yaml",
+    "https://cdn.jsdelivr.net/gh/evangrubb/sub-web@main/front-x.yaml",
+    "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/shifeiquan520/shifeiquan3@main/output/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.yaml",
+    "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/list.meta.yml",
 ]
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
