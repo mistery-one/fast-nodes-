@@ -3,6 +3,7 @@
 逐个实测能否连上 Google（generate_204）→ 只把通过的节点写进 fast.yaml。
 
 由 GitHub Actions 定时执行；本地没有 mihomo 时会自动下载 Linux 版内核。
+每轮会自动删掉不可用/可用率低的源，每 24 小时搜一批 GitHub 新源加进来。
 """
 import json
 import os
@@ -42,6 +43,11 @@ KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
+MIN_RATIO = 0.03        # 可用数/候选数 低于这个比例就删源
+DISCOVER_EVERY = 24 * 3600   # 每隔多久去找一批新源（秒）
+MIN_NEW_NODES = 5       # 新源至少要有几个保留类型节点才收
+MAX_SOURCES = 40
+STATE_FILE = "sources_state.json"
 # 外网应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
@@ -85,6 +91,9 @@ CFG_HEAD = {
     "rules": ["MATCH,DIRECT"],
 }
 
+NODE_SRC = {}   # 节点名 → 来源 url
+SRC_CAND = {}   # 来源 url → 候选节点数
+
 
 def fetch(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -110,17 +119,24 @@ def collect() -> list:
     with ThreadPoolExecutor(max_workers=16) as ex:
         datas = list(ex.map(fetch_one, SOURCES))
     print(f"源抓取完成：{sum(1 for d in datas if d)} / {len(SOURCES)}")
-    for data in datas:
+    NODE_SRC.clear()
+    SRC_CAND.clear()
+    for url, data in zip(SOURCES, datas):
         if not data:
+            SRC_CAND[url] = 0
             continue
+        c = 0
         for p in data.get("proxies") or []:
-            if p.get("type") not in KEEP_TYPES:
+            if not isinstance(p, dict) or p.get("type") not in KEEP_TYPES:
                 continue
             name = p.get("name")
             if not name or name in seen:
                 continue
             seen.add(name)
             nodes.append(p)
+            NODE_SRC[name] = url
+            c += 1
+        SRC_CAND[url] = c
     return nodes
 
 
@@ -279,6 +295,146 @@ def write(nodes: list) -> None:
         yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
 
+def write_sources_file(urls: list) -> None:
+    """把 SOURCES 写回 build.py 自己。"""
+    import re
+    try:
+        path = os.path.abspath(__file__)
+        s = open(path, encoding="utf-8").read()
+        block = "SOURCES = [\n" + "".join(f'    "{u}",\n' for u in urls) + "]"
+        s2 = re.sub(r'SOURCES\s*=\s*\[.*?\]', block, s, count=1, flags=re.S)
+        if s2 != s:
+            open(path, "w", encoding="utf-8").write(s2)
+            print(f"已写回 build.py：SOURCES {len(urls)} 条")
+    except Exception as e:
+        print(f"写回 build.py 失败: {e}", file=sys.stderr)
+
+
+def load_state() -> dict:
+    try:
+        return json.load(open(STATE_FILE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(st: dict) -> None:
+    try:
+        json.dump(st, open(STATE_FILE, "w", encoding="utf-8"))
+    except Exception:
+        pass
+
+
+def rotate_sources() -> None:
+    """按本轮实测结果删源：0 可用、或 可用/候选 < MIN_RATIO 的删掉。"""
+    from collections import defaultdict
+    okc = defaultdict(int)
+    for _, p in probe_pairs:
+        okc[NODE_SRC.get(p["name"], "")] += 1
+    kept = []
+    for u in SOURCES:
+        c = SRC_CAND.get(u, 0)
+        o = okc.get(u, 0)
+        if c == 0:
+            print(f"删源(抓不到/无保留类型节点): {u}")
+            continue
+        if o == 0:
+            print(f"删源(0 可用): {u}")
+            continue
+        if o / c < MIN_RATIO:
+            print(f"删源(可用率 {o}/{c} = {o/c:.1%} < {MIN_RATIO:.0%}): {u}")
+            continue
+        kept.append(u)
+    if len(kept) < 3:
+        print("可保留的源太少，本轮不删源")
+        return
+    if kept != SOURCES:
+        SOURCES[:] = kept
+        write_sources_file(kept)
+
+
+def _gh_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",
+                                                "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8", "ignore"))
+
+
+def _jsd_files(repo: str):
+    for br in ("main", "master"):
+        try:
+            d = _gh_json(f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{br}")
+        except Exception:
+            continue
+        out = []
+
+        def walk(ns, pre=""):
+            for n in ns:
+                if n.get("files"):
+                    walk(n["files"], pre + n.get("name", "") + "/")
+                elif n.get("name", "").endswith((".yaml", ".yml")):
+                    out.append((br, pre + n["name"], n.get("size", 0)))
+        walk(d.get("files", []))
+        if out:
+            return out
+    return []
+
+
+def _count_keep(url: str) -> int:
+    try:
+        data = yaml.safe_load(fetch(url)) or {}
+    except Exception:
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    return sum(1 for p in (data.get("proxies") or [])
+               if isinstance(p, dict) and p.get("type") in KEEP_TYPES)
+
+
+def discover_sources() -> None:
+    """GitHub 搜最近更新的仓库 → 扫其 Clash yaml → 节点够多的加进 SOURCES。"""
+    import datetime
+    since = (datetime.datetime.utcnow() - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+    repos = []
+    for q in ("clash+nodes", "hysteria2", "anytls", "free+nodes", "clash+meta"):
+        try:
+            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=10")
+            repos += [i["full_name"] for i in r.get("items", [])]
+        except Exception as e:
+            print(f"GitHub 搜索失败({q}): {e}", file=sys.stderr)
+    repos = list(dict.fromkeys(repos))[:30]
+    print(f"找新源：候选仓库 {len(repos)} 个")
+
+    def scan(repo):
+        fl = [f for f in _jsd_files(repo) if ".github" not in f[1]]
+        if not fl:
+            return None
+        br, path, _ = max(fl, key=lambda x: x[2])
+        url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
+        if url in SOURCES:
+            return None
+        n = _count_keep(url)
+        return (n, url) if n >= MIN_NEW_NODES else None
+
+    found = []
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for x in ex.map(scan, repos):
+            if x:
+                found.append(x)
+    found.sort(reverse=True)
+    added = 0
+    for n, url in found:
+        if len(SOURCES) >= MAX_SOURCES:
+            break
+        if url not in SOURCES:
+            SOURCES.append(url)
+            added += 1
+            print(f"加新源 ({n} 节点): {url}")
+    if added:
+        write_sources_file(SOURCES)
+    print(f"新源：加了 {added} 条")
+
+
 def main() -> int:
     nodes = collect()
     print(f"候选节点 {len(nodes)} 个")
@@ -288,6 +444,12 @@ def main() -> int:
     if not nodes:
         return 1
     ok = probe(nodes)
+    rotate_sources()
+    st = load_state()
+    if time.time() - st.get("last_discover", 0) > DISCOVER_EVERY:
+        discover_sources()
+        st["last_discover"] = time.time()
+        save_state(st)
     # 按协议分组，每类按延迟取前 15 个
     from collections import defaultdict
     by_type = defaultdict(list)
