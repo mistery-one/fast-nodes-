@@ -543,402 +543,406 @@ def write(nodes: list) -> None:
 # L544
             "nameserver-policy": {
 # L546
-                "github.com,githubusercontent.com,githubassets.com,github.io": "https://8.8.8.8/dns-query#手动",
+                "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
 # L548
-            },
+                "geosite:geolocation-!cn": ["https://9.9.9.9/dns-query#手动", "https://9.9.9.10/dns-query#手动", "https://208.67.222.222/dns-query#手动", "https://94.140.14.14/dns-query#手动", "https://94.140.15.15/dns-query#手动"],
 # L550
-        },
+                "github.com,githubusercontent.com,githubassets.com,github.io": ["https://9.9.9.9/dns-query#手动", "https://9.9.9.10/dns-query#手动", "https://208.67.222.222/dns-query#手动", "https://94.140.14.14/dns-query#手动", "https://94.140.15.15/dns-query#手动"],
 # L552
-        "proxies": nodes,
+            },
 # L554
-        "proxy-groups": groups,
+        },
 # L556
-        "rules": [
+        "proxies": nodes,
 # L558
-            "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+        "proxy-groups": groups,
 # L560
-            "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+        "rules": [
 # L562
-            *[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
+            "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
 # L564
-            "DOMAIN-SUFFIX,gvt1.com,手动",
+            "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
 # L566
-            "DOMAIN-SUFFIX,gvt2.com,手动",
+            *[f"PROCESS-NAME,{p},手动" for p in PROXY_APPS],
 # L568
-            "DOMAIN-SUFFIX,googleusercontent.com,手动",
+            "DOMAIN-SUFFIX,gvt1.com,手动",
 # L570
-            "DOMAIN-SUFFIX,ggpht.com,手动",
+            "DOMAIN-SUFFIX,gvt2.com,手动",
 # L572
-            "DOMAIN-SUFFIX,openai.com,手动",
+            "DOMAIN-SUFFIX,googleusercontent.com,手动",
 # L574
-            "DOMAIN-SUFFIX,chatgpt.com,手动",
+            "DOMAIN-SUFFIX,ggpht.com,手动",
 # L576
-            "DOMAIN-SUFFIX,cn,DIRECT",
+            "DOMAIN-SUFFIX,openai.com,手动",
 # L578
-            "DOMAIN-KEYWORD,google,手动",
+            "DOMAIN-SUFFIX,chatgpt.com,手动",
 # L580
-            "GEOIP,CN,DIRECT",
+            "DOMAIN-SUFFIX,cn,DIRECT",
 # L582
-            "MATCH,手动",
+            "DOMAIN-KEYWORD,google,手动",
 # L584
-        ],
+            "GEOIP,CN,DIRECT",
 # L586
-    }
+            "MATCH,手动",
 # L588
-    with open(OUT, "w", encoding="utf-8") as f:
+        ],
 # L590
-        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+    }
 # L592
-
+    with open(OUT, "w", encoding="utf-8") as f:
 # L594
-
+        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 # L596
-def write_sources_file(urls: list) -> None:
+
 # L598
-    """把 SOURCES 写回 build.py 自己。"""
+
 # L600
-    import re
+def write_sources_file(urls: list) -> None:
 # L602
-    try:
+    """把 SOURCES 写回 build.py 自己。"""
 # L604
-        path = os.path.abspath(__file__)
+    import re
 # L606
-        s = open(path, encoding="utf-8").read()
+    try:
 # L608
-        block = "SOURCES = [\n" + "".join(f'    "{u}",\n' for u in urls) + "]"
+        path = os.path.abspath(__file__)
 # L610
-        s2 = re.sub(r'SOURCES\s*=\s*\[.*?\]', block, s, count=1, flags=re.S)
+        s = open(path, encoding="utf-8").read()
 # L612
-        if s2 != s:
+        block = "SOURCES = [\n" + "".join(f'    "{u}",\n' for u in urls) + "]"
 # L614
-            open(path, "w", encoding="utf-8").write(s2)
+        s2 = re.sub(r'SOURCES\s*=\s*\[.*?\]', block, s, count=1, flags=re.S)
 # L616
-            print(f"已写回 build.py：SOURCES {len(urls)} 条")
+        if s2 != s:
 # L618
-    except Exception as e:
+            open(path, "w", encoding="utf-8").write(s2)
 # L620
-        print(f"写回 build.py 失败: {e}", file=sys.stderr)
+            print(f"已写回 build.py：SOURCES {len(urls)} 条")
 # L622
-
+    except Exception as e:
 # L624
-
+        print(f"写回 build.py 失败: {e}", file=sys.stderr)
 # L626
-def load_state() -> dict:
+
 # L628
-    try:
+
 # L630
-        return json.load(open(STATE_FILE, encoding="utf-8"))
+def load_state() -> dict:
 # L632
-    except Exception:
+    try:
 # L634
-        return {}
+        return json.load(open(STATE_FILE, encoding="utf-8"))
 # L636
-
+    except Exception:
 # L638
-
+        return {}
 # L640
-def save_state(st: dict) -> None:
+
 # L642
-    try:
+
 # L644
-        json.dump(st, open(STATE_FILE, "w", encoding="utf-8"))
+def save_state(st: dict) -> None:
 # L646
-    except Exception:
-# L648
-        pass
-# L650
-
-# L652
-
-# L654
-def rotate_sources() -> None:
-# L656
-    """按本轮实测结果删源：0 可用、或 可用/候选 < MIN_RATIO 的删掉。"""
-# L658
-    from collections import defaultdict
-# L660
-    okc = defaultdict(int)
-# L662
-    for _, p in probe_pairs:
-# L664
-        okc[NODE_SRC.get(p["name"], "")] += 1
-# L666
-    kept = []
-# L668
-    for u in SOURCES:
-# L670
-        c = SRC_CAND.get(u, 0)
-# L672
-        o = okc.get(u, 0)
-# L674
-        if c == 0:
-# L676
-            print(f"删源(抓不到/无保留类型节点): {u}")
-# L678
-            continue
-# L680
-        if o == 0:
-# L682
-            print(f"删源(0 可用): {u}")
-# L684
-            continue
-# L686
-        if o / c < MIN_RATIO:
-# L688
-            print(f"删源(可用率 {o}/{c} = {o/c:.1%} < {MIN_RATIO:.0%}): {u}")
-# L690
-            continue
-# L692
-        kept.append(u)
-# L694
-    if len(kept) < 3:
-# L696
-        print("可保留的源太少，本轮不删源")
-# L698
-        return
-# L700
-    if kept != SOURCES:
-# L702
-        SOURCES[:] = kept
-# L704
-        write_sources_file(kept)
-# L706
-
-# L708
-
-# L710
-def _gh_json(url: str):
-# L712
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",
-# L714
-                                                "Accept": "application/vnd.github+json"})
-# L716
-    with urllib.request.urlopen(req, timeout=20) as r:
-# L718
-        return json.loads(r.read().decode("utf-8", "ignore"))
-# L720
-
-# L722
-
-# L724
-def _jsd_files(repo: str):
-# L726
-    for br in ("main", "master"):
-# L728
-        try:
-# L730
-            d = _gh_json(f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{br}")
-# L732
-        except Exception:
-# L734
-            continue
-# L736
-        out = []
-# L738
-
-# L740
-        def walk(ns, pre=""):
-# L742
-            for n in ns:
-# L744
-                if n.get("files"):
-# L746
-                    walk(n["files"], pre + n.get("name", "") + "/")
-# L748
-                elif n.get("name", "").endswith((".yaml", ".yml")):
-# L750
-                    out.append((br, pre + n["name"], n.get("size", 0)))
-# L752
-        walk(d.get("files", []))
-# L754
-        if out:
-# L756
-            return out
-# L758
-    return []
-# L760
-
-# L762
-
-# L764
-def _count_keep(url: str) -> int:
-# L766
     try:
-# L768
-        data = yaml.safe_load(fetch(url)) or {}
-# L770
+# L648
+        json.dump(st, open(STATE_FILE, "w", encoding="utf-8"))
+# L650
     except Exception:
+# L652
+        pass
+# L654
+
+# L656
+
+# L658
+def rotate_sources() -> None:
+# L660
+    """按本轮实测结果删源：0 可用、或 可用/候选 < MIN_RATIO 的删掉。"""
+# L662
+    from collections import defaultdict
+# L664
+    okc = defaultdict(int)
+# L666
+    for _, p in probe_pairs:
+# L668
+        okc[NODE_SRC.get(p["name"], "")] += 1
+# L670
+    kept = []
+# L672
+    for u in SOURCES:
+# L674
+        c = SRC_CAND.get(u, 0)
+# L676
+        o = okc.get(u, 0)
+# L678
+        if c == 0:
+# L680
+            print(f"删源(抓不到/无保留类型节点): {u}")
+# L682
+            continue
+# L684
+        if o == 0:
+# L686
+            print(f"删源(0 可用): {u}")
+# L688
+            continue
+# L690
+        if o / c < MIN_RATIO:
+# L692
+            print(f"删源(可用率 {o}/{c} = {o/c:.1%} < {MIN_RATIO:.0%}): {u}")
+# L694
+            continue
+# L696
+        kept.append(u)
+# L698
+    if len(kept) < 3:
+# L700
+        print("可保留的源太少，本轮不删源")
+# L702
+        return
+# L704
+    if kept != SOURCES:
+# L706
+        SOURCES[:] = kept
+# L708
+        write_sources_file(kept)
+# L710
+
+# L712
+
+# L714
+def _gh_json(url: str):
+# L716
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",
+# L718
+                                                "Accept": "application/vnd.github+json"})
+# L720
+    with urllib.request.urlopen(req, timeout=20) as r:
+# L722
+        return json.loads(r.read().decode("utf-8", "ignore"))
+# L724
+
+# L726
+
+# L728
+def _jsd_files(repo: str):
+# L730
+    for br in ("main", "master"):
+# L732
+        try:
+# L734
+            d = _gh_json(f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{br}")
+# L736
+        except Exception:
+# L738
+            continue
+# L740
+        out = []
+# L742
+
+# L744
+        def walk(ns, pre=""):
+# L746
+            for n in ns:
+# L748
+                if n.get("files"):
+# L750
+                    walk(n["files"], pre + n.get("name", "") + "/")
+# L752
+                elif n.get("name", "").endswith((".yaml", ".yml")):
+# L754
+                    out.append((br, pre + n["name"], n.get("size", 0)))
+# L756
+        walk(d.get("files", []))
+# L758
+        if out:
+# L760
+            return out
+# L762
+    return []
+# L764
+
+# L766
+
+# L768
+def _count_keep(url: str) -> int:
+# L770
+    try:
 # L772
-        return 0
+        data = yaml.safe_load(fetch(url)) or {}
 # L774
-    if not isinstance(data, dict):
+    except Exception:
 # L776
         return 0
 # L778
-    return sum(1 for p in (data.get("proxies") or [])
+    if not isinstance(data, dict):
 # L780
-               if isinstance(p, dict) and p.get("type") in KEEP_TYPES)
+        return 0
 # L782
-
+    return sum(1 for p in (data.get("proxies") or [])
 # L784
-
+               if isinstance(p, dict) and p.get("type") in KEEP_TYPES)
 # L786
-def discover_sources() -> None:
+
 # L788
-    """GitHub 搜最近更新的仓库 → 扫其 Clash yaml → 节点够多的加进 SOURCES。"""
+
 # L790
-    import datetime
+def discover_sources() -> None:
 # L792
-    since = (datetime.datetime.utcnow() - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+    """GitHub 搜最近更新的仓库 → 扫其 Clash yaml → 节点够多的加进 SOURCES。"""
 # L794
-    repos = []
+    import datetime
 # L796
-    for q in ("clash+nodes", "hysteria2", "anytls", "free+nodes", "clash+meta"):
+    since = (datetime.datetime.utcnow() - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
 # L798
-        try:
+    repos = []
 # L800
-            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=10")
+    for q in ("clash+nodes", "hysteria2", "anytls", "free+nodes", "clash+meta"):
 # L802
-            repos += [i["full_name"] for i in r.get("items", [])]
+        try:
 # L804
-        except Exception as e:
+            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=10")
 # L806
-            print(f"GitHub 搜索失败({q}): {e}", file=sys.stderr)
+            repos += [i["full_name"] for i in r.get("items", [])]
 # L808
-    repos = list(dict.fromkeys(repos))[:30]
+        except Exception as e:
 # L810
-    print(f"找新源：候选仓库 {len(repos)} 个")
+            print(f"GitHub 搜索失败({q}): {e}", file=sys.stderr)
 # L812
-
+    repos = list(dict.fromkeys(repos))[:30]
 # L814
-    def scan(repo):
+    print(f"找新源：候选仓库 {len(repos)} 个")
 # L816
-        fl = [f for f in _jsd_files(repo) if ".github" not in f[1]]
+
 # L818
-        if not fl:
+    def scan(repo):
 # L820
-            return None
+        fl = [f for f in _jsd_files(repo) if ".github" not in f[1]]
 # L822
-        br, path, _ = max(fl, key=lambda x: x[2])
+        if not fl:
 # L824
-        url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
-# L826
-        if url in SOURCES:
-# L828
             return None
+# L826
+        br, path, _ = max(fl, key=lambda x: x[2])
+# L828
+        url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
 # L830
-        n = _count_keep(url)
+        if url in SOURCES:
 # L832
-        return (n, url) if n >= MIN_NEW_NODES else None
+            return None
 # L834
-
+        n = _count_keep(url)
 # L836
-    found = []
+        return (n, url) if n >= MIN_NEW_NODES else None
 # L838
-    from concurrent.futures import ThreadPoolExecutor
+
 # L840
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    found = []
 # L842
-        for x in ex.map(scan, repos):
+    from concurrent.futures import ThreadPoolExecutor
 # L844
-            if x:
+    with ThreadPoolExecutor(max_workers=8) as ex:
 # L846
-                found.append(x)
+        for x in ex.map(scan, repos):
 # L848
-    found.sort(reverse=True)
+            if x:
 # L850
-    added = 0
+                found.append(x)
 # L852
-    for n, url in found:
+    found.sort(reverse=True)
 # L854
-        if len(SOURCES) >= MAX_SOURCES:
+    added = 0
 # L856
-            break
+    for n, url in found:
 # L858
-        if url not in SOURCES:
+        if len(SOURCES) >= MAX_SOURCES:
 # L860
-            SOURCES.append(url)
+            break
 # L862
-            added += 1
+        if url not in SOURCES:
 # L864
-            print(f"加新源 ({n} 节点): {url}")
+            SOURCES.append(url)
 # L866
-    if added:
+            added += 1
 # L868
-        write_sources_file(SOURCES)
+            print(f"加新源 ({n} 节点): {url}")
 # L870
-    print(f"新源：加了 {added} 条")
+    if added:
 # L872
-
+        write_sources_file(SOURCES)
 # L874
-
+    print(f"新源：加了 {added} 条")
 # L876
-def main() -> int:
+
 # L878
-    nodes = collect()
+
 # L880
-    print(f"候选节点 {len(nodes)} 个")
+def main() -> int:
 # L882
-    if not nodes:
+    nodes = collect()
 # L884
-        return 1
+    print(f"候选节点 {len(nodes)} 个")
 # L886
-    nodes = prefilter(nodes)
-# L888
     if not nodes:
+# L888
+        return 1
 # L890
-        return 1
+    nodes = prefilter(nodes)
 # L892
-    ok = probe(nodes)
+    if not nodes:
 # L894
-    rotate_sources()
-# L896
-    st = load_state()
-# L898
-    if time.time() - st.get("last_discover", 0) > DISCOVER_EVERY:
-# L900
-        discover_sources()
-# L902
-        st["last_discover"] = time.time()
-# L904
-        save_state(st)
-# L906
-    # 按协议分组，每类按延迟取前 15 个
-# L908
-    from collections import defaultdict
-# L910
-    by_type = defaultdict(list)
-# L912
-    for _, p in probe_pairs:
-# L914
-        by_type[p["type"]].append(p)
-# L916
-    ok = []
-# L918
-    for t, lst in by_type.items():
-# L920
-        lst.sort(key=lambda x: delays[x["name"]])
-# L922
-        ok.extend(lst[:15])
-# L924
-    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
-# L926
-    if len(ok) < 3:
-# L928
-        print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
-# L930
         return 1
+# L896
+    ok = probe(nodes)
+# L898
+    rotate_sources()
+# L900
+    st = load_state()
+# L902
+    if time.time() - st.get("last_discover", 0) > DISCOVER_EVERY:
+# L904
+        discover_sources()
+# L906
+        st["last_discover"] = time.time()
+# L908
+        save_state(st)
+# L910
+    # 按协议分组，每类按延迟取前 15 个
+# L912
+    from collections import defaultdict
+# L914
+    by_type = defaultdict(list)
+# L916
+    for _, p in probe_pairs:
+# L918
+        by_type[p["type"]].append(p)
+# L920
+    ok = []
+# L922
+    for t, lst in by_type.items():
+# L924
+        lst.sort(key=lambda x: delays[x["name"]])
+# L926
+        ok.extend(lst[:15])
+# L928
+    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
+# L930
+    if len(ok) < 3:
 # L932
-    write(ok)
+        print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
 # L934
-    print(f"已写出 {OUT}，节点 {len(ok)} 个")
+        return 1
 # L936
-    return 0
+    write(ok)
 # L938
-
+    print(f"已写出 {OUT}，节点 {len(ok)} 个")
 # L940
-
+    return 0
 # L942
-if __name__ == "__main__":
+
 # L944
+
+# L946
+if __name__ == "__main__":
+# L948
     sys.exit(main())
