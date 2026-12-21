@@ -543,7 +543,7 @@ def write(nodes: list) -> None:
 # L544
             "nameserver-policy": {
 # L546
-                "github.com,githubusercontent.com,githubassets.com,github.io": "https://1.1.1.1/dns-query#手动",
+                "github.com,githubusercontent.com,githubassets.com,github.io": "https://8.8.8.8/dns-query#手动",
 # L548
             },
 # L550
