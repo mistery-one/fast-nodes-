@@ -39,34 +39,268 @@ dns:
     - https://94.140.14.14/dns-query#手动
     - https://94.140.15.15/dns-query#手动
 proxies:
-- name: hysteria2-1832764823
-  password: gf1:gfhysteria2024
+- name: 🇺🇸US_163|947KB/s|M003-260806 [96499ba5aa39]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
   port: 443
-  server: 66.94.121.46
-  skip-cert-verify: true
-  sni: www.broadcom.com
-  type: hysteria2
-- name: hysteria2-1853166912
-  password: gf1:gfhysteria2024
+  server: 172.67.71.122
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/62.0.3202.94 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇺🇸US_147|1.1MB/s|M003-260806 [96499ba5aa39]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
   port: 443
-  server: 66.94.121.46
-  skip-cert-verify: true
-  sni: 66.94.121.46
-  type: hysteria2
-- name: hysteria2-1853503215
-  password: gf1:gfhysteria2024
+  server: 172.67.71.122
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/62.0.3202.94 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: US-TROJAN-1ms-004
+  type: trojan
+  server: 104.26.5.57
   port: 443
-  server: 66.94.121.46
-  skip-cert-verify: true
-  sni: ''
-  type: hysteria2
-- type: hysteria2
-  password: a1af96a453698e684a4837a5112cb1b2
-  name: 🇺🇸US-🚀@VPNine1
+  password: bpb-trojan
+  udp: true
+  sni: kargar001.pages.dev
+  network: ws
+  ws-opts:
+    path: /tr
+- name: 🇺🇸US_985|779KB/s|B004-260618 [fbd74336103e]
+  alpn:
+  - h3
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: singapore.com
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: B004-260618
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/62.0.3202.89 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇺🇸US_1824|884KB/s|B004-260618 [fbd74336103e]
+  alpn:
+  - h3
+  client-fingerprint: randomized
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: singapore.com
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: B004-260618
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/62.0.3202.89 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: 104.26.4.57
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Linux; Android 8.0.0; FIG-LX3 Build/HUAWEIFIG-LX3)
+        AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Mobile Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: US 🇺🇸 | @Raydikalx | 41C144
+  server: www.wto.org
+  port: 8443
+  type: trojan
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  udp: true
+  sni: jiangjc.pages.dev
+  network: ws
+  ws-opts:
+    path: /
+    headers:
+      Host: jiangjc.pages.dev
+- name: 🇺🇸US_1783|1.6MB/s|M003-260806 [37259734a892]
+  client-fingerprint: chrome
+  network: ws
+  password: 273e3ba1-ef63-47c1-88db-c368bf1e8736
+  port: 443
+  server: 172.67.69.156
+  skip-cert-verify: false
+  sni: musetest.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/57.0.2987.133 Safari/537.36
+    path: /
+- name: 🇺🇸US_1974|1.2MB/s|M003-260806 [37259734a892]
+  client-fingerprint: chrome
+  network: ws
+  password: 273e3ba1-ef63-47c1-88db-c368bf1e8736
+  port: 443
+  server: 172.67.69.156
+  skip-cert-verify: false
+  sni: musetest.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/57.0.2987.133 Safari/537.36
+    path: /
+- name: 🇺🇸US_1130|1.2MB/s|B004-260618 [053dc9ed168c]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: 104.26.5.57
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: B004-260618
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.3; WOW64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/41.0.2272.101 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇺🇸US_984|927KB/s|M003-260806 [7da7e65d9b9a]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: russia.com
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/54.0.2840.99 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🇺🇸US_1823|1.1MB/s|M003-260806 [7da7e65d9b9a]
+  alpn:
+  - h3
+  client-fingerprint: chrome
+  network: ws
+  password: bpb-trojan
+  port: 443
+  server: russia.com
+  skip-cert-verify: false
+  sni: kargar001.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like
+        Gecko) Chrome/54.0.2840.99 Safari/537.36
+    path: /tr
+    early-data-header-name: Sec-WebSocket-Protocol
+    max-early-data: 2560
+- name: 🏁RELAY-172.64.146.66-0539
+  type: trojan
+  server: www.wto.org
+  port: 8443
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  udp: true
+  sni: jiangjc.pages.dev
+  network: ws
+  ws-opts:
+    path: /
+- name: 🇺🇸US_164|1004KB/s|M003-260806 [382077d3750b]
+  alpn:
+  - http/1.1
+  network: ws
+  password: ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f
+  port: 443
+  server: 188.114.98.0
+  skip-cert-verify: false
+  sni: jiangjc.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML,
+        like Gecko) Chrome/58.0.3029.81 Safari/537.36
+    path: /
+- name: 🇺🇸US_2302|2.1MB/s|M003-260806 [22a76c6ea113]
+  client-fingerprint: chrome
+  network: ws
+  password: 273e3ba1-ef63-47c1-88db-c368bf1e8736
+  port: 443
+  server: 104.18.41.217
+  skip-cert-verify: false
+  sni: musetest.pages.dev
+  sub_tag: M003-260806
+  type: trojan
+  udp: true
+  ws-opts:
+    headers:
+      User-Agent: Mozilla/5.0 (Linux; Android 6.0.1; SM-G532G Build/MMB29T) AppleWebKit/537.36
+        (KHTML, like Gecko) Chrome/63.0.3239.83 Mobile Safari/537.36
+    path: /
+- name: US 🇺🇸 | @Raydikalx | 9679AD
   server: 129.153.220.80
   port: 443
-  udp: true
-  sni: ''
+  type: hysteria2
+  password: a1af96a453698e684a4837a5112cb1b2
+  sni: www.bing.com
   skip-cert-verify: true
 - name: US 🇺🇸 | @Raydikalx | 8C92C0
   server: 129.153.202.120
@@ -89,13 +323,6 @@ proxies:
   type: hysteria2
   skip-cert-verify: true
   password: a1af96a453698e684a4837a5112cb1b2
-- name: US 🇺🇸 | @Raydikalx | 9679AD
-  server: 129.153.220.80
-  port: 443
-  type: hysteria2
-  password: a1af96a453698e684a4837a5112cb1b2
-  sni: www.bing.com
-  skip-cert-verify: true
 - name: 'n0236 #2'
   type: hysteria2
   server: 66.94.121.46
@@ -104,20 +331,27 @@ proxies:
   udp: true
   sni: vk.com
   skip-cert-verify: true
-- name: NL 🇳🇱 | @Raydikalx | C88646
-  server: 146.103.102.187
+- name: hysteria2-1832765339
+  password: gf1:gfhysteria2024
   port: 443
-  type: hysteria2
-  password: 9acefc01-f649-42f8-a09e-9d62414f140b
-  sni: docs.blog-forme.ru
+  server: 5.129.235.85
   skip-cert-verify: true
-- name: 🕹️31@oneclickvpnkeys
+  sni: www.linux.com
   type: hysteria2
-  server: 146.103.102.187
+- name: hysteria2-1868161146
+  password: gf1:gfhysteria2024
   port: 443
-  password: 9acefc01-f649-42f8-a09e-9d62414f140b
-  udp: true
-  sni: docs.blog-forme.ru
+  server: 5.129.235.85
+  skip-cert-verify: true
+  sni: 5.129.235.85
+  type: hysteria2
+- name: hysteria2-1871996597
+  password: gf1:gfhysteria2024
+  port: 443
+  server: 5.129.235.85
+  skip-cert-verify: true
+  sni: speedtest.tinkoff.ru
+  type: hysteria2
 - name: hysteria2-1853503269
   password: gf1:gfhysteria2024
   port: 443
@@ -125,12 +359,12 @@ proxies:
   skip-cert-verify: true
   sni: ''
   type: hysteria2
-- name: hysteria2-1832765339
+- name: hysteria2-1856632184
   password: gf1:gfhysteria2024
   port: 443
   server: 5.129.235.85
   skip-cert-verify: true
-  sni: www.linux.com
+  sni: vk.com
   type: hysteria2
 - name: n0001
   type: hysteria2
@@ -140,184 +374,40 @@ proxies:
   udp: true
   sni: t.me
   skip-cert-verify: true
-- name: n0054
+- name: hysteria2-1871996650
+  password: gf1:gfhysteria2024
+  port: 443
+  server: 5.129.235.85
+  skip-cert-verify: true
+  sni: google.com
   type: hysteria2
-  server: 62.210.124.146
-  port: 22000
-  password: dongtaiwang.com
-  udp: true
-  sni: www.microsoft.com
+- name: NL 🇳🇱 | @Raydikalx | 78AF0D
+  server: 51.15.19.206
+  port: 8443
+  type: hysteria2
+  password: HowdyHysteria2023w0W
+  sni: sni-here.com
   skip-cert-verify: true
-- name: 🇺🇸US_270|2.6MB/s|A004-260618 [7395efbf4e1a]
-  client-fingerprint: chrome
-  network: tcp
-  password: dHv013vydkcElOjBP24jhj
+  obfs: salamander
+  obfs-password: HysteriaHowdy
+- name: NL 🇳🇱 | @Raydikalx | B843BA
+  server: hysteria.udpgw.com
   port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: 🇺🇸US_410|2.6MB/s|A004-260618 [ebb2f6259868]
-  client-fingerprint: chrome
-  network: tcp
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: 🇺🇸US_1165|2.7MB/s|M003-260806 [4bce9e8919a0]
-  client-fingerprint: chrome
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
-- name: 🇺🇸US_471|2.0MB/s|A004-260618 [ebb2f6259868]
-  client-fingerprint: chrome
-  network: tcp
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: trojan-2169997816
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  type: trojan
-  udp: true
-- name: 🇺🇸US_1395|2.4MB/s|M003-260806 [4bce9e8919a0]
-  client-fingerprint: chrome
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
-- name: 🇺🇸US_964|2.5MB/s|M003-260806 [4bce9e8919a0]
-  client-fingerprint: chrome
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
-- name: 🇺🇸US_308|2.1MB/s|A004-260618 [7395efbf4e1a]
-  client-fingerprint: chrome
-  network: tcp
-  password: dHv013vydkcElOjBP24jhj
-  port: 8443
-  server: 107.174.218.92
-  skip-cert-verify: false
-  sni: 107.174.218.92
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: US 🇺🇸 | @Raydikalx | FFDA26
-  server: 107.174.218.92
-  port: 8443
-  type: trojan
-  password: dHv013vydkcElOjBP24jhj
-  udp: true
-  sni: 107.174.218.92
-  network: tcp
-- name: 🇯🇵JP_47|723KB/s|B007-260618 [0032af7b15b0]
-  client-fingerprint: chrome
-  password: UX82473651
-  port: 443
-  server: logical-kodiak.otter826.click
-  skip-cert-verify: false
-  sub_tag: B007-260618
-  type: trojan
-  udp: true
-  network: tcp
-  sni: logical-kodiak.otter826.click
-- name: trojan-2152878351
-  password: UX82473651
-  port: 443
-  server: logical-kodiak.otter826.click
-  skip-cert-verify: false
-  sni: logical-kodiak.otter826.click
-  type: trojan
-  udp: true
-- name: 🇯🇵JP_86|704KB/s|M003-260806 [f707299b099f]
-  client-fingerprint: chrome
-  password: UX82473651
-  port: 443
-  server: 94.177.131.173
-  skip-cert-verify: false
-  sni: logical-kodiak.otter826.click
-  sub_tag: M003-260806
-  type: trojan
-  udp: true
-  network: tcp
-- name: JP 🇯🇵 | @Raydikalx | 530347
-  server: logical-kodiak.otter826.click
-  port: 443
-  type: trojan
-  password: UX82473651
-  udp: true
-  network: tcp
-- name: trojan-2155860653
-  password: UX82473651
-  port: 443
-  server: logical-kodiak.otter826.click
+  type: hysteria2
+  password: HowdyHysteria2023w0W
+  sni: sni-here.com
   skip-cert-verify: true
-  sni: logical-kodiak.otter826.click
-  type: trojan
-  udp: true
-- name: 🇯🇵JP_49|657KB/s|A004-260618 [dfe9d78ddcae]
-  client-fingerprint: chrome
-  network: tcp
-  password: UX82473651
-  port: 443
-  server: 94.177.131.173
+  obfs: salamander
+  obfs-password: HysteriaHowdy
+- name: NL 🇳🇱 | @Raydikalx | 9D0BB2
+  server: 51.15.19.206
+  port: 8443
+  type: hysteria2
+  password: HowdyHysteria2023w0W
+  sni: vkvd127.mycdn.me
   skip-cert-verify: true
-  sni: logical-kodiak.otter826.click
-  sub_tag: A004-260618
-  type: trojan
-  udp: true
-- name: 🇺🇸 美国 | USA 10
-  password: c04f2d81-255f-454f-a27e-d5e671b9a807
-  port: 10022
-  server: noded14.gykisjdcth.top
-  skip-cert-verify: true
-  sni: noded14.gykisjdcth.top
-  type: anytls
-  udp: true
-- name: US - zhuhai.uk 02
-  type: anytls
-  server: noded13.gykisjdcth.top
-  port: 10022
-  password: ba8ae6ca-a28d-422d-8887-251c132f6f6d
-  udp: true
-  sni: noded13.gykisjdcth.top
-- name: 🇺🇸 美国 | USA 15
-  password: ba8ae6ca-a28d-422d-8887-251c132f6f6d
-  port: 10022
-  server: noded13.gykisjdcth.top
-  skip-cert-verify: true
-  sni: noded13.gykisjdcth.top
-  type: anytls
-  udp: true
+  obfs: salamander
+  obfs-password: HysteriaHowdy
 - name: 🇺🇸 美国 | USA
   server: noded13.gykisjdcth.top
   port: 10022
@@ -326,30 +416,58 @@ proxies:
   udp: true
   sni: noded13.gykisjdcth.top
   skip-cert-verify: true
-- name: US - zhuhai.uk 06
-  type: anytls
-  server: noded14.gykisjdcth.top
+- name: 🇺🇸 美国 | USA 2
+  password: ba8ae6ca-a28d-422d-8887-251c132f6f6d
   port: 10022
-  password: c04f2d81-255f-454f-a27e-d5e671b9a807
-  udp: true
-  sni: noded14.gykisjdcth.top
-- name: A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1eb50e96
-  password: 2902c46c8493
-  port: 443
-  server: er8u54dh.df6h451rh.xin
+  server: noded13.gykisjdcth.top
   skip-cert-verify: true
-  sni: px.ads.linkedin.com
+  sni: noded13.gykisjdcth.top
   type: anytls
   udp: true
-  x-toolall-mihomo: true
-- name: 🇹🇼 🇨🇳 台湾 | TWN 2
+- client-fingerprint: chrome
+  name: 🇭🇰 香港3|@ripaojiedian
   password: 2902c46c8493
   port: 443
-  server: er8u54dh.df6h451rh.xin
+  server: ibsdsf.df6h451rh.xin
   skip-cert-verify: true
-  sni: px.ads.linkedin.com
+  sni: docs.microsoft.com
   type: anytls
   udp: true
+- name: HK - zhuhai.uk 02
+  type: anytls
+  server: ibsdsf.df6h451rh.xin
+  port: 443
+  password: 2902c46c8493
+  udp: true
+  sni: docs.microsoft.com
+  skip-cert-verify: true
+- name: HK - zhuhai.uk
+  type: anytls
+  server: 56481.df6h451rh.xin
+  port: 443
+  password: 2902c46c8493
+  udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
+  client-fingerprint: chrome
+- client-fingerprint: chrome
+  name: 🇭🇰HK_1|1.1MB/s
+  password: 2902c46c8493
+  port: 443
+  server: 56481.df6h451rh.xin
+  skip-cert-verify: true
+  sni: images.ctfassets.net
+  type: anytls
+  udp: true
+- name: S02-013-anytls-56481.df6h451rh.xin
+  server: 56481.df6h451rh.xin
+  port: 443
+  type: anytls
+  password: 2902c46c8493
+  client-fingerprint: chrome
+  udp: true
+  sni: images.ctfassets.net
+  skip-cert-verify: true
 - fingerprint: ''
   name: A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_0d3c5adb
   password: 0324fbc29561
@@ -361,91 +479,16 @@ proxies:
   udp: true
   username: 0324fbc29561
   x-toolall-mihomo: true
-- client-fingerprint: chrome
-  name: 🇭🇰 香港 | HKG 2
-  password: 2902c46c8493
-  port: 443
-  server: ibsdsf.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- name: TW - zhuhai.uk
-  type: anytls
+- name: S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
   server: mfjh645drfj1dr6j5.df6h451rh.xin
   port: 443
+  type: anytls
   password: 0324fbc29561
+  client-fingerprint: chrome
   udp: true
-  skip-cert-verify: true
-- name: 🇹🇼 台湾3|@ripaojiedian
-  password: 2902c46c8493
-  port: 443
-  server: er8u54dh.df6h451rh.xin
-  skip-cert-verify: true
   sni: px.ads.linkedin.com
-  type: anytls
-  udp: true
-- name: A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1b8d3f0c
-  password: 0324fbc29561
-  port: 443
-  server: a54ge.df6h451rh.xin
   skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-  x-toolall-mihomo: true
-- client-fingerprint: chrome
-  name: 🇹🇼 台湾|@ripaojiedian
-  password: 0324fbc29561
-  port: 443
-  server: mfjh645drfj1dr6j5.df6h451rh.xin
-  skip-cert-verify: true
-  sni: px.ads.linkedin.com
-  type: anytls
-  udp: true
-- client-fingerprint: chrome
-  name: 🇹🇼 台湾2|@ripaojiedian
-  password: 0324fbc29561
-  port: 443
-  server: a54ge.df6h451rh.xin
-  skip-cert-verify: true
-  sni: docs.microsoft.com
-  type: anytls
-  udp: true
-- client-fingerprint: chrome
-  name: A🟢🇹🇼res[🤖💬🎵🎞️]_dokng.com_73feb876
-  password: 0324fbc29561
-  port: 443
-  server: mfjh645drfj1dr6j5.df6h451rh.xin
-  skip-cert-verify: true
-  sni: px.ads.linkedin.com
-  type: anytls
-  udp: true
-  x-toolall-mihomo: true
 proxy-groups:
-- name: 自动-hysteria2
-  type: url-test
-  url: https://www.google.com/generate_204
-  interval: 900
-  tolerance: 175
-  timeout: 3000
-  lazy: true
-  proxies:
-  - hysteria2-1832764823
-  - hysteria2-1853166912
-  - hysteria2-1853503215
-  - 🇺🇸US-🚀@VPNine1
-  - US 🇺🇸 | @Raydikalx | 8C92C0
-  - S03-030-hysteria2-129.153.220.80
-  - 前置-01-hysteria2
-  - US 🇺🇸 | @Raydikalx | 9679AD
-  - 'n0236 #2'
-  - NL 🇳🇱 | @Raydikalx | C88646
-  - 🕹️31@oneclickvpnkeys
-  - hysteria2-1853503269
-  - hysteria2-1832765339
-  - n0001
-  - n0054
 - name: 自动-trojan
   type: url-test
   url: https://www.google.com/generate_204
@@ -454,21 +497,44 @@ proxy-groups:
   timeout: 3000
   lazy: true
   proxies:
-  - 🇺🇸US_270|2.6MB/s|A004-260618 [7395efbf4e1a]
-  - 🇺🇸US_410|2.6MB/s|A004-260618 [ebb2f6259868]
-  - 🇺🇸US_1165|2.7MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_471|2.0MB/s|A004-260618 [ebb2f6259868]
-  - trojan-2169997816
-  - 🇺🇸US_1395|2.4MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_964|2.5MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_308|2.1MB/s|A004-260618 [7395efbf4e1a]
-  - US 🇺🇸 | @Raydikalx | FFDA26
-  - 🇯🇵JP_47|723KB/s|B007-260618 [0032af7b15b0]
-  - trojan-2152878351
-  - 🇯🇵JP_86|704KB/s|M003-260806 [f707299b099f]
-  - JP 🇯🇵 | @Raydikalx | 530347
-  - trojan-2155860653
-  - 🇯🇵JP_49|657KB/s|A004-260618 [dfe9d78ddcae]
+  - 🇺🇸US_163|947KB/s|M003-260806 [96499ba5aa39]
+  - 🇺🇸US_147|1.1MB/s|M003-260806 [96499ba5aa39]
+  - US-TROJAN-1ms-004
+  - 🇺🇸US_985|779KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_1824|884KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]
+  - US 🇺🇸 | @Raydikalx | 41C144
+  - 🇺🇸US_1783|1.6MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1974|1.2MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1130|1.2MB/s|B004-260618 [053dc9ed168c]
+  - 🇺🇸US_984|927KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇺🇸US_1823|1.1MB/s|M003-260806 [7da7e65d9b9a]
+  - 🏁RELAY-172.64.146.66-0539
+  - 🇺🇸US_164|1004KB/s|M003-260806 [382077d3750b]
+  - 🇺🇸US_2302|2.1MB/s|M003-260806 [22a76c6ea113]
+- name: 自动-hysteria2
+  type: url-test
+  url: https://www.google.com/generate_204
+  interval: 900
+  tolerance: 175
+  timeout: 3000
+  lazy: true
+  proxies:
+  - US 🇺🇸 | @Raydikalx | 9679AD
+  - US 🇺🇸 | @Raydikalx | 8C92C0
+  - S03-030-hysteria2-129.153.220.80
+  - 前置-01-hysteria2
+  - 'n0236 #2'
+  - hysteria2-1832765339
+  - hysteria2-1868161146
+  - hysteria2-1871996597
+  - hysteria2-1853503269
+  - hysteria2-1856632184
+  - n0001
+  - hysteria2-1871996650
+  - NL 🇳🇱 | @Raydikalx | 78AF0D
+  - NL 🇳🇱 | @Raydikalx | B843BA
+  - NL 🇳🇱 | @Raydikalx | 9D0BB2
 - name: 自动-anytls
   type: url-test
   url: https://www.google.com/generate_204
@@ -477,124 +543,106 @@ proxy-groups:
   timeout: 3000
   lazy: true
   proxies:
-  - 🇺🇸 美国 | USA 10
-  - US - zhuhai.uk 02
-  - 🇺🇸 美国 | USA 15
   - 🇺🇸 美国 | USA
-  - US - zhuhai.uk 06
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1eb50e96
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇺🇸 美国 | USA 2
+  - 🇭🇰 香港3|@ripaojiedian
+  - HK - zhuhai.uk 02
+  - HK - zhuhai.uk
+  - 🇭🇰HK_1|1.1MB/s
+  - S02-013-anytls-56481.df6h451rh.xin
   - A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_0d3c5adb
-  - 🇭🇰 香港 | HKG 2
-  - TW - zhuhai.uk
-  - 🇹🇼 台湾3|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1b8d3f0c
-  - 🇹🇼 台湾|@ripaojiedian
-  - 🇹🇼 台湾2|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🎵🎞️]_dokng.com_73feb876
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 180
   timeout: 3000
   proxies:
-  - hysteria2-1832764823
-  - hysteria2-1853166912
-  - hysteria2-1853503215
-  - 🇺🇸US-🚀@VPNine1
+  - 🇺🇸US_163|947KB/s|M003-260806 [96499ba5aa39]
+  - 🇺🇸US_147|1.1MB/s|M003-260806 [96499ba5aa39]
+  - US-TROJAN-1ms-004
+  - 🇺🇸US_985|779KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_1824|884KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]
+  - US 🇺🇸 | @Raydikalx | 41C144
+  - 🇺🇸US_1783|1.6MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1974|1.2MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1130|1.2MB/s|B004-260618 [053dc9ed168c]
+  - 🇺🇸US_984|927KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇺🇸US_1823|1.1MB/s|M003-260806 [7da7e65d9b9a]
+  - 🏁RELAY-172.64.146.66-0539
+  - 🇺🇸US_164|1004KB/s|M003-260806 [382077d3750b]
+  - 🇺🇸US_2302|2.1MB/s|M003-260806 [22a76c6ea113]
+  - US 🇺🇸 | @Raydikalx | 9679AD
   - US 🇺🇸 | @Raydikalx | 8C92C0
   - S03-030-hysteria2-129.153.220.80
   - 前置-01-hysteria2
-  - US 🇺🇸 | @Raydikalx | 9679AD
   - 'n0236 #2'
-  - NL 🇳🇱 | @Raydikalx | C88646
-  - 🕹️31@oneclickvpnkeys
-  - hysteria2-1853503269
   - hysteria2-1832765339
+  - hysteria2-1868161146
+  - hysteria2-1871996597
+  - hysteria2-1853503269
+  - hysteria2-1856632184
   - n0001
-  - n0054
-  - 🇺🇸US_270|2.6MB/s|A004-260618 [7395efbf4e1a]
-  - 🇺🇸US_410|2.6MB/s|A004-260618 [ebb2f6259868]
-  - 🇺🇸US_1165|2.7MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_471|2.0MB/s|A004-260618 [ebb2f6259868]
-  - trojan-2169997816
-  - 🇺🇸US_1395|2.4MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_964|2.5MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_308|2.1MB/s|A004-260618 [7395efbf4e1a]
-  - US 🇺🇸 | @Raydikalx | FFDA26
-  - 🇯🇵JP_47|723KB/s|B007-260618 [0032af7b15b0]
-  - trojan-2152878351
-  - 🇯🇵JP_86|704KB/s|M003-260806 [f707299b099f]
-  - JP 🇯🇵 | @Raydikalx | 530347
-  - trojan-2155860653
-  - 🇯🇵JP_49|657KB/s|A004-260618 [dfe9d78ddcae]
-  - 🇺🇸 美国 | USA 10
-  - US - zhuhai.uk 02
-  - 🇺🇸 美国 | USA 15
+  - hysteria2-1871996650
+  - NL 🇳🇱 | @Raydikalx | 78AF0D
+  - NL 🇳🇱 | @Raydikalx | B843BA
+  - NL 🇳🇱 | @Raydikalx | 9D0BB2
   - 🇺🇸 美国 | USA
-  - US - zhuhai.uk 06
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1eb50e96
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇺🇸 美国 | USA 2
+  - 🇭🇰 香港3|@ripaojiedian
+  - HK - zhuhai.uk 02
+  - HK - zhuhai.uk
+  - 🇭🇰HK_1|1.1MB/s
+  - S02-013-anytls-56481.df6h451rh.xin
   - A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_0d3c5adb
-  - 🇭🇰 香港 | HKG 2
-  - TW - zhuhai.uk
-  - 🇹🇼 台湾3|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1b8d3f0c
-  - 🇹🇼 台湾|@ripaojiedian
-  - 🇹🇼 台湾2|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🎵🎞️]_dokng.com_73feb876
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 - name: 手动
   type: select
   proxies:
-  - 自动-hysteria2
   - 自动-trojan
+  - 自动-hysteria2
   - 自动-anytls
   - 故障转移
-  - hysteria2-1832764823
-  - hysteria2-1853166912
-  - hysteria2-1853503215
-  - 🇺🇸US-🚀@VPNine1
+  - 🇺🇸US_163|947KB/s|M003-260806 [96499ba5aa39]
+  - 🇺🇸US_147|1.1MB/s|M003-260806 [96499ba5aa39]
+  - US-TROJAN-1ms-004
+  - 🇺🇸US_985|779KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_1824|884KB/s|B004-260618 [fbd74336103e]
+  - 🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]
+  - US 🇺🇸 | @Raydikalx | 41C144
+  - 🇺🇸US_1783|1.6MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1974|1.2MB/s|M003-260806 [37259734a892]
+  - 🇺🇸US_1130|1.2MB/s|B004-260618 [053dc9ed168c]
+  - 🇺🇸US_984|927KB/s|M003-260806 [7da7e65d9b9a]
+  - 🇺🇸US_1823|1.1MB/s|M003-260806 [7da7e65d9b9a]
+  - 🏁RELAY-172.64.146.66-0539
+  - 🇺🇸US_164|1004KB/s|M003-260806 [382077d3750b]
+  - 🇺🇸US_2302|2.1MB/s|M003-260806 [22a76c6ea113]
+  - US 🇺🇸 | @Raydikalx | 9679AD
   - US 🇺🇸 | @Raydikalx | 8C92C0
   - S03-030-hysteria2-129.153.220.80
   - 前置-01-hysteria2
-  - US 🇺🇸 | @Raydikalx | 9679AD
   - 'n0236 #2'
-  - NL 🇳🇱 | @Raydikalx | C88646
-  - 🕹️31@oneclickvpnkeys
-  - hysteria2-1853503269
   - hysteria2-1832765339
+  - hysteria2-1868161146
+  - hysteria2-1871996597
+  - hysteria2-1853503269
+  - hysteria2-1856632184
   - n0001
-  - n0054
-  - 🇺🇸US_270|2.6MB/s|A004-260618 [7395efbf4e1a]
-  - 🇺🇸US_410|2.6MB/s|A004-260618 [ebb2f6259868]
-  - 🇺🇸US_1165|2.7MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_471|2.0MB/s|A004-260618 [ebb2f6259868]
-  - trojan-2169997816
-  - 🇺🇸US_1395|2.4MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_964|2.5MB/s|M003-260806 [4bce9e8919a0]
-  - 🇺🇸US_308|2.1MB/s|A004-260618 [7395efbf4e1a]
-  - US 🇺🇸 | @Raydikalx | FFDA26
-  - 🇯🇵JP_47|723KB/s|B007-260618 [0032af7b15b0]
-  - trojan-2152878351
-  - 🇯🇵JP_86|704KB/s|M003-260806 [f707299b099f]
-  - JP 🇯🇵 | @Raydikalx | 530347
-  - trojan-2155860653
-  - 🇯🇵JP_49|657KB/s|A004-260618 [dfe9d78ddcae]
-  - 🇺🇸 美国 | USA 10
-  - US - zhuhai.uk 02
-  - 🇺🇸 美国 | USA 15
+  - hysteria2-1871996650
+  - NL 🇳🇱 | @Raydikalx | 78AF0D
+  - NL 🇳🇱 | @Raydikalx | B843BA
+  - NL 🇳🇱 | @Raydikalx | 9D0BB2
   - 🇺🇸 美国 | USA
-  - US - zhuhai.uk 06
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1eb50e96
-  - 🇹🇼 🇨🇳 台湾 | TWN 2
+  - 🇺🇸 美国 | USA 2
+  - 🇭🇰 香港3|@ripaojiedian
+  - HK - zhuhai.uk 02
+  - HK - zhuhai.uk
+  - 🇭🇰HK_1|1.1MB/s
+  - S02-013-anytls-56481.df6h451rh.xin
   - A🟢🇭🇰res[🤖💬🧩📺]_dokng.com_0d3c5adb
-  - 🇭🇰 香港 | HKG 2
-  - TW - zhuhai.uk
-  - 🇹🇼 台湾3|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🧩🎵]_dokng.com_1b8d3f0c
-  - 🇹🇼 台湾|@ripaojiedian
-  - 🇹🇼 台湾2|@ripaojiedian
-  - A🟢🇹🇼res[🤖💬🎵🎞️]_dokng.com_73feb876
+  - S02-005-anytls-mfjh645drfj1dr6j5.df6h451rh.xin
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
