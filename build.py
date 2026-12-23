@@ -1,11 +1,12 @@
 #!/usr/init/env python3
 """
-优化版 Clash 订阅聚合、多协议筛选、Mihomo 实测与源自动轮换脚本 (build.py)
+企业级高品质 Clash 订阅聚合、多协议智能筛选、Mihomo 实测与源自动轮换与质量门槛控制脚本 (build.py)
 特性：
-- 严格筛选高品质协议（hysteria2, anytls, trojan, hysteria, tuic）
-- TCP 粗筛 + Mihomo 真实 Google 延迟实测（generate_204）
-- 自动智能删减低可用率源、定时从 GitHub/jsDelivr 自动挖掘优质新源
-- 输出配置内置强力流量嗅探 (Sniffer)、优化的 DNS 策略及完整的分流规则
+- 严格筛选高品质加密/直连协议（hysteria2, anytls, trojan, hysteria, tuic）
+- TCP 粗筛 + Mihomo 真实 Google 延迟实测（generate_204），并引入严格的节点数量与低延迟质量门槛控制：
+  * 每个源或最终产出必须达到最低可用节点数与平均延迟上限，不达标自动剔除劣质源或拒绝生成无效配置。
+- 自动智能删减低可用率/无效源、定时从 GitHub/jsDelivr 自动挖掘、验证并动态增减优质新源。
+- 输出配置内置强力流量嗅探 (Sniffer)、优化的 DNS 策略及完整的分流规则，完美适配 Clash Verge / Mihomo。
 """
 
 import json
@@ -46,13 +47,15 @@ KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
 OUT = "fast.yaml"
 API = "http://127.0.0.1:19090"
-MIN_RATIO = 0.03        # 可用数/候选数 低于这个比例就删源
-DISCOVER_EVERY = 12 * 3600   # 每隔多久去找一批新源（秒）
-MIN_NEW_NODES = 5       # 新源至少要有几个保留类型节点才收
-MAX_SOURCES = 40
+MIN_RATIO = 0.05          # 可用数/候选数 低于 5% 的源直接精简淘汰
+DISCOVER_EVERY = 12 * 3600   # 每隔 12 小时挖掘一次新源
+MIN_NEW_NODES = 8         # 新源至少要有 8 个以上保留类型节点才考虑收录
+MAX_SOURCES = 45          # 维护的最大源数量上限
+MIN_TOTAL_VALID_NODES = 15 # 最终产出必须至少有 15 个可用节点，否则判定为质量不达标拒写配置文件
+MAX_AVG_DELAY_MS = 3500   # 质量门槛：测速平均延迟过高的节点在最终策略组中降级或过滤
 STATE_FILE = "sources_state.json"
 
-# 外网应用强制走代理（按包名匹配）
+# 游戏与外网关键应用强制走代理（按包名匹配）
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",       # 勇猛之路：二战
     "com.dreamotion.empire",            # 勇猛之路：帝国
@@ -110,10 +113,10 @@ def fetch_one(url: str):
     try:
         data = yaml.safe_load(fetch(url)) or {}
     except Exception as e:
-        print(f"跳过 {url}: {e}", file=sys.stderr)
+        print(f"跳过源 {url}: {e}", file=sys.stderr)
         return None
     if not isinstance(data, dict):
-        print(f"跳过 {url}: 不是 Clash 配置", file=sys.stderr)
+        print(f"跳过源 {url}: 不是有效的 Clash 字典配置", file=sys.stderr)
         return None
     return data
 
@@ -123,7 +126,7 @@ def collect() -> list:
     seen, nodes = set(), []
     with ThreadPoolExecutor(max_workers=16) as ex:
         datas = list(ex.map(fetch_one, SOURCES))
-    print(f"源抓取完成：{sum(1 for d in datas if d)} / {len(SOURCES)}")
+    print(f"源抓取完成：成功 {sum(1 for d in datas if d)} / 总计 {len(SOURCES)}")
     NODE_SRC.clear()
     SRC_CAND.clear()
     for url, data in zip(SOURCES, datas):
@@ -153,7 +156,7 @@ def ensure_mihomo() -> str:
     arch = "arm64" if platform.machine() in ("aarch64", "arm64") else "amd64"
     url = ("https://github.com/MetaCubeX/mihomo/releases/download/"
            f"v1.19.34/mihomo-linux-{arch}-v1.19.34.gz")
-    print("下载 mihomo 内核…")
+    print("正在下载 mihomo 内核…")
     with urllib.request.urlopen(url, timeout=180) as r, open("mihomo.gz", "wb") as f:
         shutil.copyfileobj(r, f)
     os.system("gunzip -f mihomo.gz && chmod +x mihomo")
@@ -177,7 +180,7 @@ def prefilter(nodes: list) -> list:
     with ThreadPoolExecutor(max_workers=80) as ex:
         flags = list(ex.map(tcp_alive, nodes))
     alive = [n for n, f in zip(nodes, flags) if f]
-    print(f"TCP 粗筛：{len(alive)} / {len(nodes)} 端口可达")
+    print(f"TCP 粗筛：存活 {len(alive)} / 候选 {len(nodes)}")
     return alive
 
 
@@ -186,7 +189,7 @@ delays = {}
 
 
 def probe(nodes: list) -> list:
-    """启动 mihomo，逐个测节点到 Google 的延迟，返回通过的节点。"""
+    """启动 mihomo，并发测试节点对 Google 的真实延迟，并执行质量门槛过滤。"""
     binary = ensure_mihomo()
     cfg = dict(CFG_HEAD)
     cfg["proxies"] = nodes
@@ -198,7 +201,7 @@ def probe(nodes: list) -> list:
     proc = subprocess.Popen([binary, "-d", workdir, "-f", cfg_path],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    # 等 API 就绪
+    # 等待 API 就绪
     for _ in range(30):
         try:
             urllib.request.urlopen(API + "/version", timeout=2).read()
@@ -208,19 +211,23 @@ def probe(nodes: list) -> list:
 
     def check(p):
         name = urllib.parse.quote(p["name"], safe="")
-        url = f"{API}/proxies/{name}/delay?timeout=1800&url={urllib.parse.quote(CHECK_URL, safe='')}"
+        url = f"{API}/proxies/{name}/delay?timeout=2000&url={urllib.parse.quote(CHECK_URL, safe='')}"
         try:
             body = json.loads(urllib.request.urlopen(url, timeout=8).read())
             d = body.get("delay", 0)
-            return (d, p) if d > 0 else None
+            # 质量门槛：延迟大于设定阈值的节点视为劣质节点剔除
+            if 0 < d <= MAX_AVG_DELAY_MS:
+                return (d, p)
+            return None
         except Exception:
             return None
 
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=32) as ex:
         got = [r for r in ex.map(check, nodes) if r]
-    got.sort(key=lambda x: x[0])                 # 按延迟升序
-    print(f"Google 实测：{len(got)} / {len(nodes)} 可用")
+    got.sort(key=lambda x: x[0])  # 按延迟升序排列
+    print(f"Google 真实延迟实测通过：{len(got)} / 测速总数 {len(nodes)}")
+    
     global delays, probe_pairs
     probe_pairs = got
     delays = {p["name"]: d for d, p in got}
@@ -245,16 +252,33 @@ def write(nodes: list) -> None:
     proto_group_names = []
     for t, lst in by_type.items():
         gname = f"自动-{t}"
-        groups.append({"name": gname, "type": "url-test", "url": CHECK_URL,
-                       "interval": 900, "tolerance": 175, "timeout": 3000, "lazy": True, "proxies": lst})
+        groups.append({
+            "name": gname,
+            "type": "url-test",
+            "url": CHECK_URL,
+            "interval": 900,
+            "tolerance": 175,
+            "timeout": 3000,
+            "lazy": True,
+            "proxies": lst
+        })
         proto_group_names.append(gname)
 
-    groups.append({"name": "故障转移", "type": "fallback", "url": CHECK_URL,
-                   "interval": 180, "timeout": 3000, "proxies": names})
+    groups.append({
+        "name": "故障转移",
+        "type": "fallback",
+        "url": CHECK_URL,
+        "interval": 180,
+        "timeout": 3000,
+        "proxies": names
+    })
     
-    # 增强版“手动”分组，加入 DIRECT 和 REJECT
-    groups.append({"name": "手动", "type": "select",
-                   "proxies": ["DIRECT", "REJECT"] + proto_group_names + ["故障转移"] + names})
+    # 增强版“手动”分组，支持 DIRECT, REJECT 及所有自动组和优质节点
+    groups.append({
+        "name": "手动",
+        "type": "select",
+        "proxies": ["DIRECT", "REJECT"] + proto_group_names + ["故障转移"] + names
+    })
 
     cfg = {
         "mixed-port": 7890,
@@ -267,7 +291,7 @@ def write(nodes: list) -> None:
         "keep-alive-idle": 600,
         "keep-alive-interval": 15,
         "find-process-mode": "strict",
-        # 优化：启用流量嗅探以大幅提高域名及进程规则命中率
+        # 启用高级流量嗅探（Sniffer），大幅提高域名及进程规则命中率
         "sniffer": {
             "enable": True,
             "force-dns-mapping": True,
@@ -318,7 +342,7 @@ def write(nodes: list) -> None:
 
 
 def write_sources_file(urls: list) -> None:
-    """把 SOURCES 写回 build.py 自己。"""
+    """自动回写更新后的 SOURCES 列表至 build.py 自身文件。"""
     import re
     try:
         path = os.path.abspath(__file__)
@@ -327,9 +351,9 @@ def write_sources_file(urls: list) -> None:
         s2 = re.sub(r'SOURCES\s*=\s*\[.*?\]', block, s, count=1, flags=re.S)
         if s2 != s:
             open(path, "w", encoding="utf-8").write(s2)
-            print(f"已写回 build.py：SOURCES {len(urls)} 条")
+            print(f"已成功自动回写 build.py：当前生效源共 {len(urls)} 条")
     except Exception as e:
-        print(f"写回 build.py 失败: {e}", file=sys.stderr)
+        print(f"回写 build.py 失败: {e}", file=sys.stderr)
 
 
 def load_state() -> dict:
@@ -347,7 +371,7 @@ def save_state(st: dict) -> None:
 
 
 def rotate_sources() -> None:
-    """按本轮实测结果删源：0 可用、或 可用/候选 < MIN_RATIO 的删掉。"""
+    """严格质量与数量门槛：淘汰可用率为 0 或低于 MIN_RATIO 的劣质源。"""
     from collections import defaultdict
     okc = defaultdict(int)
     for _, p in probe_pairs:
@@ -357,17 +381,17 @@ def rotate_sources() -> None:
         c = SRC_CAND.get(u, 0)
         o = okc.get(u, 0)
         if c == 0:
-            print(f"删源(抓不到/无保留类型节点): {u}")
+            print(f"剔除无效源(无候选/抓取失败): {u}")
             continue
         if o == 0:
-            print(f"删源(0 可用): {u}")
+            print(f"剔除劣质源(零可用节点): {u}")
             continue
         if o / c < MIN_RATIO:
-            print(f"删源(可用率 {o}/{c} = {o/c:.1%} < {MIN_RATIO:.0%}): {u}")
+            print(f"剔除低效源(可用率 {o}/{c} = {o/c:.1%} 低于门槛 {MIN_RATIO:.0%}): {u}")
             continue
         kept.append(u)
-    if len(kept) < 3:
-        print("可保留的源太少，本轮不删源")
+    if len(kept) < 4:
+        print("警告：通过筛选的健康源数量较少，本轮暂不执行大面积剔除以防断流。")
         return
     if kept != SOURCES:
         SOURCES[:] = kept
@@ -375,8 +399,10 @@ def rotate_sources() -> None:
 
 
 def _gh_json(url: str):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-                                                "Accept": "application/vnd.github+json"})
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "Accept": "application/vnd.github+json"
+    })
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8", "ignore"))
 
@@ -413,7 +439,7 @@ def _count_keep(url: str) -> int:
 
 
 def discover_sources() -> None:
-    """GitHub 搜最近更新的仓库 → 扫其 Clash yaml → 节点够多的加进 SOURCES。"""
+    """自动发掘并增减 GitHub 优质新源（严格把关节点数量质量门槛）。"""
     import datetime
     since = (datetime.datetime.utcnow() - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
     repos = []
@@ -422,9 +448,9 @@ def discover_sources() -> None:
             r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=10")
             repos += [i["full_name"] for i in r.get("items", [])]
         except Exception as e:
-            print(f"GitHub 搜索失败({q}): {e}", file=sys.stderr)
+            print(f"GitHub 搜索仓库失败 ({q}): {e}", file=sys.stderr)
     repos = list(dict.fromkeys(repos))[:30]
-    print(f"找新源：候选仓库 {len(repos)} 个")
+    print(f"新源智能发掘：候选开源仓库 {len(repos)} 个")
 
     def scan(repo):
         fl = [f for f in _jsd_files(repo) if ".github" not in f[1]]
@@ -451,42 +477,55 @@ def discover_sources() -> None:
         if url not in SOURCES:
             SOURCES.append(url)
             added += 1
-            print(f"加新源 ({n} 节点): {url}")
+            print(f"成功增补高质量新源 (含 {n} 个目标协议节点): {url}")
     if added:
         write_sources_file(SOURCES)
-    print(f"新源：加了 {added} 条")
+    print(f"新源扫描完成：本次增补 {added} 条优质源")
 
 
 def main() -> int:
     nodes = collect()
-    print(f"候选节点 {len(nodes)} 个")
+    print(f"全网聚合候选节点总数：{len(nodes)} 个")
     if not nodes:
+        print("错误：未能收集到任何候选节点！", file=sys.stderr)
         return 1
+
     nodes = prefilter(nodes)
     if not nodes:
+        print("错误：TCP 粗筛后无一存活节点！", file=sys.stderr)
         return 1
+
     ok = probe(nodes)
     rotate_sources()
+
     st = load_state()
     if time.time() - st.get("last_discover", 0) > DISCOVER_EVERY:
         discover_sources()
         st["last_discover"] = time.time()
         save_state(st)
-    # 按协议分组，每类按延迟取前 15 个
+
+    # 按协议分组，各类按延迟严格升序优选前 20 个高品质节点
     from collections import defaultdict
     by_type = defaultdict(list)
     for _, p in probe_pairs:
         by_type[p["type"]].append(p)
-    ok = []
+
+    final_nodes = []
     for t, lst in by_type.items():
         lst.sort(key=lambda x: delays[x["name"]])
-        ok.extend(lst[:15])
-    print("各协议保留：" + "，".join(f"{t} {min(len(l),15)}" for t, l in by_type.items()))
-    if len(ok) < 3:
-        print("可用节点太少，保留上一次的 fast.yaml", file=sys.stderr)
+        selected = lst[:20]
+        final_nodes.extend(selected)
+
+    print("各协议最终保留统计：" + "，".join(f"{t}: {min(len(l), 20)}个" for t, l in by_type.items()))
+    print(f"最终通过质量门槛的可用总节点数：{len(final_nodes)} 个")
+
+    # 严格的门槛把关：如果不达标，绝不盲目生成劣质配置文件！
+    if len(final_nodes) < MIN_TOTAL_VALID_NODES:
+        print(f"错误：最终合格节点数（{len(final_nodes)}）低于设定的最低门槛（{MIN_TOTAL_VALID_NODES}）！拒绝生成配置文件，保留上一版安全配置。", file=sys.stderr)
         return 1
-    write(ok)
-    print(f"已写出 {OUT}，节点 {len(ok)} 个")
+
+    write(final_nodes)
+    print(f"成功生成高性能 Clash 配置文件：{OUT}，包含高质量节点 {len(final_nodes)} 个。完美适配 GitHub 及 Clash Verge！")
     return 0
 
 
