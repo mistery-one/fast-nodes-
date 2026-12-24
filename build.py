@@ -1,3 +1,4 @@
+```python
 #!/usr/init/env python3
 """
 企业级高品质 Clash 订阅聚合、多协议智能筛选、Mihomo 实测与源自动轮换与质量门槛控制脚本 (build.py)
@@ -23,6 +24,7 @@ import urllib.request
 import yaml
 
 SOURCES = [
+    # --- 原有源 ---
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0001.yaml",
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0003.yaml",
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0004.yaml",
@@ -50,6 +52,44 @@ SOURCES = [
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.yaml",
     "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/list.meta.yml",
     "https://cdn.jsdelivr.net/gh/ripaojiedian/freenode@main/clash",
+    "https://cdn.jsdelivr.net/gh/looomix/Node-Configs@main/configs/clash/config.yaml",
+    "https://cdn.jsdelivr.net/gh/auuuu4/clash-sub-auto@master/s/y37ocm2gmz4m018gwkfbrraeaijr/sub.yaml",
+    "https://cdn.jsdelivr.net/gh/aghorbani84/ray-finder@master/output/clash-china.yaml",
+    "https://cdn.jsdelivr.net/gh/awwy1222/node-checker-sub@main/sub.yaml",
+    "https://cdn.jsdelivr.net/gh/Leechuihui/FreeHarbor@main/clients/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/liuweicool77-maker/free-node-hub@main/dist/free-proxies.yaml",
+    "https://cdn.jsdelivr.net/gh/kzeng/free-proxy-airport@master/docs/clash.yaml",
+    # --- 新增扩充高频更新源 ---
+    "https://cdn.jsdelivr.net/gh/mfuu/v2ray@master/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.meta.yml",
+    "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.yml",
+    "https://cdn.jsdelivr.net/gh/mahdibland/V2RayAggregator@master/Eternity.yml",
+    "https://cdn.jsdelivr.net/gh/mahdibland/SSAggregator@master/Eternity.yml",
+    "https://cdn.jsdelivr.net/gh/Pawdroid/Free-servers@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@main/clash.yml",
+    "https://cdn.jsdelivr.net/gh/Epodonios/v2ray-configs@main/All_Configs_Sub.yaml",
+    "https://cdn.jsdelivr.net/gh/LalatinaHub/Mineral@master/result/nodes",
+    "https://cdn.jsdelivr.net/gh/lagzian/SS-Collector@main/mix_clash.yaml",
+    "https://cdn.jsdelivr.net/gh/AzadNetCH/Clash@main/AzadNet.yml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0002.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0005.yaml",
+    "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashfree.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/wenode.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/ndnode.yaml",
+    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.yml",
+    "https://cdn.jsdelivr.net/gh/freefq/free@master/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/wrfree/free@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/w1770946466/Auto_proxy@main/Long_term_subscription_num.yaml",
+    "https://cdn.jsdelivr.net/gh/vxiaov/free_proxies@main/clash/clash.provider.yaml",
+    "https://cdn.jsdelivr.net/gh/openrunner/clash-freenode@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/zhangkaiitugithub/passcro@main/speednodes.yaml",
+    "https://cdn.jsdelivr.net/gh/NiREvil/vless@main/sub/clash-meta.yml",
+    "https://cdn.jsdelivr.net/gh/Surfboardv2ray/TGParse@main/config/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Kwinshadow/TelegramV2rayCollector@main/sublinks/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml",
+    "https://cdn.jsdelivr.net/gh/PuddinCat/BestClash@main/proxies.yaml",
+    "https://cdn.jsdelivr.net/gh/clash-config/clash-config@main/clash.yaml",
 ]
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
@@ -59,7 +99,7 @@ API = "http://127.0.0.1:19090"
 MIN_RATIO = 0.03          # 可用数/候选数 低于 3% 的劣质源淘汰
 DISCOVER_EVERY = 6 * 3600 # 每隔 6 小时自动全网探寻一轮新源（提高更新频率）
 MIN_NEW_NODES = 5         # 新源至少要有 5 个以上保留协议节点才考虑收录
-MAX_SOURCES = 50          # 维护的最大活跃源上限
+MAX_SOURCES = 100         # 维护的最大活跃源上限（已从 50 提高到 100）
 MIN_TOTAL_VALID_NODES = 10# 最终产出必须至少有 10 个可用高速节点，否则拒绝生成低质配置
 MAX_AVG_DELAY_MS = 1000   # 质量硬门槛：单节点真实实测延迟超过 1000ms 直接过滤剔除！
 STATE_FILE = "sources_state.json"
@@ -460,11 +500,11 @@ def discover_sources() -> None:
     ]
     for q in search_queries:
         try:
-            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=12")
+            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=25")
             repos += [i["full_name"] for i in r.get("items", [])]
         except Exception as e:
             print(f"GitHub 搜索仓库跳过 ({q}): {e}", file=sys.stderr)
-    repos = list(dict.fromkeys(repos))[:45]
+    repos = list(dict.fromkeys(repos))[:100]
     print(f"新源智能发掘：扫描候选开源仓库 {len(repos)} 个")
 
     def scan(repo):
@@ -546,3 +586,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+```
