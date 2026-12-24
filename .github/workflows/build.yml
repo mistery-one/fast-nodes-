@@ -3,12 +3,14 @@ name: build-fast-yaml
 on:
   schedule:
     - cron: "*/15 * * * *"      # 每 15 分钟
-  workflow_dispatch:            # 也可以手动触发
-  push:
-    branches: [main]
+  workflow_dispatch:            # 手动触发
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-fast-yaml
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -19,22 +21,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
       - name: Install deps
         run: pip install pyyaml
 
       - name: Build fast.yaml
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
         run: python build.py
 
       - name: Commit if changed
         run: |
           git config user.name  "node-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add fast.yaml
+          git add fast.yaml sources_state.json
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
-          else
-            git commit -m "update fast.yaml $(date -u +%FT%TZ)"
-            git push
-            curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/fast.yaml" > /dev/null || true
+            exit 0
           fi
+          git commit -m "update fast.yaml $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main
+          git push
+          curl -s "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/fast.yaml" > /dev/null || true
