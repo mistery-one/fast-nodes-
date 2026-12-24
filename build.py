@@ -1,3 +1,4 @@
+```python
 #!/usr/bin/env python3
 """
 企业级高品质 Clash 订阅聚合、双阶段 Mihomo 实测、分级源池治理与质量门槛控制脚本 (build.py)
@@ -111,6 +112,7 @@ KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 UDP_TYPES = ("hysteria2", "hysteria", "tuic")  # QUIC/UDP 协议，跳过 TCP 握手粗筛
 CHECK_URL = "https://www.google.com/generate_204"
 FALLBACK_CHECK_URL = "https://cp.cloudflare.com/generate_204"
+SPEED_TEST_URL = "https://speed.cloudflare.com/__down?bytes=2000000"  # 2MB 轻量吞吐测速包
 OUT = "fast.yaml"
 REPORT_FILE = "build_report.json"
 STATE_FILE = "sources_state.json"
@@ -134,6 +136,9 @@ MAX_PER_SOURCE_SOFT = 10       # 单源软上限（兼顾多样性）
 MIN_TOTAL_VALID_NODES = 10     # 最终合格节点最低门槛
 MIN_CONTRIBUTING_SOURCES = 2   # 最终入选节点建议来自至少 2 个不同源
 MAX_AVG_DELAY_MS = 1000        # 单节点延迟硬上限（ms）
+SPEED_TEST_TOP_N = 45          # Stage 3 吞吐测速候选池上限
+SPEED_TEST_TIMEOUT_S = 6.0     # 单节点下载测速超时（秒）
+MIN_SPEED_KBPS = 300.0         # 网速硬门槛：低于 300 KB/s 的慢节点直接剔除
 ENABLE_PUSH_TRIGGER = True
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 
@@ -173,7 +178,7 @@ NODE_SRC = {}      # 节点名 -> 来源 URL
 SRC_CAND = {}      # 来源 URL -> 候选节点数
 probe_pairs = []   # [(avg_delay_ms, node_dict), ...]
 delays = {}        # 节点名 -> 平均延迟 ms
-
+speeds_kbps = {}   # 节点名 -> 实测下载速度 KB/s
 _JSD_RE = re.compile(r"^https?://cdn\.jsdelivr\.net/gh/([^/]+/[^/@]+)@([^/]+)/(.+)$")
 _RAW_RE = re.compile(r"^https?://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/(.+)$")
 _YAML_HINT_RE = re.compile(r"(clash|mihomo|meta|sub|node|prox|merge|free|all|global|verge)", re.I)
@@ -228,23 +233,14 @@ def _pick_free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def _pick_distinct_free_ports() -> tuple:
-    """为 Mihomo 控制端口和代理端口申请两个互不相同的本地端口。"""
-    api_port = _pick_free_port()
-    mixed_port = _pick_free_port()
-    while mixed_port == api_port:
-        mixed_port = _pick_free_port()
-    return api_port, mixed_port
-
-
-def _atomic_write_text(path: str, content: str) -> None:
-    """原子写盘，防止中断导致配置文件或状态文件损坏。"""
-    parent = os.path.dirname(os.path.abspath(path)) or "."
-    os.makedirs(parent, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", dir=parent)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(content)
+def _pick_two_free_ports() -> tuple[int, int]:
+    """同时占用并释放两个临时本地端口，确保二者互不相同。"""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s1, socket.socket(
+        socket.AF_INET, socket.SOCK_STREAM
+    ) as s2:
+        s1.bind(("127.0.0.1", 0))
+        s2.bind(("127.0.0.1", 0))
+        return int(s1.getsockname()[1]), int(s2.getsockname()[1])
         os.replace(tmp_path, path)
     except Exception:
         if os.path.exists(tmp_path):
@@ -342,13 +338,17 @@ def normalize_node(p: dict):
 
 def node_fingerprint(node: dict) -> str:
     """基于真实连接参数生成 SHA-1 指纹，用于跨源去重。"""
-    connection = dict(node)
-    connection.pop("name", None)
-    connection["server"] = str(connection.get("server") or "").lower()
-    for key in ("sni", "servername"):
-        if key in connection:
-            connection[key] = str(connection[key]).lower()
-    raw = json.dumps(connection, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+    cred = (
+        node.get("password")
+        or node.get("token")
+        or node.get("auth-str")
+        or node.get("auth_str")
+        or node.get("auth")
+        or ""
+    )
+    uuid_val = node.get("uuid") or ""
+    sni = node.get("sni") or node.get("servername") or ""
+    raw = f"{node['type']}|{node['server'].lower()}|{node['port']}|{uuid_val}|{cred}|{str(sni).lower()}"
     return hashlib.sha1(raw.encode("utf-8", "ignore")).hexdigest()
 
 
@@ -611,9 +611,57 @@ def _query_delay(api_base: str, node_name: str, check_url: str, timeout_ms: int 
         return None
 
 
+def _switch_selector(api_base: str, group_name: str, node_name: str) -> bool:
+    """通过 Mihomo API 切换临时测速组当前节点。"""
+    encoded_group = urllib.parse.quote(group_name, safe="")
+    url = f"{api_base}/proxies/{encoded_group}"
+    payload = json.dumps({"name": node_name}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="PUT",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5):
+            return True
+    except Exception:
+        return False
+
+
+def _measure_download_kbps(mixed_port: int, url: str = SPEED_TEST_URL, timeout_s: float = SPEED_TEST_TIMEOUT_S) -> float:
+    """通过临时混合代理端口拉取小文件，计算真实下载速度 (KB/s)。"""
+    proxy_handler = urllib.request.ProxyHandler(
+        {
+            "http": f"http://127.0.0.1:{mixed_port}",
+            "https": f"http://127.0.0.1:{mixed_port}",
+        }
+    )
+    opener = urllib.request.build_opener(proxy_handler)
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    start = time.monotonic()
+    downloaded = 0
+    try:
+        with opener.open(req, timeout=timeout_s) as resp:
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                downloaded += len(chunk)
+                if (time.monotonic() - start) >= timeout_s:
+                    break
+    except Exception:
+        pass
+    elapsed = max(time.monotonic() - start, 0.05)
+    if downloaded <= 0:
+        return 0.0
+    return round((downloaded / 1024.0) / elapsed, 1)
+
+
 def probe(nodes: list) -> list:
-    """双阶段 Mihomo 实测：Stage 1 并发初筛 -> Stage 2 对 Top 候选复测去抖动。"""
-    global delays, probe_pairs
+    """三阶段 Mihomo 实测：Stage 1 延迟初筛 -> Stage 2 复测去抖动 -> Stage 3 真实下载吞吐测速。"""
+    global delays, probe_pairs, speeds_kbps
+    speeds_kbps = {}
 
     binary = ensure_mihomo()
     api_port, mixed_port = _pick_distinct_free_ports()
@@ -622,13 +670,20 @@ def probe(nodes: list) -> list:
     cfg = {
         "mixed-port": mixed_port,
         "allow-lan": False,
-        "mode": "direct",
+        "mode": "rule",
         "log-level": "error",
         "ipv6": False,
         "external-controller": f"127.0.0.1:{api_port}",
         "dns": {"enable": False},
-        "rules": ["MATCH,DIRECT"],
         "proxies": nodes,
+        "proxy-groups": [
+            {
+                "name": "SPEED_TEST",
+                "type": "select",
+                "proxies": [n["name"] for n in nodes],
+            }
+        ],
+        "rules": ["MATCH,SPEED_TEST"],
     }
 
     workdir = tempfile.mkdtemp(prefix="mihomo_probe_")
@@ -694,12 +749,39 @@ def probe(nodes: list) -> list:
         combined = rechecked + tail
         combined.sort(key=lambda x: x[0])
 
-        probe_pairs = combined
-        delays = {n["name"]: d for d, n in combined}
+        # Stage 3：对延迟表现最好的前 SPEED_TEST_TOP_N 个节点逐一做真实下载测速
+        speed_candidates = combined[:SPEED_TEST_TOP_N]
+        fast_verified = []
+        slow_dropped = 0
+        for d, node in speed_candidates:
+            name = node["name"]
+            if not _switch_selector(api_base, "SPEED_TEST", name):
+                continue
+            kbps = _measure_download_kbps(mixed_port)
+            if kbps >= MIN_SPEED_KBPS:
+                speeds_kbps[name] = kbps
+                fast_verified.append((d, node))
+            else:
+                slow_dropped += 1
+
+        # 优先把通过带宽硬门槛的节点排在前面，并按下载速度降序、延迟升序排列
+        fast_verified.sort(key=lambda x: (-speeds_kbps.get(x[1]["name"], 0.0), x[0]))
+        if len(fast_verified) >= MIN_TOTAL_VALID_NODES:
+            final_pairs = fast_verified
+        else:
+            # 极端网络环境下若高速达标数不足最低门槛，则用未测速的稳健节点兜底，避免断流
+            fast_names = {n["name"] for _, n in fast_verified}
+            fallback_tail = [(d, n) for d, n in combined if n["name"] not in fast_names]
+            final_pairs = fast_verified + fallback_tail
+
+        probe_pairs = final_pairs
+        delays = {n["name"]: d for d, n in final_pairs}
+        top_speed = max(speeds_kbps.values(), default=0.0)
         print(
-            f"实测完成：Stage1 通过 {len(stage1_res)}，Stage2 复测稳健 {len(rechecked)}，最终可用 {len(combined)}"
+            f"实测完成：Stage1 通过 {len(stage1_res)}，Stage2 复测稳健 {len(rechecked)}，"
+            f"Stage3 带宽达标(>= {MIN_SPEED_KBPS}KB/s) {len(fast_verified)}（剔除慢节点 {slow_dropped}，最高 {top_speed}KB/s）"
         )
-        return [n for _, n in combined]
+        return [n for _, n in final_pairs]
     finally:
         if proc.poll() is None:
             proc.terminate()
@@ -897,7 +979,11 @@ def discover_sources(st: dict) -> int:
 
 
 def select_final_nodes() -> list:
-    """按协议保底 + 延迟升序 + 单源软上限筛选最终节点。"""
+    """按协议保底 + 实测下载速度优先（无速度时按延迟升序）+ 单源软上限筛选最终节点。"""
+    def rank_key(item):
+        d, node = item
+        return (-speeds_kbps.get(node["name"], 0.0), d)
+
     by_type = defaultdict(list)
     for d, node in probe_pairs:
         by_type[node["type"]].append((d, node))
@@ -907,7 +993,7 @@ def select_final_nodes() -> list:
     src_counts = defaultdict(int)
 
     for t, items in by_type.items():
-        items.sort(key=lambda x: x[0])
+        items.sort(key=rank_key)
         picked = 0
         for d, node in items:
             src = NODE_SRC.get(node["name"], "")
@@ -921,7 +1007,7 @@ def select_final_nodes() -> list:
                 break
 
     for t, items in by_type.items():
-        items.sort(key=lambda x: x[0])
+        items.sort(key=rank_key)
         current_t = sum(1 for _, n in selected if n["type"] == t)
         for d, node in items:
             if current_t >= MAX_PER_PROTOCOL:
@@ -932,12 +1018,12 @@ def select_final_nodes() -> list:
             used_names.add(node["name"])
             current_t += 1
 
-    selected.sort(key=lambda x: x[0])
+    selected.sort(key=rank_key)
     return [node for _, node in selected]
 
 
 def write(nodes: list) -> None:
-    """生成 fast.yaml，解耦 DNS解析 组与自动测速组。"""
+    """生成 fast.yaml，解耦 DNS解析 组与自动测速组，并缩短自动切换间隔。"""
     names = [n["name"] for n in nodes]
     by_type = defaultdict(list)
     for n in nodes:
@@ -952,8 +1038,8 @@ def write(nodes: list) -> None:
                 "name": gname,
                 "type": "url-test",
                 "url": CHECK_URL,
-                "interval": 600,
-                "tolerance": 150,
+                "interval": 180,
+                "tolerance": 100,
                 "timeout": 2000,
                 "lazy": True,
                 "proxies": lst,
@@ -966,7 +1052,7 @@ def write(nodes: list) -> None:
             "name": "故障转移",
             "type": "fallback",
             "url": CHECK_URL,
-            "interval": 180,
+            "interval": 120,
             "timeout": 2000,
             "proxies": names,
         }
@@ -1059,14 +1145,18 @@ def write(nodes: list) -> None:
 
 
 def write_report(sources_count: int, candidates_count: int, final_nodes: list, st: dict) -> None:
-    """输出精简构建摘要。"""
+    """输出精简构建摘要（含速度统计）。"""
     by_type = defaultdict(int)
     contributing_sources = set()
+    final_speeds = []
     for n in final_nodes:
         by_type[n["type"]] += 1
         src = NODE_SRC.get(n["name"], "")
         if src:
             contributing_sources.add(src)
+        sp = speeds_kbps.get(n["name"])
+        if sp:
+            final_speeds.append(sp)
 
     report = {
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -1076,6 +1166,9 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
         "contributing_sources": len(contributing_sources),
         "candidates_after_prefilter": candidates_count,
         "probe_passed": len(probe_pairs),
+        "speed_verified_nodes": len(final_speeds),
+        "max_speed_kbps": round(max(final_speeds), 1) if final_speeds else 0.0,
+        "avg_speed_kbps": round(sum(final_speeds) / len(final_speeds), 1) if final_speeds else 0.0,
         "final_nodes": len(final_nodes),
         "by_protocol": dict(by_type),
         "active_sources": len(st.get("active_sources") or []),
@@ -1150,3 +1243,4 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"致命错误：{exc}", file=sys.stderr)
         sys.exit(1)
+```
