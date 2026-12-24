@@ -190,6 +190,20 @@ def _atomic_write_text(path: str, content: str) -> None:
         raise
 
 
+def _safe_float(value, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_int(value, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def get_gh_token() -> str:
     """按优先级获取 GitHub Token。"""
     for key in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
@@ -247,13 +261,17 @@ def load_state() -> dict:
     if isinstance(retired, list):
         retired_map = {u: now + RETIRED_TTL for u in retired if isinstance(u, str)}
     elif isinstance(retired, dict):
-        retired_map = {k: float(v) for k, v in retired.items() if isinstance(k, str)}
+        retired_map = {
+            k: _safe_float(v)
+            for k, v in retired.items()
+            if isinstance(k, str)
+        }
     else:
         retired_map = {}
 
     probation = raw.get("probation_sources")
     probation_map = (
-        {k: float(v) for k, v in probation.items() if isinstance(k, str)}
+        {k: _safe_float(v) for k, v in probation.items() if isinstance(k, str)}
         if isinstance(probation, dict)
         else {}
     )
@@ -262,7 +280,7 @@ def load_state() -> dict:
     stats = raw.get("source_stats") if isinstance(raw.get("source_stats"), dict) else {}
 
     return {
-        "last_discover": float(raw.get("last_discover") or 0.0),
+        "last_discover": _safe_float(raw.get("last_discover")),
         "active_sources": active,
         "probation_sources": probation_map,
         "retired_sources": retired_map,
@@ -278,8 +296,10 @@ def save_state(st: dict) -> None:
     for url, info in stats.items():
         if not isinstance(info, dict):
             continue
-        last_seen = float(info.get("last_seen") or 0.0)
-        if url in SEED_SOURCES or (now - last_seen) <= STATS_RETENTION:
+        last_seen = _safe_float(info.get("last_seen"))
+        if isinstance(url, str) and (
+            url in SEED_SOURCES or (now - last_seen) <= STATS_RETENTION
+        ):
             cleaned_stats[url] = info
     st["source_stats"] = cleaned_stats
 
@@ -350,7 +370,7 @@ def collect(sources: list) -> list:
 def ensure_mihomo() -> str:
     """查找或下载 mihomo 二进制。"""
     path = shutil.which("mihomo") or "./mihomo"
-    if os.path.exists(path):
+    if os.path.isfile(path) and os.access(path, os.X_OK):
         return path
     arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
     url = (
@@ -447,14 +467,18 @@ def probe(nodes: list) -> list:
 
     workdir = tempfile.mkdtemp(prefix="mihomo_probe_")
     cfg_path = os.path.join(workdir, "probe.yaml")
-    with open(cfg_path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+    try:
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
-    proc = subprocess.Popen(
-        [binary, "-d", workdir, "-f", cfg_path],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+        proc = subprocess.Popen(
+            [binary, "-d", workdir, "-f", cfg_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        shutil.rmtree(workdir, ignore_errors=True)
+        raise
 
     try:
         ready = False
@@ -514,11 +538,16 @@ def probe(nodes: list) -> list:
         )
         return [n for _, n in combined]
     finally:
-        proc.terminate()
         try:
-            proc.wait(timeout=10)
-        except Exception:
-            proc.kill()
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
+        except (OSError, ProcessLookupError):
+            pass
         shutil.rmtree(workdir, ignore_errors=True)
 
 
@@ -530,8 +559,17 @@ def update_source_governance(st: dict, sources: list) -> None:
         okc[NODE_SRC.get(node["name"], "")] += 1
 
     stats = st.setdefault("source_stats", {})
+    if not isinstance(stats, dict):
+        stats = {}
+        st["source_stats"] = stats
     probation = st.setdefault("probation_sources", {})
     retired = st.setdefault("retired_sources", {})
+    if not isinstance(probation, dict):
+        probation = {}
+        st["probation_sources"] = probation
+    if not isinstance(retired, dict):
+        retired = {}
+        st["retired_sources"] = retired
 
     scored_active = []
     for url in sources:
@@ -539,9 +577,9 @@ def update_source_governance(st: dict, sources: list) -> None:
         ok = okc.get(url, 0)
         ratio = (ok / cand) if cand > 0 else 0.0
 
-        info = stats.setdefault(
-            url,
-            {
+        info = stats.get(url)
+        if not isinstance(info, dict):
+            info = {
                 "runs": 0,
                 "ok_runs": 0,
                 "fail_streak": 0,
@@ -549,8 +587,12 @@ def update_source_governance(st: dict, sources: list) -> None:
                 "last_ratio": 0.0,
                 "score": 0.0,
                 "last_seen": now,
-            },
-        )
+            }
+            stats[url] = info
+        info["runs"] = max(_safe_int(info.get("runs")), 0)
+        info["ok_runs"] = max(_safe_int(info.get("ok_runs")), 0)
+        info["fail_streak"] = max(_safe_int(info.get("fail_streak")), 0)
+        info["total_ok_nodes"] = max(_safe_int(info.get("total_ok_nodes")), 0)
         info["runs"] += 1
         info["last_seen"] = now
         info["last_ratio"] = round(ratio, 4)
@@ -607,10 +649,16 @@ def _jsd_files(repo: str):
             d = _gh_json(f"https://data.jsdelivr.net/v1/packages/gh/{repo}@{br}")
         except Exception:
             continue
+        if not isinstance(d, dict):
+            continue
         out = []
 
         def walk(ns, pre=""):
+            if not isinstance(ns, list):
+                return
             for n in ns:
+                if not isinstance(n, dict):
+                    continue
                 if n.get("files"):
                     walk(n["files"], pre + n.get("name", "") + "/")
                 elif n.get("name", "").endswith((".yaml", ".yml")):
