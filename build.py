@@ -9,7 +9,8 @@
 - 节点指纹去重 + 异源同名自动消歧 + 字段合规校验（防止单个畸形节点拖垮 Mihomo 启动）
 - Mihomo 真实 Google 延迟实测（generate_204），严格执行延迟硬门槛（<= 1000ms）与产出最低数量门槛
 - 源健康度画像与连续失败淘汰（fail_streak），防止偶发网络抖动误删优质源
-- 多文件/多关键词 GitHub 自动挖掘与智能扩容，并安全校验 AST 后原子回写 build.py
+- 支持 GitHub Token（GH_PAT / GH_TOKEN / GITHUB_TOKEN）：启用高精度 Code Search 直搜与多文件仓库挖掘
+- 安全校验 AST 后原子回写 build.py
 - 输出配置内置自动-最佳、按协议自动组、故障转移、手动选择、Sniffer、DNS 分流与完整规则
 """
 
@@ -283,12 +284,10 @@ def normalize_node(p: dict):
     if not name:
         name = f"{ptype}-{server}:{port}"
 
-    # 基础认证字段校验
     if ptype in ("hysteria2", "trojan", "anytls"):
         if not str(p.get("password") or "").strip():
             return None
     elif ptype == "tuic":
-        # tuic v5 需要 uuid + password，v4 需要 token
         has_v5 = bool(str(p.get("uuid") or "").strip() and str(p.get("password") or "").strip())
         has_v4 = bool(str(p.get("token") or "").strip())
         if not (has_v5 or has_v4):
@@ -343,7 +342,6 @@ def save_state(st: dict) -> None:
 
 
 def collect(st: dict) -> list:
-    # 先按历史健康度排序（高可用源优先占用去重/名额），再做归一化去重
     stats = st.get("source_stats") if isinstance(st.get("source_stats"), dict) else {}
 
     def src_score(u: str) -> float:
@@ -351,7 +349,7 @@ def collect(st: dict) -> list:
         cand = info.get("cand_total", 0)
         ok = info.get("ok_total", 0)
         streak = info.get("fail_streak", 0)
-        rate = (ok / cand) if cand > 0 else 0.05  # 新源给予中性初始分
+        rate = (ok / cand) if cand > 0 else 0.05
         return rate - streak * 0.2
 
     dedup_sources = []
@@ -391,7 +389,6 @@ def collect(st: dict) -> list:
                 continue
             seen_fps.add(fp)
 
-            # 异源同名但不同服务器时自动消歧，避免有效节点被误丢弃
             base_name = node["name"]
             name = base_name
             if name in used_names:
@@ -407,6 +404,51 @@ def collect(st: dict) -> list:
             c += 1
         SRC_CAND[url] = c
     return nodes
+
+
+def _get_github_token() -> str:
+    """按优先级读取 GitHub Token，避免默认 Actions GITHUB_TOKEN 覆盖自定义 PAT。"""
+    for key in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
+        val = os.environ.get(key, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def _gh_json(url: str, retries: int = 2):
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/vnd.github+json",
+    }
+    is_gh_api = "api.github.com" in url
+    token = _get_github_token()
+    if is_gh_api:
+        headers["X-GitHub-Api-Version"] = "2022-11-28"
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 403) and is_gh_api and attempt < retries:
+                retry_after = e.headers.get("Retry-After")
+                remaining = e.headers.get("X-RateLimit-Remaining")
+                if retry_after or remaining == "0":
+                    wait_s = min(30, int(retry_after)) if (retry_after and retry_after.isdigit()) else 10
+                    time.sleep(wait_s)
+                    continue
+            raise
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                time.sleep(2)
+                continue
+            raise
+    raise last_err
 
 
 def _resolve_mihomo_version() -> str:
@@ -565,7 +607,6 @@ def write(nodes: list) -> None:
         by_type[n["type"]].append(n["name"])
 
     groups = []
-    # 全协议混合自动优选组：无论协议如何，始终自动选出最快节点
     groups.append({
         "name": "自动-最佳",
         "type": "url-test",
@@ -694,7 +735,6 @@ def write_sources_file(urls: list) -> None:
             return
         if s2 == s:
             return
-        # 写入前强制语法校验，绝不破坏 build.py
         ast.parse(s2)
         tmp = f"{path}.tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -750,100 +790,6 @@ def rotate_sources(st: dict) -> None:
         write_sources_file(kept)
 
 
-def _get_github_token() -> str:
-    """按优先级读取 GitHub Token，避免默认 Actions GITHUB_TOKEN 覆盖自定义 PAT。"""
-    for key in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    return ""
-
-
-def _gh_json(url: str, retries: int = 2):
-    headers = {
-        "User-Agent": USER_AGENT,
-        "Accept": "application/vnd.github+json",
-    }
-    is_gh_api = "api.github.com" in url
-    token = _get_github_token()
-    if is_gh_api:
-        headers["X-GitHub-Api-Version"] = "2022-11-28"
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    last_err = None
-    for attempt in range(retries + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return json.loads(r.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as e:
-            last_err = e
-            if e.code in (429, 403) and is_gh_api and attempt < retries:
-                retry_after = e.headers.get("Retry-After")
-                remaining = e.headers.get("X-RateLimit-Remaining")
-                if retry_after or remaining == "0":
-                    wait_s = min(30, int(retry_after)) if (retry_after and retry_after.isdigit()) else 10
-                    time.sleep(wait_s)
-                    continue
-            raise
-        except Exception as e:
-            last_err = e
-            if attempt < retries:
-                time.sleep(2)
-                continue
-            raise
-    raise last_err
-
-
-def _discover_code_search_urls(existing_keys: set) -> list:
-    """使用 GitHub Code Search API（需 Token）直接定位含目标协议节点的 YAML 订阅文件。"""
-    if not _get_github_token():
-        return []
-    code_queries = [
-        '"proxies:" "type: hysteria2" extension:yaml',
-        '"proxies:" "type: anytls" extension:yaml',
-        '"proxies:" "type: tuic" extension:yaml',
-        '"proxies:" "type: trojan" extension:yml',
-    ]
-    candidates = []
-    seen = set(existing_keys)
-    for q in code_queries:
-        encoded = urllib.parse.quote(q, safe="")
-        url = f"https://api.github.com/search/code?q={encoded}&per_page=30&sort=indexed&order=desc"
-        try:
-            data = _gh_json(url)
-        except urllib.error.HTTPError as e:
-            print(f"GitHub Code Search 跳过 ({e.code}): {q}", file=sys.stderr)
-            if e.code in (401, 403):
-                # Token 无权限或触发限流时停止后续 code search，无缝回退到仓库搜索
-                break
-            continue
-        except Exception as e:
-            print(f"GitHub Code Search 跳过: {e}", file=sys.stderr)
-            continue
-
-        for item in data.get("items") or []:
-            repo = (item.get("repository") or {}).get("full_name") or ""
-            fpath = item.get("path") or ""
-            if not repo or not fpath:
-                continue
-            lower_p = fpath.lower()
-            if ".github" in lower_p or "workflow" in lower_p:
-                continue
-            if not lower_p.endswith((".yaml", ".yml")):
-                continue
-            # 优先尝试 main 分支（fetch_one 会自动回退 raw），若需精准分支可由仓库默认分支补全
-            cand_url = f"https://cdn.jsdelivr.net/gh/{repo}@main/{fpath}"
-            k = canonical_source_key(cand_url)
-            if k in seen:
-                continue
-            seen.add(k)
-            candidates.append(cand_url)
-        time.sleep(2)  # 遵守 GitHub Code Search 频率限制
-    print(f"GitHub Code Search 命中候选订阅文件：{len(candidates)} 个")
-    return candidates
-
-
 def _jsd_files(repo: str):
     for br in ("main", "master"):
         try:
@@ -887,8 +833,55 @@ def _count_keep(url: str) -> int:
     return sum(1 for p in (data.get("proxies") or []) if normalize_node(p))
 
 
+def _discover_code_search_urls(existing_keys: set) -> list:
+    """使用 GitHub Code Search API（需 Token）直接定位含目标协议节点的 YAML 订阅文件。"""
+    if not _get_github_token():
+        return []
+    code_queries = [
+        '"proxies:" "type: hysteria2" extension:yaml',
+        '"proxies:" "type: anytls" extension:yaml',
+        '"proxies:" "type: tuic" extension:yaml',
+        '"proxies:" "type: trojan" extension:yml',
+    ]
+    candidates = []
+    seen = set(existing_keys)
+    for q in code_queries:
+        encoded = urllib.parse.quote(q, safe="")
+        url = f"https://api.github.com/search/code?q={encoded}&per_page=30&sort=indexed&order=desc"
+        try:
+            data = _gh_json(url)
+        except urllib.error.HTTPError as e:
+            print(f"GitHub Code Search 跳过 ({e.code}): {q}", file=sys.stderr)
+            if e.code in (401, 403):
+                break
+            continue
+        except Exception as e:
+            print(f"GitHub Code Search 跳过: {e}", file=sys.stderr)
+            continue
+
+        for item in data.get("items") or []:
+            repo = (item.get("repository") or {}).get("full_name") or ""
+            fpath = item.get("path") or ""
+            if not repo or not fpath:
+                continue
+            lower_p = fpath.lower()
+            if ".github" in lower_p or "workflow" in lower_p:
+                continue
+            if not lower_p.endswith((".yaml", ".yml")):
+                continue
+            cand_url = f"https://cdn.jsdelivr.net/gh/{repo}@main/{fpath}"
+            k = canonical_source_key(cand_url)
+            if k in seen:
+                continue
+            seen.add(k)
+            candidates.append(cand_url)
+        time.sleep(2)
+    print(f"GitHub Code Search 命中候选订阅文件：{len(candidates)} 个")
+    return candidates
+
+
 def discover_sources(st: dict) -> None:
-    """多关键词、多文件扫描 GitHub 活跃节点仓库，并支持满额时智能替换最弱源。"""
+    """多关键词、多文件 + Code Search 双通道扫描 GitHub 活跃节点仓库，满额时智能替换弱源。"""
     since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DISCOVER_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     repos = []
     search_queries = [
@@ -951,7 +944,6 @@ def discover_sources(st: dict) -> None:
                 if hit:
                     found.append(hit)
 
-    # 去重并按目标协议节点数降序
     best_by_key = {}
     for n, url in found:
         k = canonical_source_key(url)
@@ -971,7 +963,6 @@ def discover_sources(st: dict) -> None:
             added += 1
             print(f"成功增补高质量新源 (含 {n} 个目标协议节点): {url}")
         else:
-            # 满额时：仅替换连续失败 >= 1 且历史零产出的最弱源
             weak = [
                 u for u in SOURCES
                 if (stats.get(u) or {}).get("fail_streak", 0) >= 1
@@ -1017,7 +1008,6 @@ def select_final_nodes() -> list:
             picked.extend(overflow[: MAX_PER_PROTOCOL - len(picked)])
         final_nodes.extend(picked)
 
-    # 按延迟全局升序排列，便于 自动-最佳 / 故障转移 / 手动 顶部即为最快节点
     final_nodes.sort(key=lambda x: delays[x["name"]])
     stats_str = "，".join(f"{t}: {min(len(l), MAX_PER_PROTOCOL)}个" for t, l in by_type.items())
     print(f"各协议高速节点保留统计：{stats_str}")
