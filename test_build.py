@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import build
 
@@ -59,6 +60,36 @@ class StateLoadingTests(unittest.TestCase):
 
         self.assertIn("https://example.com", state["retired_sources"])
         self.assertGreater(state["retired_sources"]["https://example.com"], 0)
+
+
+class ConnectionIdentityTests(unittest.TestCase):
+    def test_distinct_free_ports_are_required(self):
+        with mock.patch.object(build, "_pick_free_port", side_effect=[43123, 43123, 43124]):
+            api_port, mixed_port = build._pick_distinct_free_ports()
+
+        self.assertEqual(api_port, 43123)
+        self.assertEqual(mixed_port, 43124)
+
+    def test_fingerprint_includes_transport_options(self):
+        base = {
+            "type": "vmess",
+            "server": "example.com",
+            "port": 443,
+            "uuid": "1234",
+            "tls": True,
+            "network": "ws",
+            "ws-opts": {"path": "/one"},
+        }
+        other = dict(base)
+        other["ws-opts"] = {"path": "/two"}
+
+        self.assertNotEqual(build.node_fingerprint(base), build.node_fingerprint(other))
+
+    def test_fingerprint_ignores_display_name(self):
+        first = {"type": "trojan", "server": "example.com", "port": 443, "password": "secret", "name": "A"}
+        second = {"type": "trojan", "server": "EXAMPLE.COM", "port": 443, "password": "secret", "name": "B"}
+
+        self.assertEqual(build.node_fingerprint(first), build.node_fingerprint(second))
 
 
 if __name__ == "__main__":

@@ -228,6 +228,15 @@ def _pick_free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def _pick_distinct_free_ports() -> tuple:
+    """为 Mihomo 控制端口和代理端口申请两个互不相同的本地端口。"""
+    api_port = _pick_free_port()
+    mixed_port = _pick_free_port()
+    while mixed_port == api_port:
+        mixed_port = _pick_free_port()
+    return api_port, mixed_port
+
+
 def _atomic_write_text(path: str, content: str) -> None:
     """原子写盘，防止中断导致配置文件或状态文件损坏。"""
     parent = os.path.dirname(os.path.abspath(path)) or "."
@@ -333,17 +342,13 @@ def normalize_node(p: dict):
 
 def node_fingerprint(node: dict) -> str:
     """基于真实连接参数生成 SHA-1 指纹，用于跨源去重。"""
-    cred = (
-        node.get("password")
-        or node.get("token")
-        or node.get("auth-str")
-        or node.get("auth_str")
-        or node.get("auth")
-        or ""
-    )
-    uuid_val = node.get("uuid") or ""
-    sni = node.get("sni") or node.get("servername") or ""
-    raw = f"{node['type']}|{node['server'].lower()}|{node['port']}|{uuid_val}|{cred}|{str(sni).lower()}"
+    connection = dict(node)
+    connection.pop("name", None)
+    connection["server"] = str(connection.get("server") or "").lower()
+    for key in ("sni", "servername"):
+        if key in connection:
+            connection[key] = str(connection[key]).lower()
+    raw = json.dumps(connection, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha1(raw.encode("utf-8", "ignore")).hexdigest()
 
 
@@ -611,8 +616,7 @@ def probe(nodes: list) -> list:
     global delays, probe_pairs
 
     binary = ensure_mihomo()
-    api_port = _pick_free_port()
-    mixed_port = _pick_free_port()
+    api_port, mixed_port = _pick_distinct_free_ports()
     api_base = f"http://127.0.0.1:{api_port}"
 
     cfg = {
