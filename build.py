@@ -126,6 +126,7 @@ MAX_PER_PROTOCOL = 30          # 每类协议最多保留节点数
 MAX_PER_SOURCE_SOFT = 10       # 单源软上限（兼顾多样性）
 MIN_TOTAL_VALID_NODES = 10     # 最终合格节点最低门槛
 MAX_AVG_DELAY_MS = 1000        # 单节点延迟硬上限（ms）
+ENABLE_PUSH_TRIGGER = True     # 对应工作流已恢复 main 分支 paths 过滤的 push 自动触发
 
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",
@@ -886,6 +887,9 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
 
 
 def main() -> int:
+    event_name = os.environ.get("GITHUB_EVENT_NAME", "local").strip() or "local"
+    print(f"启动构建流程（触发方式：{event_name}，push 自动触发已启用：{ENABLE_PUSH_TRIGGER}）")
+
     st = load_state()
     sources = build_effective_sources(st)
 
