@@ -1,3 +1,4 @@
+```python
 #!/usr/bin/env python3
 """
 企业级高品质 Clash 订阅聚合、多协议智能筛选、Mihomo 实测、源健康轮换与质量门槛控制脚本 (build.py)
@@ -27,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -748,17 +750,98 @@ def rotate_sources(st: dict) -> None:
         write_sources_file(kept)
 
 
-def _gh_json(url: str):
+def _get_github_token() -> str:
+    """按优先级读取 GitHub Token，避免默认 Actions GITHUB_TOKEN 覆盖自定义 PAT。"""
+    for key in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
+        val = os.environ.get(key, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def _gh_json(url: str, retries: int = 2):
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
     }
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if token and "api.github.com" in url:
-        headers["Authorization"] = f"Bearer {token}"
+    is_gh_api = "api.github.com" in url
+    token = _get_github_token()
+    if is_gh_api:
+        headers["X-GitHub-Api-Version"] = "2022-11-28"
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8", "ignore"))
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 403) and is_gh_api and attempt < retries:
+                retry_after = e.headers.get("Retry-After")
+                remaining = e.headers.get("X-RateLimit-Remaining")
+                if retry_after or remaining == "0":
+                    wait_s = min(30, int(retry_after)) if (retry_after and retry_after.isdigit()) else 10
+                    time.sleep(wait_s)
+                    continue
+            raise
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                time.sleep(2)
+                continue
+            raise
+    raise last_err
+
+
+def _discover_code_search_urls(existing_keys: set) -> list:
+    """使用 GitHub Code Search API（需 Token）直接定位含目标协议节点的 YAML 订阅文件。"""
+    if not _get_github_token():
+        return []
+    code_queries = [
+        '"proxies:" "type: hysteria2" extension:yaml',
+        '"proxies:" "type: anytls" extension:yaml',
+        '"proxies:" "type: tuic" extension:yaml',
+        '"proxies:" "type: trojan" extension:yml',
+    ]
+    candidates = []
+    seen = set(existing_keys)
+    for q in code_queries:
+        encoded = urllib.parse.quote(q, safe="")
+        url = f"https://api.github.com/search/code?q={encoded}&per_page=30&sort=indexed&order=desc"
+        try:
+            data = _gh_json(url)
+        except urllib.error.HTTPError as e:
+            print(f"GitHub Code Search 跳过 ({e.code}): {q}", file=sys.stderr)
+            if e.code in (401, 403):
+                # Token 无权限或触发限流时停止后续 code search，无缝回退到仓库搜索
+                break
+            continue
+        except Exception as e:
+            print(f"GitHub Code Search 跳过: {e}", file=sys.stderr)
+            continue
+
+        for item in data.get("items") or []:
+            repo = (item.get("repository") or {}).get("full_name") or ""
+            fpath = item.get("path") or ""
+            if not repo or not fpath:
+                continue
+            lower_p = fpath.lower()
+            if ".github" in lower_p or "workflow" in lower_p:
+                continue
+            if not lower_p.endswith((".yaml", ".yml")):
+                continue
+            # 优先尝试 main 分支（fetch_one 会自动回退 raw），若需精准分支可由仓库默认分支补全
+            cand_url = f"https://cdn.jsdelivr.net/gh/{repo}@main/{fpath}"
+            k = canonical_source_key(cand_url)
+            if k in seen:
+                continue
+            seen.add(k)
+            candidates.append(cand_url)
+        time.sleep(2)  # 遵守 GitHub Code Search 频率限制
+    print(f"GitHub Code Search 命中候选订阅文件：{len(candidates)} 个")
+    return candidates
 
 
 def _jsd_files(repo: str):
@@ -848,6 +931,25 @@ def discover_sources(st: dict) -> None:
     with ThreadPoolExecutor(max_workers=10) as ex:
         for hits in ex.map(scan_repo, repos):
             found.extend(hits)
+
+    # 若配置了 GitHub Token，额外启用高精度 Code Search 直搜含目标协议的 YAML
+    code_candidates = _discover_code_search_urls(existing_keys)
+    if code_candidates:
+        def check_code_url(u: str):
+            n = _count_keep(u)
+            if n >= MIN_NEW_NODES:
+                return (n, u)
+            if "@main/" in u:
+                alt = u.replace("@main/", "@master/", 1)
+                n_alt = _count_keep(alt)
+                if n_alt >= MIN_NEW_NODES:
+                    return (n_alt, alt)
+            return None
+
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            for hit in ex.map(check_code_url, code_candidates):
+                if hit:
+                    found.append(hit)
 
     # 去重并按目标协议节点数降序
     best_by_key = {}
@@ -961,3 +1063,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+```
