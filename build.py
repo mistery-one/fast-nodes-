@@ -1,4 +1,3 @@
-```python
 #!/usr/bin/env python3
 """
 企业级高品质 Clash 订阅聚合、双阶段 Mihomo 实测、分级源池治理与质量门槛控制脚本 (build.py)
@@ -939,4 +938,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"致命错误：{exc}", file=sys.stderr)
         sys.exit(1)
-```
