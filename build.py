@@ -1,4 +1,3 @@
-```python
 #!/usr/bin/env python3
 """
 企业级高品质 Clash 订阅聚合、双阶段 Mihomo 实测、分级源池治理与质量门槛控制脚本 (build.py)
@@ -241,6 +240,30 @@ def _pick_two_free_ports() -> tuple[int, int]:
         s1.bind(("127.0.0.1", 0))
         s2.bind(("127.0.0.1", 0))
         return int(s1.getsockname()[1]), int(s2.getsockname()[1])
+
+
+def _pick_distinct_free_ports() -> tuple[int, int]:
+    """获取两个互不相同的本地空闲端口。"""
+    ports = []
+    for _ in range(100):
+        port = _pick_free_port()
+        if port not in ports:
+            ports.append(port)
+            if len(ports) == 2:
+                return ports[0], ports[1]
+    raise RuntimeError("无法获取两个互不相同的空闲端口")
+
+
+def _atomic_write_text(path: str, text: str) -> None:
+    """使用同目录临时文件并原子替换，避免写盘过程中产生半成品文件。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp-", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(tmp_path, path)
     except Exception:
         if os.path.exists(tmp_path):
@@ -338,17 +361,17 @@ def normalize_node(p: dict):
 
 def node_fingerprint(node: dict) -> str:
     """基于真实连接参数生成 SHA-1 指纹，用于跨源去重。"""
-    cred = (
-        node.get("password")
-        or node.get("token")
-        or node.get("auth-str")
-        or node.get("auth_str")
-        or node.get("auth")
-        or ""
-    )
-    uuid_val = node.get("uuid") or ""
-    sni = node.get("sni") or node.get("servername") or ""
-    raw = f"{node['type']}|{node['server'].lower()}|{node['port']}|{uuid_val}|{cred}|{str(sni).lower()}"
+    connection = {
+        key: value
+        for key, value in node.items()
+        if key not in ("name",)
+    }
+    if "server" in connection:
+        connection["server"] = str(connection["server"]).strip().lower()
+    for key in ("sni", "servername", "host"):
+        if key in connection:
+            connection[key] = str(connection[key]).strip().lower()
+    raw = json.dumps(connection, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha1(raw.encode("utf-8", "ignore")).hexdigest()
 
 
@@ -1243,4 +1266,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"致命错误：{exc}", file=sys.stderr)
         sys.exit(1)
-```
