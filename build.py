@@ -1,20 +1,29 @@
+```python
 #!/usr/bin/env python3
 """
-企业级高品质 Clash 订阅聚合、多协议智能筛选、Mihomo 实测、源健康轮换与质量门槛控制脚本 (build.py)
-重构特性：
-- 种子源 (SEED_SOURCES) 与运行时活跃池 (sources_state.json -> active_sources) 分离，停用自改源码
-- RunContext 收敛全局状态，支持显式传参、排障统计与可测试性
-- 协议感知粗筛 + 动态端口隔离的 Mihomo 实测（UDP/QUIC 3000ms 超时，TCP 2000ms 超时，硬门槛 <= 1000ms）
-- Code Search 尊重 default_branch + 退避保护，双镜像容错抓取与指纹去重
-- fast.yaml DNS 策略解耦至独立策略组，节点附带协议与延迟标签便于排障
+企业级高品质 Clash 订阅聚合、双阶段 Mihomo 实测、分级源池治理与质量门槛控制脚本 (build.py)
+
+核心改造亮点：
+1. 分级源池状态机（sources_state.json）：
+   - seed（基线种子源）：永不因单次波动被永久踢出，支持宽限冷却。
+   - active（活跃源）：常规参与抓取与滚动评分。
+   - probation（观察/冷却源）：低效或连续失败后进入冷却期，到期后自动复测翻身。
+   - retired（长期退榜）：仅针对长期无效源，且支持按 TTL 清理过期统计以控体积。
+2. 原子写盘与回写安全：
+   - 状态文件与产物写入采用临时文件 + os.replace，避免半截文件损坏。
+   - Token 优先级：GH_PAT -> GH_TOKEN -> GITHUB_TOKEN。
+3. 探测与去偏：
+   - TCP 粗筛 + Mihomo 动态空闲端口启动（避免固定 19090 冲突）。
+   - Stage 1 并发 Google generate_204 实测（<= MAX_AVG_DELAY_MS）。
+   - Stage 2 对入围 Top 候选做二次复测，剔除抖动/假通节点；各协议保留保底名额并兼顾单源多样性。
+4. 配置解耦：
+   - fast.yaml 内独立 `DNS解析` 故障转移组，避免直接绑定高频抖动的 `自动-最佳`。
+   - 保留本地回环与局域网绕过规则，适配 Clash Verge / Mihomo。
 """
 
-from __future__ import annotations
-
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import datetime
-import gzip
-import hashlib
-import io
 import json
 import os
 import platform
@@ -25,13 +34,8 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
-from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
-
 import yaml
 
 SEED_SOURCES = [
@@ -74,33 +78,54 @@ SEED_SOURCES = [
     "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.meta.yml",
     "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.yml",
     "https://cdn.jsdelivr.net/gh/PuddinCat/BestClash@main/proxies.yaml",
+    "https://cdn.jsdelivr.net/gh/mfuu/v2ray@master/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/mahdibland/V2RayAggregator@master/Eternity.yml",
+    "https://cdn.jsdelivr.net/gh/mahdibland/SSAggregator@master/Eternity.yml",
+    "https://cdn.jsdelivr.net/gh/Pawdroid/Free-servers@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@main/clash.yml",
+    "https://cdn.jsdelivr.net/gh/Epodonios/v2ray-configs@main/All_Configs_Sub.yaml",
+    "https://cdn.jsdelivr.net/gh/lagzian/SS-Collector@main/mix_clash.yaml",
+    "https://cdn.jsdelivr.net/gh/AzadNetCH/Clash@main/AzadNet.yml",
+    "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashfree.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/wenode.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/ndnode.yaml",
+    "https://cdn.jsdelivr.net/gh/freefq/free@master/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/wrfree/free@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/w1770946466/Auto_proxy@main/Long_term_subscription_num.yaml",
+    "https://cdn.jsdelivr.net/gh/vxiaov/free_proxies@main/clash/clash.provider.yaml",
+    "https://cdn.jsdelivr.net/gh/openrunner/clash-freenode@main/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/zhangkaiitugithub/passcro@main/speednodes.yaml",
+    "https://cdn.jsdelivr.net/gh/NiREvil/vless@main/sub/clash-meta.yml",
+    "https://cdn.jsdelivr.net/gh/Surfboardv2ray/TGParse@main/config/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Kwinshadow/TelegramV2rayCollector@main/sublinks/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml",
+    "https://cdn.jsdelivr.net/gh/shaoyouvip/free@main/mihomo.yaml",
+    "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml",
 ]
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
-UDP_TYPES = ("hysteria2", "hysteria", "tuic")
 CHECK_URL = "https://www.google.com/generate_204"
+FALLBACK_CHECK_URL = "https://cp.cloudflare.com/generate_204"
 OUT = "fast.yaml"
-REPORT_OUT = "build_report.json"
-
-MIN_RATIO = 0.03
-MAX_FAIL_STREAK = 3
-DISCOVER_EVERY = 6 * 3600
-DISCOVER_LOOKBACK_DAYS = 7
-MAX_REPOS_SCAN = 160
-MAX_FILES_PER_REPO = 6
-MAX_CODE_QUERIES = 3
-MIN_NEW_NODES = 5
-MAX_SOURCES = 200
-MIN_TOTAL_VALID_NODES = 10
-MAX_AVG_DELAY_MS = 1000
-MAX_PER_PROTOCOL = 30
-MAX_PER_SOURCE_SOFT = 10
-MAX_FETCH_BYTES = 15 * 1024 * 1024
-MAX_PROBE_NODES = 1500
-MIHOMO_FALLBACK_VER = "v1.19.34"
+REPORT_FILE = "build_report.json"
 STATE_FILE = "sources_state.json"
 
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+MIN_RATIO = 0.03               # 单源可用率硬下限
+DISCOVER_EVERY = 6 * 3600      # 自动发掘周期（秒）
+PROBATION_TTL = 24 * 3600      # 观察/冷却期时长（秒）
+RETIRED_TTL = 7 * 86400        # 退榜源到期后允许重新试炼（秒）
+STATS_RETENTION = 14 * 86400   # 统计条目保留时长（秒）
+MAX_FAIL_STREAK = 3            # 连续失败上限
+MIN_NEW_NODES = 5              # 新源最少保留协议节点数
+MAX_SOURCES = 160              # 活跃源上限
+MAX_FILES_PER_REPO = 6         # 单仓最多扫描 YAML 数
+MAX_FETCH_BYTES = 15 * 1024 * 1024
+MAX_PROBE_NODES = 1500         # 单轮最多实测节点数
+MAX_PER_PROTOCOL = 30          # 每类协议最多保留节点数
+MAX_PER_SOURCE_SOFT = 10       # 单源软上限（兼顾多样性）
+MIN_TOTAL_VALID_NODES = 10     # 最终合格节点最低门槛
+MAX_AVG_DELAY_MS = 1000        # 单节点延迟硬上限（ms）
 
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",
@@ -134,222 +159,39 @@ PROXY_APPS = [
     "com.github.android",
 ]
 
-_JSD_RE = re.compile(r"^https?://cdn\.jsdelivr\.net/gh/([^/]+/[^/@]+)@([^/]+)/(.+)$")
-_RAW_RE = re.compile(r"^https?://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/(.+)$")
-_YAML_HINT_RE = re.compile(r"(clash|mihomo|meta|sub|node|prox|merge|free|all|global|verge)", re.I)
+NODE_SRC = {}   # 节点名 -> 来源 URL
+SRC_CAND = {}   # 来源 URL -> 候选节点数
+probe_pairs = []  # [(avg_delay_ms, node_dict), ...]
+delays = {}       # 节点名 -> 平均延迟 ms
 
 
-@dataclass
-class RunContext:
-    sources: list[str] = field(default_factory=list)
-    node_src: dict[str, str] = field(default_factory=dict)
-    src_cand: dict[str, int] = field(default_factory=dict)
-    probe_pairs: list[tuple[int, dict]] = field(default_factory=list)
-    delays: dict[str, int] = field(default_factory=dict)
-    removed_sources: list[dict] = field(default_factory=list)
+def _pick_free_port() -> int:
+    """申请一个临时空闲本地端口，避免多任务或常驻内核冲突。"""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
 
 
-def canonical_source_key(url: str) -> str:
-    m = _JSD_RE.match(url) or _RAW_RE.match(url)
-    if m:
-        return f"gh:{m.group(1).lower()}@{m.group(2)}/{m.group(3)}"
-    return url.strip()
-
-
-def mirror_urls(url: str) -> list[str]:
-    urls = [url]
-    m = _JSD_RE.match(url)
-    if m:
-        repo, ref, path = m.groups()
-        if ref != "latest":
-            urls.append(f"https://raw.githubusercontent.com/{repo}/{ref}/{path}")
-        return urls
-    m = _RAW_RE.match(url)
-    if m:
-        repo, ref, path = m.groups()
-        urls.append(f"https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}")
-    return urls
-
-
-def fetch(url: str, timeout: int = 35) -> str:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip, identity"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        raw = r.read(MAX_FETCH_BYTES + 1)
-        if len(raw) > MAX_FETCH_BYTES:
-            raise ValueError(f"文件体积超过上限 {MAX_FETCH_BYTES // (1024 * 1024)} MB")
-        enc = (r.headers.get("Content-Encoding") or "").lower()
-        if "gzip" in enc or raw[:2] == b"\x1f\x8b":
-            try:
-                raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read(MAX_FETCH_BYTES + 1)
-            except Exception:
-                pass
-        return raw.decode("utf-8-sig", "ignore")
-
-
-def _parse_clash_yaml(text: str) -> dict | None:
-    data = yaml.safe_load(text)
-    if isinstance(data, dict) and isinstance(data.get("proxies"), list) and data["proxies"]:
-        return data
-    return None
-
-
-def fetch_one(url: str) -> dict | None:
-    last_err = None
-    for candidate in mirror_urls(url):
-        try:
-            data = _parse_clash_yaml(fetch(candidate))
-            if data is not None:
-                return data
-            last_err = ValueError("不是包含有效 proxies 列表的 Clash YAML 配置")
-        except Exception as e:
-            last_err = e
-    print(f"跳过源 {url}: {last_err}", file=sys.stderr)
-    return None
-
-
-def normalize_node(p: dict) -> dict | None:
-    if not isinstance(p, dict):
-        return None
-    ptype = str(p.get("type") or "").strip().lower()
-    if ptype not in KEEP_TYPES:
-        return None
-    server = str(p.get("server") or "").strip()
-    if not server:
-        return None
+def _atomic_write_text(path: str, content: str) -> None:
+    """原子写盘，防止中断导致配置文件或状态文件损坏。"""
+    parent = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", dir=parent)
     try:
-        port = int(p.get("port"))
-    except (TypeError, ValueError):
-        return None
-    if not (1 <= port <= 65535):
-        return None
-
-    name = str(p.get("name") or "").strip() or f"{ptype}-{server}:{port}"
-    if ptype in ("hysteria2", "trojan", "anytls"):
-        if not str(p.get("password") or "").strip():
-            return None
-    elif ptype == "tuic":
-        has_v5 = bool(str(p.get("uuid") or "").strip() and str(p.get("password") or "").strip())
-        has_v4 = bool(str(p.get("token") or "").strip())
-        if not (has_v5 or has_v4):
-            return None
-    elif ptype == "hysteria":
-        if not str(p.get("auth-str") or p.get("auth_str") or p.get("auth") or "").strip():
-            return None
-
-    node = dict(p)
-    node.update({"type": ptype, "server": server, "port": port, "name": name})
-    return node
-
-
-def node_fingerprint(node: dict) -> str:
-    cred = (
-        node.get("password")
-        or node.get("token")
-        or node.get("auth-str")
-        or node.get("auth_str")
-        or node.get("auth")
-        or ""
-    )
-    raw = (
-        f"{node['type']}|{node['server'].lower()}|{node['port']}|"
-        f"{node.get('uuid') or ''}|{cred}|{str(node.get('sni') or node.get('servername') or '').lower()}"
-    )
-    return hashlib.sha1(raw.encode("utf-8", "ignore")).hexdigest()
-
-
-def load_state() -> dict:
-    try:
-        with open(STATE_FILE, encoding="utf-8") as f:
-            st = json.load(f)
-        if isinstance(st, dict):
-            return st
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        os.replace(tmp_path, path)
     except Exception:
-        pass
-    return {}
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
 
 
-def save_state(st: dict) -> None:
-    tmp = f"{STATE_FILE}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(st, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, STATE_FILE)
-
-
-def build_initial_sources(st: dict) -> list[str]:
-    """合并只读种子源与持久化活跃池，并按 canonical key 去重。"""
-    retired = set(st.get("retired_sources") or [])
-    active = st.get("active_sources") if isinstance(st.get("active_sources"), list) else []
-    merged: list[str] = []
-    seen = set()
-    for u in [*SEED_SOURCES, *active]:
-        if not isinstance(u, str) or not u.strip():
-            continue
-        k = canonical_source_key(u)
-        if k in seen or k in retired:
-            continue
-        seen.add(k)
-        merged.append(u.strip())
-    return merged[:MAX_SOURCES]
-
-
-def collect(st: dict, ctx: RunContext) -> list[dict]:
-    stats = st.get("source_stats") if isinstance(st.get("source_stats"), dict) else {}
-
-    def src_score(u: str) -> float:
-        info = stats.get(u) or {}
-        cand = info.get("cand_total", 0)
-        ok = info.get("ok_total", 0)
-        streak = info.get("fail_streak", 0)
-        rate = (ok / cand) if cand > 0 else 0.05
-        return rate - streak * 0.2
-
-    ordered = sorted(ctx.sources, key=src_score, reverse=True)
-    with ThreadPoolExecutor(max_workers=20) as ex:
-        datas = list(ex.map(fetch_one, ordered))
-
-    print(f"源抓取完成：成功 {sum(1 for d in datas if d)} / 总计 {len(ordered)}")
-    ctx.sources = ordered
-    ctx.node_src.clear()
-    ctx.src_cand.clear()
-
-    seen_fps = set()
-    used_names = set()
-    nodes: list[dict] = []
-
-    for url, data in zip(ordered, datas):
-        if not data:
-            ctx.src_cand[url] = 0
-            continue
-        c = 0
-        for raw_p in data.get("proxies") or []:
-            node = normalize_node(raw_p)
-            if not node:
-                continue
-            fp = node_fingerprint(node)
-            if fp in seen_fps:
-                continue
-            seen_fps.add(fp)
-
-            base = node["name"]
-            name = base
-            idx = 2
-            while name in used_names:
-                name = f"{base} [{idx}]"
-                idx += 1
-            node["name"] = name
-            used_names.add(name)
-
-            nodes.append(node)
-            ctx.node_src[name] = url
-            c += 1
-        ctx.src_cand[url] = c
-    return nodes
-
-
-def _get_github_token() -> str:
+def get_gh_token() -> str:
+    """按优先级获取 GitHub Token。"""
     for key in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
         val = os.environ.get(key, "").strip()
         if val:
@@ -357,247 +199,415 @@ def _get_github_token() -> str:
     return ""
 
 
-def _gh_json(url: str, retries: int = 2):
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"}
-    is_gh_api = "api.github.com" in url
-    token = _get_github_token()
-    if is_gh_api:
-        headers["X-GitHub-Api-Version"] = "2022-11-28"
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    for attempt in range(retries + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return json.loads(r.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 403) and is_gh_api and attempt < retries:
-                retry_after = e.headers.get("Retry-After")
-                wait_s = min(30, int(retry_after)) if (retry_after and retry_after.isdigit()) else 12 * (attempt + 1)
-                time.sleep(wait_s)
-                continue
-            raise
-        except Exception:
-            if attempt < retries:
-                time.sleep(2)
-                continue
-            raise
+def fetch(url: str, timeout: int = 45) -> str:
+    """带大小上限的订阅抓取。"""
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read(MAX_FETCH_BYTES + 1)
+        if len(raw) > MAX_FETCH_BYTES:
+            raise ValueError(f"响应超过上限 {MAX_FETCH_BYTES} bytes")
+        return raw.decode("utf-8", "ignore")
 
 
-def _resolve_mihomo_version() -> str:
+def fetch_one(url: str):
     try:
-        data = _gh_json("https://api.github.com/repos/MetaCubeX/mihomo/releases/latest")
-        tag = str(data.get("tag_name") or "").strip()
-        if tag.startswith("v"):
-            return tag
+        data = yaml.safe_load(fetch(url)) or {}
+    except Exception as e:
+        print(f"跳过源 {url}: {e}", file=sys.stderr)
+        return None
+    if not isinstance(data, dict):
+        print(f"跳过源 {url}: 非合法 Clash 字典", file=sys.stderr)
+        return None
+    return data
+
+
+def load_state() -> dict:
+    """读取并规范化分级源池状态。"""
+    default_state = {
+        "last_discover": 0.0,
+        "active_sources": [],
+        "probation_sources": {},  # url -> expire_ts
+        "retired_sources": {},    # url -> expire_ts
+        "source_stats": {},       # url -> stats dict
+    }
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            raw = json.load(f)
+        if not isinstance(raw, dict):
+            return default_state
     except Exception:
-        pass
-    return MIHOMO_FALLBACK_VER
+        return default_state
+
+    # 兼容旧版 list 格式的 retired_sources
+    retired = raw.get("retired_sources")
+    now = time.time()
+    if isinstance(retired, list):
+        retired_map = {u: now + RETIRED_TTL for u in retired if isinstance(u, str)}
+    elif isinstance(retired, dict):
+        retired_map = {k: float(v) for k, v in retired.items() if isinstance(k, str)}
+    else:
+        retired_map = {}
+
+    probation = raw.get("probation_sources")
+    probation_map = (
+        {k: float(v) for k, v in probation.items() if isinstance(k, str)}
+        if isinstance(probation, dict)
+        else {}
+    )
+
+    active = [u for u in (raw.get("active_sources") or []) if isinstance(u, str)]
+    stats = raw.get("source_stats") if isinstance(raw.get("source_stats"), dict) else {}
+
+    return {
+        "last_discover": float(raw.get("last_discover") or 0.0),
+        "active_sources": active,
+        "probation_sources": probation_map,
+        "retired_sources": retired_map,
+        "source_stats": stats,
+    }
+
+
+def save_state(st: dict) -> None:
+    """清理过期记录并原子保存状态文件。"""
+    now = time.time()
+    stats = st.get("source_stats") or {}
+    cleaned_stats = {}
+    for url, info in stats.items():
+        if not isinstance(info, dict):
+            continue
+        last_seen = float(info.get("last_seen") or 0.0)
+        if url in SEED_SOURCES or (now - last_seen) <= STATS_RETENTION:
+            cleaned_stats[url] = info
+    st["source_stats"] = cleaned_stats
+
+    # 到期自动释放冷却/退榜源
+    st["probation_sources"] = {
+        u: exp for u, exp in (st.get("probation_sources") or {}).items() if exp > now
+    }
+    st["retired_sources"] = {
+        u: exp for u, exp in (st.get("retired_sources") or {}).items() if exp > now
+    }
+
+    _atomic_write_text(STATE_FILE, json.dumps(st, ensure_ascii=False, indent=2))
+
+
+def build_effective_sources(st: dict) -> list:
+    """构建本轮实际抓取源列表：种子 + 活跃 + 到期观察源（排除未到期退榜源）。"""
+    now = time.time()
+    retired = st.get("retired_sources") or {}
+    active = st.get("active_sources") or []
+    probation = st.get("probation_sources") or {}
+
+    due_probation = [u for u, exp in probation.items() if exp <= now]
+    merged = []
+    seen = set()
+
+    for u in list(SEED_SOURCES) + list(active) + due_probation:
+        if u in seen:
+            continue
+        if u not in SEED_SOURCES and retired.get(u, 0.0) > now:
+            continue
+        seen.add(u)
+        merged.append(u)
+        if len(merged) >= MAX_SOURCES:
+            break
+    return merged
+
+
+def collect(sources: list) -> list:
+    """并发抓取订阅并按协议过滤、去重。"""
+    seen, nodes = set(), []
+    with ThreadPoolExecutor(max_workers=20) as ex:
+        datas = list(ex.map(fetch_one, sources))
+    ok_cnt = sum(1 for d in datas if d)
+    print(f"源抓取完成：成功 {ok_cnt} / 总计 {len(sources)}")
+
+    NODE_SRC.clear()
+    SRC_CAND.clear()
+    for url, data in zip(sources, datas):
+        if not data:
+            SRC_CAND[url] = 0
+            continue
+        c = 0
+        for p in data.get("proxies") or []:
+            if not isinstance(p, dict) or p.get("type") not in KEEP_TYPES:
+                continue
+            name = str(p.get("name") or "").strip()
+            if not name or name in seen:
+                continue
+            seen.add(name)
+            p["name"] = name
+            nodes.append(p)
+            NODE_SRC[name] = url
+            c += 1
+        SRC_CAND[url] = c
+    return nodes
 
 
 def ensure_mihomo() -> str:
-    path = shutil.which("mihomo") or os.path.abspath("./mihomo")
-    if os.path.exists(path) and os.access(path, os.X_OK):
+    """查找或下载 mihomo 二进制。"""
+    path = shutil.which("mihomo") or "./mihomo"
+    if os.path.exists(path):
         return path
     arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
-    ver = _resolve_mihomo_version()
-    url = f"https://github.com/MetaCubeX/mihomo/releases/download/{ver}/mihomo-linux-{arch}-{ver}.gz"
-    print(f"正在下载 mihomo 内核 ({ver}, {arch})…")
-    gz_path = "mihomo.gz"
-    out_path = os.path.abspath("./mihomo")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=180) as r, open(gz_path, "wb") as f:
-        shutil.copyfileobj(r, f)
-    with gzip.open(gz_path, "rb") as gz_in, open(out_path, "wb") as bin_out:
-        shutil.copyfileobj(gz_in, bin_out)
-    os.remove(gz_path)
-    os.chmod(out_path, 0o755)
-    return out_path
+    url = (
+        "https://github.com/MetaCubeX/mihomo/releases/download/"
+        f"v1.19.34/mihomo-linux-{arch}-v1.19.34.gz"
+    )
+    print("正在下载 mihomo 内核…")
+    req = urllib.request.Request(url, headers={"User-Agent": "build.py"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        gz_path = "mihomo.gz"
+        with open(gz_path, "wb") as f:
+            shutil.copyfileobj(r, f)
+    subprocess.run(["gunzip", "-f", gz_path], check=True)
+    os.chmod("./mihomo", 0o755)
+    return "./mihomo"
 
 
-def tcp_alive(node: dict, timeout: float = 1.5) -> bool:
-    if node.get("type") in UDP_TYPES:
-        return True
-    host, port = node.get("server"), node.get("port")
-    if not host or not isinstance(port, int):
+def tcp_alive(node: dict, timeout: float = 1.2) -> bool:
+    """TCP 端口连通性粗筛。"""
+    host = node.get("server")
+    try:
+        port = int(node.get("port") or 0)
+    except (TypeError, ValueError):
+        return False
+    if not host or not (1 <= port <= 65535):
         return False
     try:
-        with socket.create_connection((host, port), timeout=timeout):
+        with socket.create_connection((str(host), port), timeout=timeout):
             return True
     except Exception:
         return False
 
 
-def prefilter(nodes: list[dict]) -> list[dict]:
+def prefilter(nodes: list) -> list:
+    """并发 TCP 粗筛，并控制单轮实测上限。"""
     with ThreadPoolExecutor(max_workers=100) as ex:
         flags = list(ex.map(tcp_alive, nodes))
     alive = [n for n, f in zip(nodes, flags) if f]
-    udp_count = sum(1 for n in alive if n["type"] in UDP_TYPES)
-    print(f"协议感知粗筛：存活/直通 {len(alive)} / 候选 {len(nodes)}（含 UDP/QUIC 直通 {udp_count} 个）")
+    print(f"TCP 粗筛：存活 {len(alive)} / 候选 {len(nodes)}")
+    if len(alive) > MAX_PROBE_NODES:
+        # 按协议轮转抽样，避免单一超大源占满探测配额
+        buckets = defaultdict(list)
+        for n in alive:
+            buckets[n["type"]].append(n)
+        sampled = []
+        while len(sampled) < MAX_PROBE_NODES:
+            progressed = False
+            for t in KEEP_TYPES:
+                if buckets[t]:
+                    sampled.append(buckets[t].pop(0))
+                    progressed = True
+                    if len(sampled) >= MAX_PROBE_NODES:
+                        break
+            if not progressed:
+                break
+        print(f"探测上限截断：从 {len(alive)} 抽样至 {len(sampled)}")
+        return sampled
     return alive
 
 
-def _pick_free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
+def _query_delay(api_base: str, node_name: str, check_url: str, timeout_ms: int = 2000):
+    encoded = urllib.parse.quote(node_name, safe="")
+    encoded_url = urllib.parse.quote(check_url, safe="")
+    url = f"{api_base}/proxies/{encoded}/delay?timeout={timeout_ms}&url={encoded_url}"
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            body = json.loads(resp.read().decode("utf-8", "ignore"))
+            d = int(body.get("delay") or 0)
+            return d if 0 < d <= MAX_AVG_DELAY_MS else None
+    except Exception:
+        return None
 
 
-def _cap_probe_nodes(nodes: list[dict]) -> list[dict]:
-    if len(nodes) <= MAX_PROBE_NODES:
-        return nodes
-    by_type = defaultdict(list)
-    for n in nodes:
-        by_type[n["type"]].append(n)
-    per_type = max(50, MAX_PROBE_NODES // max(1, len(by_type)))
-    selected, leftovers = [], []
-    for lst in by_type.values():
-        selected.extend(lst[:per_type])
-        leftovers.extend(lst[per_type:])
-    if len(selected) < MAX_PROBE_NODES:
-        selected.extend(leftovers[: MAX_PROBE_NODES - len(selected)])
-    print(f"测速队列截断：从 {len(nodes)} 个中按协议均衡选取 {len(selected)} 个进行实测")
-    return selected
+def probe(nodes: list) -> list:
+    """双阶段 Mihomo 实测：Stage 1 并发初筛 -> Stage 2 对 Top 候选复测去抖动。"""
+    global delays, probe_pairs
 
-
-def probe(nodes: list[dict], ctx: RunContext) -> list[dict]:
-    ctx.probe_pairs = []
-    ctx.delays = {}
-
-    nodes = _cap_probe_nodes(nodes)
     binary = ensure_mihomo()
-    ctrl_port = _pick_free_port()
-    api_base = f"http://127.0.0.1:{ctrl_port}"
+    api_port = _pick_free_port()
+    mixed_port = _pick_free_port()
+    api_base = f"http://127.0.0.1:{api_port}"
 
     cfg = {
-        "mixed-port": _pick_free_port(),
+        "mixed-port": mixed_port,
         "allow-lan": False,
         "mode": "direct",
         "log-level": "error",
         "ipv6": False,
-        "external-controller": f"127.0.0.1:{ctrl_port}",
+        "external-controller": f"127.0.0.1:{api_port}",
         "dns": {"enable": False},
         "rules": ["MATCH,DIRECT"],
         "proxies": nodes,
     }
+
     workdir = tempfile.mkdtemp(prefix="mihomo_probe_")
     cfg_path = os.path.join(workdir, "probe.yaml")
-    log_path = os.path.join(workdir, "mihomo.log")
     with open(cfg_path, "w", encoding="utf-8") as f:
         yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
-    log_file = open(log_path, "w+", encoding="utf-8", errors="ignore")
     proc = subprocess.Popen(
         [binary, "-d", workdir, "-f", cfg_path],
-        stdout=log_file,
-        stderr=subprocess.STDOUT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
     try:
         ready = False
         for _ in range(30):
-            if proc.poll() is not None:
-                break
             try:
-                urllib.request.urlopen(api_base + "/version", timeout=2).read()
+                urllib.request.urlopen(f"{api_base}/version", timeout=2).read()
                 ready = True
                 break
             except Exception:
                 time.sleep(1)
-
         if not ready:
-            log_file.flush()
-            log_file.seek(0)
-            print(f"错误：Mihomo 探测内核启动失败！日志尾部：\n{log_file.read()[-1500:]}", file=sys.stderr)
+            print("警告：Mihomo 探测内核未在预期时间内就绪。", file=sys.stderr)
+            probe_pairs = []
+            delays = {}
             return []
 
-        encoded_check = urllib.parse.quote(CHECK_URL, safe="")
-
-        def check(p: dict):
-            timeout_ms = 3000 if p["type"] in UDP_TYPES else 2000
-            name = urllib.parse.quote(p["name"], safe="")
-            url = f"{api_base}/proxies/{name}/delay?timeout={timeout_ms}&url={encoded_check}"
-            try:
-                body = json.loads(urllib.request.urlopen(url, timeout=9).read())
-                d = body.get("delay", 0)
-                if isinstance(d, (int, float)) and 0 < d <= MAX_AVG_DELAY_MS:
-                    return (int(d), p)
-                return None
-            except Exception:
-                return None
+        def stage1(node):
+            d = _query_delay(api_base, node["name"], CHECK_URL, timeout_ms=2000)
+            if d is None:
+                d = _query_delay(api_base, node["name"], FALLBACK_CHECK_URL, timeout_ms=2000)
+            return (d, node) if d is not None else None
 
         with ThreadPoolExecutor(max_workers=36) as ex:
-            got = [r for r in ex.map(check, nodes) if r]
-        got.sort(key=lambda x: x[0])
-        print(f"Google 真实延迟实测通过（<= {MAX_AVG_DELAY_MS}ms）：{len(got)} / 测速总数 {len(nodes)}")
+            stage1_res = [r for r in ex.map(stage1, nodes) if r]
+        stage1_res.sort(key=lambda x: x[0])
 
-        ctx.probe_pairs = got
-        ctx.delays = {p["name"]: d for d, p in got}
-        return [p for _, p in got]
+        # Stage 2：对前 180 个候选做二次复测，计算均值并剔除明显抖动
+        verify_pool = [node for _, node in stage1_res[:180]]
+        verified = []
+
+        def stage2(pair):
+            d1, node = pair
+            d2 = _query_delay(api_base, node["name"], CHECK_URL, timeout_ms=2200)
+            if d2 is None:
+                return None
+            avg = (d1 + d2) / 2.0
+            # 抖动过大（> 2.5x）视为不稳定节点
+            if max(d1, d2) > min(d1, d2) * 2.5 and avg > 300:
+                return None
+            return (round(avg, 1), node)
+
+        verify_map = {n["name"]: d for d, n in stage1_res[:180]}
+        with ThreadPoolExecutor(max_workers=24) as ex:
+            rechecked = [
+                r for r in ex.map(stage2, [(verify_map[n["name"]], n) for n in verify_pool]) if r
+            ]
+
+        rechecked_names = {n["name"] for _, n in rechecked}
+        tail = [(d, n) for d, n in stage1_res[180:] if n["name"] not in rechecked_names]
+        combined = rechecked + tail
+        combined.sort(key=lambda x: x[0])
+
+        probe_pairs = combined
+        delays = {n["name"]: d for d, n in combined}
+        print(
+            f"实测完成：Stage1 通过 {len(stage1_res)}，Stage2 复测稳健 {len(rechecked)}，最终可用 {len(combined)}"
+        )
+        return [n for _, n in combined]
     finally:
-        if proc.poll() is None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=10)
-            except Exception:
-                proc.kill()
-        log_file.close()
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            proc.kill()
         shutil.rmtree(workdir, ignore_errors=True)
 
 
-def rotate_sources(st: dict, ctx: RunContext) -> None:
+def update_source_governance(st: dict, sources: list) -> None:
+    """更新源统计并执行分级治理（active / probation / retired）。"""
+    now = time.time()
     okc = defaultdict(int)
-    for _, p in ctx.probe_pairs:
-        okc[ctx.node_src.get(p["name"], "")] += 1
+    for _, node in probe_pairs:
+        okc[NODE_SRC.get(node["name"], "")] += 1
 
     stats = st.setdefault("source_stats", {})
-    retired = set(st.get("retired_sources") or [])
-    now = int(time.time())
-    kept: list[str] = []
+    probation = st.setdefault("probation_sources", {})
+    retired = st.setdefault("retired_sources", {})
 
-    for u in ctx.sources:
-        c = ctx.src_cand.get(u, 0)
-        o = okc.get(u, 0)
-        info = stats.setdefault(u, {"runs": 0, "cand_total": 0, "ok_total": 0, "fail_streak": 0, "last_ok": 0})
+    scored_active = []
+    for url in sources:
+        cand = SRC_CAND.get(url, 0)
+        ok = okc.get(url, 0)
+        ratio = (ok / cand) if cand > 0 else 0.0
+
+        info = stats.setdefault(
+            url,
+            {
+                "runs": 0,
+                "ok_runs": 0,
+                "fail_streak": 0,
+                "total_ok_nodes": 0,
+                "last_ratio": 0.0,
+                "score": 0.0,
+                "last_seen": now,
+            },
+        )
         info["runs"] += 1
-        info["cand_total"] += c
-        info["ok_total"] += o
+        info["last_seen"] = now
+        info["last_ratio"] = round(ratio, 4)
 
-        if c > 0 and o > 0 and (o / c >= MIN_RATIO):
+        is_healthy = cand > 0 and ok > 0 and ratio >= MIN_RATIO
+        if is_healthy:
+            info["ok_runs"] += 1
             info["fail_streak"] = 0
-            info["last_ok"] = now
-            kept.append(u)
+            info["total_ok_nodes"] += ok
+            probation.pop(url, None)
+        else:
+            info["fail_streak"] += 1
+
+        # 滚动健康分（0~100）
+        run_rate = info["ok_runs"] / max(info["runs"], 1)
+        score = round(run_rate * 60.0 + min(ratio * 100.0, 25.0) + min(ok, 15), 2)
+        info["score"] = score
+
+        if url in SEED_SOURCES:
+            scored_active.append((score, url))
             continue
 
-        info["fail_streak"] += 1
         if info["fail_streak"] >= MAX_FAIL_STREAK:
-            reason = (
-                "抓取失败/无候选" if c == 0
-                else ("零可用高速节点" if o == 0 else f"可用率 {o}/{c} = {o/c:.1%} 低于门槛 {MIN_RATIO:.0%}")
-            )
-            print(f"移出活跃池(连续失败 {info['fail_streak']} 次，{reason}): {u}")
-            ctx.removed_sources.append({"url": u, "reason": reason})
-            if u not in SEED_SOURCES:
-                retired.add(canonical_source_key(u))
+            if info["ok_runs"] == 0:
+                retired[url] = now + RETIRED_TTL
+                probation.pop(url, None)
+                print(f"源退榜（长期零可用）：{url}")
+            else:
+                probation[url] = now + PROBATION_TTL
+                print(f"源进入观察冷却（{PROBATION_TTL // 3600}h）：{url}")
         else:
-            kept.append(u)
+            scored_active.append((score, url))
 
-    if len(kept) < 5:
-        print("警告：保留源数量过少，本轮暂不缩减活跃池以防断流。")
-        return
-
-    ctx.sources = kept
-    st["active_sources"] = [u for u in kept if u not in SEED_SOURCES]
-    st["retired_sources"] = sorted(retired)
+    scored_active.sort(key=lambda x: (-x[0], x[1]))
+    st["active_sources"] = [u for _, u in scored_active[:MAX_SOURCES]]
 
 
-def _jsd_files(repo: str) -> list[tuple[str, str, int]]:
+def _gh_json(url: str):
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        "Accept": "application/vnd.github+json",
+    }
+    token = get_gh_token()
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8", "ignore"))
+
+
+def _jsd_files(repo: str):
     for br in ("main", "master"):
         try:
-            d = _gh_json(f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{br}")
+            d = _gh_json(f"https://data.jsdelivr.net/v1/packages/gh/{repo}@{br}")
         except Exception:
             continue
-        out: list[tuple[str, str, int]] = []
+        out = []
 
         def walk(ns, pre=""):
             for n in ns:
@@ -608,262 +618,193 @@ def _jsd_files(repo: str) -> list[tuple[str, str, int]]:
 
         walk(d.get("files", []))
         if out:
-            return out
+            out.sort(key=lambda x: x[2], reverse=True)
+            return out[:MAX_FILES_PER_REPO]
     return []
 
 
-def _rank_repo_files(files: list[tuple[str, str, int]]) -> list[tuple[str, str, int]]:
-    filtered = [
-        f for f in files
-        if ".github" not in f[1].lower()
-        and "workflow" not in f[1].lower()
-        and 200 <= f[2] <= MAX_FETCH_BYTES
-    ]
-    filtered.sort(key=lambda x: (1 if _YAML_HINT_RE.search(x[1]) else 0, x[2]), reverse=True)
-    return filtered[:MAX_FILES_PER_REPO]
-
-
 def _count_keep(url: str) -> int:
-    data = fetch_one(url)
-    if not data:
+    try:
+        data = yaml.safe_load(fetch(url, timeout=20)) or {}
+    except Exception:
         return 0
-    return sum(1 for p in (data.get("proxies") or []) if normalize_node(p))
+    if not isinstance(data, dict):
+        return 0
+    return sum(
+        1
+        for p in (data.get("proxies") or [])
+        if isinstance(p, dict) and p.get("type") in KEEP_TYPES
+    )
 
 
-def _discover_code_search_urls(existing_keys: set[str]) -> list[str]:
-    if not _get_github_token():
-        return []
-    code_queries = [
-        '"proxies:" "type: hysteria2" extension:yaml',
-        '"proxies:" "type: anytls" extension:yaml',
-        '"proxies:" "type: tuic" extension:yaml',
-    ][:MAX_CODE_QUERIES]
-    candidates: list[str] = []
-    seen = set(existing_keys)
-    backoff = 2.0
-
-    for q in code_queries:
-        url = f"https://api.github.com/search/code?q={urllib.parse.quote(q, safe='')}&per_page=25&sort=indexed&order=desc"
-        try:
-            data = _gh_json(url, retries=1)
-            backoff = 2.0
-        except urllib.error.HTTPError as e:
-            print(f"GitHub Code Search 跳过 ({e.code}): {q}", file=sys.stderr)
-            if e.code in (401, 403, 429):
-                break
-            continue
-        except Exception as e:
-            print(f"GitHub Code Search 跳过: {e}", file=sys.stderr)
-            backoff = min(15.0, backoff * 2)
-            continue
-
-        for item in data.get("items") or []:
-            repo_obj = item.get("repository") or {}
-            repo = repo_obj.get("full_name") or ""
-            fpath = item.get("path") or ""
-            if not repo or not fpath:
-                continue
-            lower_p = fpath.lower()
-            if ".github" in lower_p or "workflow" in lower_p or not lower_p.endswith((".yaml", ".yml")):
-                continue
-            branch = str(repo_obj.get("default_branch") or "main").strip() or "main"
-            cand_url = f"https://cdn.jsdelivr.net/gh/{repo}@{branch}/{fpath}"
-            k = canonical_source_key(cand_url)
-            if k in seen:
-                continue
-            seen.add(k)
-            candidates.append(cand_url)
-        time.sleep(backoff)
-
-    print(f"GitHub Code Search 命中候选订阅文件：{len(candidates)} 个")
-    return candidates
-
-
-def discover_sources(st: dict, ctx: RunContext) -> None:
-    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DISCOVER_LOOKBACK_DAYS)).strftime("%Y-%m-%d")
-    repos: list[str] = []
-    search_queries = [
-        "clash+nodes", "hysteria2", "anytls", "tuic+clash", "free+nodes",
-        "clash+meta", "mihomo", "freenode", "v2ray+clash", "sub+clash",
+def discover_sources(st: dict) -> int:
+    """自动发掘 GitHub 仓库并补入 active_sources（不直接硬改文件，交由状态机治理）。"""
+    since = (
+        datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)
+    ).strftime("%Y-%m-%d")
+    repos = []
+    queries = [
+        "clash+nodes",
+        "hysteria2",
+        "anytls",
+        "free+nodes",
+        "clash+meta",
+        "mihomo",
+        "freenode",
+        "v2ray+clash",
     ]
-    for q in search_queries:
+    for q in queries:
         try:
-            r = _gh_json(f"https://api.github.com/search/repositories?q={q}+pushed:%3E{since}&sort=updated&per_page=25")
+            encoded_q = urllib.parse.quote(f"{q} pushed:>{since}", safe="")
+            r = _gh_json(
+                f"https://api.github.com/search/repositories?q={encoded_q}&sort=updated&per_page=25"
+            )
             repos += [i["full_name"] for i in r.get("items", []) if i.get("full_name")]
         except Exception as e:
-            print(f"GitHub 搜索仓库跳过 ({q}): {e}", file=sys.stderr)
-    repos = list(dict.fromkeys(repos))[:MAX_REPOS_SCAN]
-    print(f"新源智能发掘：扫描候选开源仓库 {len(repos)} 个")
+            print(f"GitHub 搜索跳过 ({q}): {e}", file=sys.stderr)
 
-    retired = set(st.get("retired_sources") or [])
-    existing_keys = {canonical_source_key(u) for u in ctx.sources} | retired
+    repos = list(dict.fromkeys(repos))[:120]
+    print(f"新源发掘：扫描候选仓库 {len(repos)} 个")
 
-    def scan_repo(repo: str):
-        hits = []
-        for br, path, _ in _rank_repo_files(_jsd_files(repo)):
-            url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
-            if canonical_source_key(url) in existing_keys:
-                continue
-            n = _count_keep(url)
-            if n >= MIN_NEW_NODES:
-                hits.append((n, url))
-        return hits
+    existing = set(SEED_SOURCES) | set(st.get("active_sources") or [])
+    retired = st.get("retired_sources") or {}
+    now = time.time()
 
-    found: list[tuple[int, str]] = []
+    def scan(repo):
+        files = [f for f in _jsd_files(repo) if ".github" not in f[1]]
+        if not files:
+            return None
+        br, path, _ = files[0]
+        url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
+        if url in existing or retired.get(url, 0.0) > now:
+            return None
+        cnt = _count_keep(url)
+        return (cnt, url) if cnt >= MIN_NEW_NODES else None
+
+    found = []
     with ThreadPoolExecutor(max_workers=10) as ex:
-        for hits in ex.map(scan_repo, repos):
-            found.extend(hits)
+        for item in ex.map(scan, repos):
+            if item:
+                found.append(item)
+    found.sort(reverse=True)
 
-    for u in _discover_code_search_urls(existing_keys):
-        n = _count_keep(u)
-        if n >= MIN_NEW_NODES:
-            found.append((n, u))
-        elif "@main/" in u:
-            alt = u.replace("@main/", "@master/", 1)
-            n_alt = _count_keep(alt)
-            if n_alt >= MIN_NEW_NODES:
-                found.append((n_alt, alt))
-
-    best_by_key: dict[str, tuple[int, str]] = {}
-    for n, url in found:
-        k = canonical_source_key(url)
-        if k not in best_by_key or n > best_by_key[k][0]:
-            best_by_key[k] = (n, url)
-    ranked = sorted(best_by_key.values(), key=lambda x: x[0], reverse=True)
-
-    stats = st.get("source_stats") if isinstance(st.get("source_stats"), dict) else {}
-    added = replaced = 0
-
-    for n, url in ranked:
-        k = canonical_source_key(url)
-        if k in existing_keys:
-            continue
-        if len(ctx.sources) < MAX_SOURCES:
-            ctx.sources.append(url)
-            existing_keys.add(k)
+    active = st.setdefault("active_sources", [])
+    added = 0
+    for cnt, url in found:
+        if len(active) >= MAX_SOURCES:
+            break
+        if url not in active:
+            active.append(url)
             added += 1
-            print(f"成功增补高质量新源 (含 {n} 个目标协议节点): {url}")
-        else:
-            replaceable = [
-                u for u in ctx.sources
-                if u not in SEED_SOURCES
-                and (stats.get(u) or {}).get("fail_streak", 0) >= 1
-                and (stats.get(u) or {}).get("ok_total", 0) == 0
-            ]
-            if not replaceable:
-                break
-            replaceable.sort(key=lambda u: (stats.get(u) or {}).get("fail_streak", 0), reverse=True)
-            victim = replaceable[0]
-            ctx.sources[ctx.sources.index(victim)] = url
-            existing_keys.discard(canonical_source_key(victim))
-            existing_keys.add(k)
-            replaced += 1
-            print(f"智能替换低效源 -> 新源 (含 {n} 个目标协议节点): {url}")
-
-    st["active_sources"] = [u for u in ctx.sources if u not in SEED_SOURCES]
-    print(f"新源扫描完成：动态增补 {added} 条，替换 {replaced} 条，当前总源数 {len(ctx.sources)}")
+            print(f"增补候选源 ({cnt} 节点): {url}")
+    return added
 
 
-def select_final_nodes(ctx: RunContext) -> list[dict]:
+def select_final_nodes() -> list:
+    """按协议保底 + 延迟升序 + 单源软上限筛选最终节点。"""
     by_type = defaultdict(list)
-    for _, p in ctx.probe_pairs:
-        by_type[p["type"]].append(p)
+    for d, node in probe_pairs:
+        by_type[node["type"]].append((d, node))
 
-    final_nodes: list[dict] = []
-    for t, lst in by_type.items():
-        lst.sort(key=lambda x: ctx.delays[x["name"]])
-        src_used = defaultdict(int)
-        picked, overflow = [], []
-        for p in lst:
-            src = ctx.node_src.get(p["name"], "")
-            if src_used[src] < MAX_PER_SOURCE_SOFT:
-                picked.append(p)
-                src_used[src] += 1
-            else:
-                overflow.append(p)
-            if len(picked) >= MAX_PER_PROTOCOL:
-                break
-        if len(picked) < MAX_PER_PROTOCOL:
-            picked.extend(overflow[: MAX_PER_PROTOCOL - len(picked)])
-        final_nodes.extend(picked)
-
-    final_nodes.sort(key=lambda x: ctx.delays[x["name"]])
-    stats_str = "，".join(f"{t}: {min(len(l), MAX_PER_PROTOCOL)}个" for t, l in by_type.items())
-    print(f"各协议高速节点保留统计：{stats_str}")
-    return final_nodes
-
-
-def write(nodes: list[dict], ctx: RunContext) -> None:
-    labeled_nodes: list[dict] = []
+    selected = []
     used_names = set()
-    for p in nodes:
-        raw_name = p["name"]
-        ms = ctx.delays.get(raw_name, 0)
-        tag = f"[{p['type']}|{ms}ms]"
-        base = raw_name if raw_name.endswith(tag) else f"{raw_name} {tag}"
-        name = base
-        idx = 2
-        while name in used_names:
-            name = f"{base} #{idx}"
-            idx += 1
-        used_names.add(name)
-        item = dict(p)
-        item["name"] = name
-        labeled_nodes.append(item)
+    src_counts = defaultdict(int)
 
-    names = [n["name"] for n in labeled_nodes]
+    # 第一轮：按单源软上限挑出多样性节点
+    for t, items in by_type.items():
+        items.sort(key=lambda x: x[0])
+        picked = 0
+        for d, node in items:
+            src = NODE_SRC.get(node["name"], "")
+            if src_counts[src] >= MAX_PER_SOURCE_SOFT:
+                continue
+            selected.append((d, node))
+            used_names.add(node["name"])
+            src_counts[src] += 1
+            picked += 1
+            if picked >= MAX_PER_PROTOCOL:
+                break
+
+    # 第二轮：若某协议不足 MAX_PER_PROTOCOL，放宽单源软上限补齐
+    for t, items in by_type.items():
+        items.sort(key=lambda x: x[0])
+        current_t = sum(1 for _, n in selected if n["type"] == t)
+        for d, node in items:
+            if current_t >= MAX_PER_PROTOCOL:
+                break
+            if node["name"] in used_names:
+                continue
+            selected.append((d, node))
+            used_names.add(node["name"])
+            current_t += 1
+
+    selected.sort(key=lambda x: x[0])
+    return [node for _, node in selected]
+
+
+def write(nodes: list) -> None:
+    """生成 fast.yaml，解耦 DNS解析 组与自动测速组。"""
+    names = [n["name"] for n in nodes]
     by_type = defaultdict(list)
-    for n in labeled_nodes:
+    for n in nodes:
         by_type[n["type"]].append(n["name"])
 
-    groups = [
-        {
-            "name": "自动-最佳",
-            "type": "url-test",
-            "url": CHECK_URL,
-            "interval": 300,
-            "tolerance": 100,
-            "timeout": 2000,
-            "lazy": True,
-            "proxies": names,
-        }
-    ]
-    proto_group_names = ["自动-最佳"]
+    groups = []
+    proto_group_names = []
     for t, lst in by_type.items():
         gname = f"自动-{t}"
-        groups.append({
-            "name": gname,
-            "type": "url-test",
-            "url": CHECK_URL,
-            "interval": 600,
-            "tolerance": 150,
-            "timeout": 2000,
-            "lazy": True,
-            "proxies": lst,
-        })
+        groups.append(
+            {
+                "name": gname,
+                "type": "url-test",
+                "url": CHECK_URL,
+                "interval": 600,
+                "tolerance": 150,
+                "timeout": 2000,
+                "lazy": True,
+                "proxies": lst,
+            }
+        )
         proto_group_names.append(gname)
 
-    groups.append({
-        "name": "故障转移",
-        "type": "fallback",
-        "url": CHECK_URL,
-        "interval": 180,
-        "timeout": 2000,
-        "proxies": names,
-    })
-    groups.append({
-        "name": "DNS解析",
-        "type": "fallback",
-        "url": CHECK_URL,
-        "interval": 300,
-        "timeout": 2000,
-        "proxies": ["自动-最佳", "故障转移", *names],
-    })
-    groups.append({
-        "name": "手动",
-        "type": "select",
-        "proxies": ["DIRECT", "REJECT"] + proto_group_names + ["故障转移"] + names,
-    })
+    groups.append(
+        {
+            "name": "故障转移",
+            "type": "fallback",
+            "url": CHECK_URL,
+            "interval": 180,
+            "timeout": 2000,
+            "proxies": names,
+        }
+    )
+
+    # 独立 DNS 解析组：优先选最稳的前 5 个节点 + 故障转移，减少首屏解析抖动
+    dns_proxies = names[:5] + ["故障转移"]
+    groups.append(
+        {
+            "name": "DNS解析",
+            "type": "fallback",
+            "url": FALLBACK_CHECK_URL,
+            "interval": 300,
+            "timeout": 2000,
+            "proxies": dns_proxies,
+        }
+    )
+
+    groups.append(
+        {
+            "name": "手动",
+            "type": "select",
+            "proxies": ["DIRECT", "REJECT"] + proto_group_names + ["故障转移"] + names,
+        }
+    )
+
+    境外_dns = [
+        "https://9.9.9.9/dns-query#DNS解析",
+        "https://9.9.9.10/dns-query#DNS解析",
+        "https://208.67.222.222/dns-query#DNS解析",
+        "https://94.140.14.14/dns-query#DNS解析",
+    ]
 
     cfg = {
         "mixed-port": 7890,
@@ -888,7 +829,7 @@ def write(nodes: list[dict], ctx: RunContext) -> None:
         "dns": {
             "cache-algorithm": "arc",
             "enable": True,
-            "listen": "0.0.0.0:1053",
+            "listen": "127.0.0.1:1053",
             "ipv6": False,
             "enhanced-mode": "redir-host",
             "default-nameserver": ["223.5.5.5", "119.29.29.29"],
@@ -896,23 +837,11 @@ def write(nodes: list[dict], ctx: RunContext) -> None:
             "proxy-server-nameserver": ["https://dns.alidns.com/dns-query"],
             "nameserver-policy": {
                 "geosite:cn,private": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
-                "geosite:geolocation-!cn": [
-                    "https://9.9.9.9/dns-query#DNS解析",
-                    "https://9.9.9.10/dns-query#DNS解析",
-                    "https://208.67.222.222/dns-query#DNS解析",
-                    "https://94.140.14.14/dns-query#DNS解析",
-                    "https://94.140.15.15/dns-query#DNS解析",
-                ],
-                "github.com,githubusercontent.com,githubassets.com,github.io": [
-                    "https://9.9.9.9/dns-query#DNS解析",
-                    "https://9.9.9.10/dns-query#DNS解析",
-                    "https://208.67.222.222/dns-query#DNS解析",
-                    "https://94.140.14.14/dns-query#DNS解析",
-                    "https://94.140.15.15/dns-query#DNS解析",
-                ],
+                "geosite:geolocation-!cn": 境外_dns,
+                "github.com,githubusercontent.com,githubassets.com,github.io": 境外_dns,
             },
         },
-        "proxies": labeled_nodes,
+        "proxies": nodes,
         "proxy-groups": groups,
         "rules": [
             "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
@@ -933,62 +862,77 @@ def write(nodes: list[dict], ctx: RunContext) -> None:
             "MATCH,手动",
         ],
     }
-    tmp = f"{OUT}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
-    os.replace(tmp, OUT)
+    _atomic_write_text(OUT, yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
+
+
+def write_report(sources_count: int, candidates_count: int, final_nodes: list, st: dict) -> None:
+    """输出精简构建摘要（建议放入 .gitignore 或作为 Actions Artifact）。"""
+    by_type = defaultdict(int)
+    for n in final_nodes:
+        by_type[n["type"]] += 1
 
     report = {
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "total_sources": len(ctx.sources),
-        "probe_passed": len(ctx.probe_pairs),
-        "output_nodes": len(labeled_nodes),
-        "removed_sources": ctx.removed_sources,
+        "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "sources_scanned": sources_count,
+        "candidates_after_tcp": candidates_count,
+        "probe_passed": len(probe_pairs),
+        "final_nodes": len(final_nodes),
+        "by_protocol": dict(by_type),
+        "active_sources": len(st.get("active_sources") or []),
+        "probation_sources": len(st.get("probation_sources") or {}),
+        "retired_sources": len(st.get("retired_sources") or {}),
     }
-    tmp_r = f"{REPORT_OUT}.tmp"
-    with open(tmp_r, "w", encoding="utf-8") as f:
-        json.dump(report, f, ensure_ascii=False, indent=2)
-    os.replace(tmp_r, REPORT_OUT)
+    _atomic_write_text(REPORT_FILE, json.dumps(report, ensure_ascii=False, indent=2))
 
 
 def main() -> int:
     st = load_state()
-    ctx = RunContext(sources=build_initial_sources(st))
+    sources = build_effective_sources(st)
 
-    nodes = collect(st, ctx)
-    print(f"全网聚合去重候选节点总数：{len(nodes)} 个")
+    nodes = collect(sources)
+    print(f"全网聚合候选节点总数：{len(nodes)} 个")
     if not nodes:
         print("错误：未能收集到任何候选节点！", file=sys.stderr)
+        save_state(st)
         return 1
 
     nodes = prefilter(nodes)
     if not nodes:
-        print("错误：协议感知粗筛后无一存活节点！", file=sys.stderr)
+        print("错误：TCP 粗筛后无一存活节点！", file=sys.stderr)
+        save_state(st)
         return 1
 
-    probe(nodes, ctx)
-    rotate_sources(st, ctx)
+    probe(nodes)
+    update_source_governance(st, sources)
 
-    if time.time() - st.get("last_discover", 0) > DISCOVER_EVERY:
-        discover_sources(st, ctx)
-        st["last_discover"] = time.time()
+    now = time.time()
+    added = 0
+    if now - st.get("last_discover", 0.0) > DISCOVER_EVERY:
+        added = discover_sources(st)
+        st["last_discover"] = now
+        print(f"新源扫描完成：本次增补 {added} 条候选源")
 
     save_state(st)
 
-    final_nodes = select_final_nodes(ctx)
-    print(f"最终通过质量硬门槛（延迟 <= {MAX_AVG_DELAY_MS}ms）的可用高速节点总数：{len(final_nodes)} 个")
-
+    final_nodes = select_final_nodes()
+    print(f"最终入选高速节点：{len(final_nodes)} 个")
     if len(final_nodes) < MIN_TOTAL_VALID_NODES:
         print(
-            f"错误：达标高速节点数（{len(final_nodes)}）低于最低门槛（{MIN_TOTAL_VALID_NODES}）！拒绝生成配置文件，保留上一版安全配置。",
+            f"错误：达标节点数（{len(final_nodes)}）低于门槛（{MIN_TOTAL_VALID_NODES}），拒写 {OUT}。",
             file=sys.stderr,
         )
         return 1
 
-    write(final_nodes, ctx)
-    print(f"成功生成超低延迟 Clash 配置文件：{OUT}，包含高品质节点 {len(final_nodes)} 个；摘要已写入 {REPORT_OUT}。")
+    write(final_nodes)
+    write_report(len(sources), len(nodes), final_nodes, st)
+    print(f"已成功生成 {OUT}（共 {len(final_nodes)} 个节点）。")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print(f"致命错误：{exc}", file=sys.stderr)
+        sys.exit(1)
+```
