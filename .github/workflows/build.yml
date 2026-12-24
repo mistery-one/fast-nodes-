@@ -27,6 +27,9 @@ jobs:
       - name: Install deps
         run: pip install -r requirements.txt
 
+      - name: Run focused tests
+        run: python -m unittest -v test_build.py
+
       - name: Build fast.yaml
         env:
           GH_PAT: ${{ secrets.GH_PAT }}

@@ -24,6 +24,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import datetime
 import json
+import math
 import os
 import platform
 import re
@@ -165,6 +166,21 @@ probe_pairs = []  # [(avg_delay_ms, node_dict), ...]
 delays = {}       # 节点名 -> 平均延迟 ms
 
 
+def safe_float(value, default: float = 0.0) -> float:
+    try:
+        result = float(value)
+        return result if math.isfinite(result) else default
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def safe_int(value, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 def _pick_free_port() -> int:
     """申请一个临时空闲本地端口，避免多任务或常驻内核冲突。"""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -247,22 +263,42 @@ def load_state() -> dict:
     if isinstance(retired, list):
         retired_map = {u: now + RETIRED_TTL for u in retired if isinstance(u, str)}
     elif isinstance(retired, dict):
-        retired_map = {k: float(v) for k, v in retired.items() if isinstance(k, str)}
+        retired_map = {
+            k: safe_float(v)
+            for k, v in retired.items()
+            if isinstance(k, str)
+        }
     else:
         retired_map = {}
 
     probation = raw.get("probation_sources")
     probation_map = (
-        {k: float(v) for k, v in probation.items() if isinstance(k, str)}
+        {k: safe_float(v) for k, v in probation.items() if isinstance(k, str)}
         if isinstance(probation, dict)
         else {}
     )
 
-    active = [u for u in (raw.get("active_sources") or []) if isinstance(u, str)]
-    stats = raw.get("source_stats") if isinstance(raw.get("source_stats"), dict) else {}
+    active_raw = raw.get("active_sources")
+    active = [u for u in active_raw if isinstance(u, str)] if isinstance(active_raw, list) else []
+
+    stats_raw = raw.get("source_stats")
+    stats = {}
+    if isinstance(stats_raw, dict):
+        for url, info in stats_raw.items():
+            if not isinstance(url, str) or not isinstance(info, dict):
+                continue
+            stats[url] = {
+                "runs": safe_int(info.get("runs")),
+                "ok_runs": safe_int(info.get("ok_runs")),
+                "fail_streak": safe_int(info.get("fail_streak")),
+                "total_ok_nodes": safe_int(info.get("total_ok_nodes")),
+                "last_ratio": safe_float(info.get("last_ratio")),
+                "score": safe_float(info.get("score")),
+                "last_seen": safe_float(info.get("last_seen")),
+            }
 
     return {
-        "last_discover": float(raw.get("last_discover") or 0.0),
+        "last_discover": safe_float(raw.get("last_discover")),
         "active_sources": active,
         "probation_sources": probation_map,
         "retired_sources": retired_map,
@@ -278,7 +314,7 @@ def save_state(st: dict) -> None:
     for url, info in stats.items():
         if not isinstance(info, dict):
             continue
-        last_seen = float(info.get("last_seen") or 0.0)
+        last_seen = safe_float(info.get("last_seen"))
         if url in SEED_SOURCES or (now - last_seen) <= STATS_RETENTION:
             cleaned_stats[url] = info
     st["source_stats"] = cleaned_stats
