@@ -46,6 +46,13 @@ dns:
     - https://94.140.14.14/dns-query#DNS解析
     github.com,githubusercontent.com,githubassets.com,github.io: *id001
 proxies:
+- name: hysteria2-2145078731
+  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+  port: 443
+  server: 3.16.50.88
+  skip-cert-verify: true
+  sni: 'off'
+  type: hysteria2
 - alpn:
   - h3
   name: A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
@@ -55,20 +62,6 @@ proxies:
   sni: hy2-us.tofreedom.ru
   type: hysteria2
   x-toolall-mihomo: true
-- name: hysteria2-2093033507
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  port: 443
-  server: 3.16.50.88
-  skip-cert-verify: true
-  sni: 3.16.50.88
-  type: hysteria2
-- name: hysteria2-2074289217
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  port: 443
-  server: 3.16.50.88
-  skip-cert-verify: true
-  sni: vpn-us-004.fastervpn.world
-  type: hysteria2
 - name: hysteria2-2074570582
   password: H7mP2xY9kJ4nQ8wR5tF6vB3z
   port: 443
@@ -76,12 +69,26 @@ proxies:
   skip-cert-verify: true
   sni: ''
   type: hysteria2
-- name: hysteria2-2145078731
+- name: hysteria2-2093033507
   password: H7mP2xY9kJ4nQ8wR5tF6vB3z
   port: 443
   server: 3.16.50.88
   skip-cert-verify: true
-  sni: 'off'
+  sni: 3.16.50.88
+  type: hysteria2
+- name: hysteria2-2158698367
+  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
+  port: 8443
+  server: 16.216.65.131
+  skip-cert-verify: true
+  sni: ''
+  type: hysteria2
+- name: hysteria2-2074289217
+  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+  port: 443
+  server: 3.16.50.88
+  skip-cert-verify: true
+  sni: vpn-us-004.fastervpn.world
   type: hysteria2
 - name: D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_3af243bb
   password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
@@ -91,35 +98,13 @@ proxies:
   type: anytls
   udp: true
   x-toolall-mihomo: true
-- name: 🇺🇸 美国 | USA 16
-  server: us010.fjolskylduoryggisverndar.com
-  port: 443
-  type: anytls
+- name: 🇺🇸 美国 | USA 13
   password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
+  port: 443
+  server: us010.fjolskylduoryggisverndar.com
+  skip-cert-verify: true
+  type: anytls
   udp: true
-  skip-cert-verify: true
-- name: hysteria2-2072898040
-  password: dongtaiwang.com
-  port: 23456
-  server: 198.247.124.187
-  skip-cert-verify: true
-  sni: www.bing.com
-  type: hysteria2
-- name: '@V2ray_Collector'
-  type: tuic
-  server: 198.247.70.193
-  port: 33556
-  uuid: 4aa8b639-21ab-45df-acf3-1b9f9a605e35
-  password: alvin9999.com
-  udp: true
-  sni: quick2.634570.xyz
-- name: hysteria2-2074570585
-  password: dongtaiwang.com
-  port: 23456
-  server: 198.247.124.187
-  skip-cert-verify: true
-  sni: ''
-  type: hysteria2
 - type: hysteria2
   password: 04920673-035c-410d-94e4-5b1469d3fb6f
   name: '@monix_shop8 🇳🇱 [2]'
@@ -127,6 +112,16 @@ proxies:
   port: 42848
   udp: true
   sni: 171.22.183.158
+- name: C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
+  obfs: salamander
+  obfs-password: wyoOcudctAvHXATWFq6_2dNYgOD3htWY
+  password: kZcIGgZ56NMs0lhYOyHoBdhTmTZoibQU
+  port: 47751
+  server: 172.239.237.61
+  skip-cert-verify: true
+  sni: api.push.apple.com
+  type: hysteria2
+  x-toolall-mihomo: true
 - name: hysteria2-2068133692
   password: 04920673-035c-410d-94e4-5b1469d3fb6f
   port: 42848
@@ -134,48 +129,29 @@ proxies:
   skip-cert-verify: false
   sni: 171.22.183.158
   type: hysteria2
-- name: hysteria2-1903638912
+- name: 🇳🇱 荷兰 | NLD 3
+  server: 172.239.237.61
+  port: 47751
+  type: hysteria2
+  password: kZcIGgZ56NMs0lhYOyHoBdhTmTZoibQU
+  auth: kZcIGgZ56NMs0lhYOyHoBdhTmTZoibQU
+  sni: api.push.apple.com
+  skip-cert-verify: true
+  obfs: salamander
+  obfs-password: wyoOcudctAvHXATWFq6_2dNYgOD3htWY
+- name: '@OutlineReleasedKey #2'
   password: d4ca9415f0eac7897472e1e5b86d2e96
   port: 443
   server: 50.7.38.243
-  skip-cert-verify: false
   sni: promo.betust.net
+  tls: false
   type: hysteria2
-- name: hysteria2-1910185368
-  password: d4ca9415f0eac7897472e1e5b86d2e96
-  port: 443
-  server: promo.betust.net
-  skip-cert-verify: false
-  sni: ''
-  type: hysteria2
-- name: hysteria2-2120993141
+- name: hysteria2-2124185266
   password: 9acefc01-f649-42f8-a09e-9d62414f140b
   port: 443
   server: 146.103.102.187
-  skip-cert-verify: false
+  skip-cert-verify: true
   sni: docs.blog-forme.ru
-  type: hysteria2
-- name: hysteria2-1908518020
-  password: d4ca9415f0eac7897472e1e5b86d2e96
-  port: 443
-  server: 50.7.38.243
-  skip-cert-verify: true
-  sni: promo.betust.net
-  type: hysteria2
-- name: hysteria2-2140017543
-  password: d4ca9415f0eac7897472e1e5b86d2e96
-  port: 443
-  server: promo.betust.net
-  skip-cert-verify: true
-  sni: 127.0.0.1
-  type: hysteria2
-- name: '@monix_shop8 🇳🇱'
-  password: 04920673-035c-410d-94e4-5b1469d3fb6f
-  port: 42848
-  server: 171.22.183.158
-  skip-cert-verify: false
-  sni: 171.22.183.158
-  tls: false
   type: hysteria2
 - name: hysteria2-2071819587
   password: 04920673-035c-410d-94e4-5b1469d3fb6f
@@ -191,19 +167,19 @@ proxies:
   skip-cert-verify: true
   sni: 171.22.183.158
   type: hysteria2
-- name: '@OutlineReleasedKey #2'
+- name: hysteria2-1903638912
   password: d4ca9415f0eac7897472e1e5b86d2e96
   port: 443
   server: 50.7.38.243
+  skip-cert-verify: false
   sni: promo.betust.net
-  tls: false
   type: hysteria2
-- name: hysteria2-1929366684
-  password: d4ca9415f0eac7897472e1e5b86d2e96
+- name: hysteria2-2120993141
+  password: 9acefc01-f649-42f8-a09e-9d62414f140b
   port: 443
-  server: promo.betust.net
-  skip-cert-verify: true
-  sni: promo.betust.net
+  server: 146.103.102.187
+  skip-cert-verify: false
+  sni: docs.blog-forme.ru
   type: hysteria2
 - name: n0139
   type: hysteria2
@@ -212,13 +188,6 @@ proxies:
   password: d4ca9415f0eac7897472e1e5b86d2e96
   udp: true
   sni: promo.betust.net
-- name: hysteria2-1924749515
-  password: d4ca9415f0eac7897472e1e5b86d2e96
-  port: 443
-  server: promo.betust.net
-  skip-cert-verify: true
-  sni: ''
-  type: hysteria2
 - type: hysteria2
   password: d4ca9415f0eac7897472e1e5b86d2e96
   name: '@OutlineReleasedKey #2 [2]'
@@ -226,76 +195,102 @@ proxies:
   port: 443
   udp: true
   sni: promo.betust.net
-- name: C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
-  obfs: salamander
-  obfs-password: wyoOcudctAvHXATWFq6_2dNYgOD3htWY
-  password: kZcIGgZ56NMs0lhYOyHoBdhTmTZoibQU
-  port: 47751
-  server: 172.239.237.61
-  skip-cert-verify: true
-  sni: api.push.apple.com
+- name: '@monix_shop8 🇳🇱'
+  password: 04920673-035c-410d-94e4-5b1469d3fb6f
+  port: 42848
+  server: 171.22.183.158
+  skip-cert-verify: false
+  sni: 171.22.183.158
+  tls: false
   type: hysteria2
-  x-toolall-mihomo: true
-- name: hysteria2-2080037077
-  password: dongtaiwang.com
-  port: 23456
-  server: 198.247.124.187
-  skip-cert-verify: true
-  sni: 198.247.124.187
-  type: hysteria2
-- name: hysteria2-2124185266
-  password: 9acefc01-f649-42f8-a09e-9d62414f140b
+- name: hysteria2-1924749515
+  password: d4ca9415f0eac7897472e1e5b86d2e96
   port: 443
-  server: 146.103.102.187
+  server: promo.betust.net
   skip-cert-verify: true
-  sni: docs.blog-forme.ru
+  sni: ''
   type: hysteria2
-- name: hysteria2-2155187501
-  password: dongtaiwang.com
-  port: 23456
-  server: 198.247.124.187
-  skip-cert-verify: true
-  sni: 'off'
-  type: hysteria2
-- name: hysteria2-1853331407
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
+- name: hysteria2-1910185368
+  password: d4ca9415f0eac7897472e1e5b86d2e96
   port: 443
-  server: 202.146.222.29
-  skip-cert-verify: true
-  sni: https://t.me/wangcai2�
+  server: promo.betust.net
+  skip-cert-verify: false
+  sni: ''
   type: hysteria2
-- name: hysteria2-2063831135
-  password: u63SxILNwtrQZ7Y1ZrFaZfsA
-  port: 8443
-  server: 8.211.175.236
-  skip-cert-verify: true
-  sni: 'off'
+- name: hysteria2-2071260142
+  password: 04920673-035c-410d-94e4-5b1469d3fb6f
+  port: 42848
+  server: 171.22.183.158
+  skip-cert-verify: false
+  sni: ''
   type: hysteria2
-- name: hysteria2-2128485259
-  password: u63SxILNwtrQZ7Y1ZrFaZfsA
-  port: 8443
-  server: 8.211.175.236
+- name: hysteria2-1908518020
+  password: d4ca9415f0eac7897472e1e5b86d2e96
+  port: 443
+  server: 50.7.38.243
   skip-cert-verify: true
-  sni: bing.com,jp
+  sni: promo.betust.net
   type: hysteria2
-- name: '@FXxNET⚡️ #4'
-  type: hysteria2
-  server: 8.211.175.236
-  port: 8443
-  password: u63SxILNwtrQZ7Y1ZrFaZfsA
-  udp: true
+- name: hysteria2-1832764859
+  password: github.com/Alvin9999-newpac/fanqiang
+  port: 60111
+  server: 62.210.7.139
   skip-cert-verify: true
-- type: tuic
-  server: 179.254.94.184
-  port: 8444
-  uuid: c6898f49-359a-4211-b2f2-dad8af91ecf8
-  password: bcbc51ba0a32e30cfd675ebfe9116db2
-  udp: true
-  alpn:
-  - h3
+  sni: bing.com
+  type: hysteria2
+- name: hysteria2-2140017543
+  password: d4ca9415f0eac7897472e1e5b86d2e96
+  port: 443
+  server: promo.betust.net
+  skip-cert-verify: true
+  sni: 127.0.0.1
+  type: hysteria2
+- name: hysteria2-1926289829
+  password: github.com/Alvin9999-newpac/fanqiang
+  port: 60111
+  server: 62.210.7.139
+  skip-cert-verify: true
+  sni: css.rbxcdn.com
+  type: hysteria2
+- name: hysteria2-1853488318
+  password: github.com/Alvin9999-newpac/fanqiang
+  port: 60111
+  server: 62.210.7.139
+  skip-cert-verify: true
+  sni: google.com
+  type: hysteria2
+- name: hysteria2-1853487453
+  password: github.com/Alvin9999-newpac/fanqiang
+  port: 60111
+  server: 62.210.7.139
   skip-cert-verify: true
   sni: www.bing.com
-  name: 🇺🇸US-32
+  type: hysteria2
+- name: hysteria2-1929366684
+  password: d4ca9415f0eac7897472e1e5b86d2e96
+  port: 443
+  server: promo.betust.net
+  skip-cert-verify: true
+  sni: promo.betust.net
+  type: hysteria2
+- name: hysteria2-1853331477
+  password: 84a506ca5aca505696a454d828420b3f
+  port: 50160
+  server: 140.238.213.114
+  skip-cert-verify: true
+  sni: ''
+  type: hysteria2
+- name: US 🇺🇸 | @Raydikalx | BB7AFC
+  server: 198.247.70.193
+  port: 33556
+  type: tuic
+  uuid: 4aa8b639-21ab-45df-acf3-1b9f9a605e35
+  password: alvin9999.com
+  congestion-controller: cubic
+  udp-relay-mode: native
+  sni: quick2.634570.xyz
+  alpn:
+  - h3
 proxy-groups:
 - name: 自动-hysteria2
   type: url-test
@@ -305,36 +300,36 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
-  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
-  - hysteria2-2093033507
-  - hysteria2-2074289217
-  - hysteria2-2074570582
   - hysteria2-2145078731
-  - hysteria2-2072898040
-  - hysteria2-2074570585
+  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
+  - hysteria2-2074570582
+  - hysteria2-2093033507
+  - hysteria2-2158698367
+  - hysteria2-2074289217
   - '@monix_shop8 🇳🇱 [2]'
+  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
   - hysteria2-2068133692
-  - hysteria2-1903638912
-  - hysteria2-1910185368
-  - hysteria2-2120993141
-  - hysteria2-1908518020
-  - hysteria2-2140017543
-  - '@monix_shop8 🇳🇱'
+  - 🇳🇱 荷兰 | NLD 3
+  - '@OutlineReleasedKey #2'
+  - hysteria2-2124185266
   - hysteria2-2071819587
   - hysteria2-2070952133
-  - '@OutlineReleasedKey #2'
-  - hysteria2-1929366684
+  - hysteria2-1903638912
+  - hysteria2-2120993141
   - n0139
-  - hysteria2-1924749515
   - '@OutlineReleasedKey #2 [2]'
-  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
-  - hysteria2-2080037077
-  - hysteria2-2124185266
-  - hysteria2-2155187501
-  - hysteria2-1853331407
-  - hysteria2-2063831135
-  - hysteria2-2128485259
-  - '@FXxNET⚡️ #4'
+  - '@monix_shop8 🇳🇱'
+  - hysteria2-1924749515
+  - hysteria2-1910185368
+  - hysteria2-2071260142
+  - hysteria2-1908518020
+  - hysteria2-1832764859
+  - hysteria2-2140017543
+  - hysteria2-1926289829
+  - hysteria2-1853488318
+  - hysteria2-1853487453
+  - hysteria2-1929366684
+  - hysteria2-1853331477
 - name: 自动-anytls
   type: url-test
   url: https://www.google.com/generate_204
@@ -344,7 +339,7 @@ proxy-groups:
   lazy: true
   proxies:
   - D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_3af243bb
-  - 🇺🇸 美国 | USA 16
+  - 🇺🇸 美国 | USA 13
 - name: 自动-tuic
   type: url-test
   url: https://www.google.com/generate_204
@@ -353,59 +348,57 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
-  - '@V2ray_Collector'
-  - 🇺🇸US-32
+  - US 🇺🇸 | @Raydikalx | BB7AFC
 - name: 故障转移
   type: fallback
   url: https://www.google.com/generate_204
   interval: 120
   timeout: 2000
   proxies:
-  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
-  - hysteria2-2093033507
-  - hysteria2-2074289217
-  - hysteria2-2074570582
   - hysteria2-2145078731
+  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
+  - hysteria2-2074570582
+  - hysteria2-2093033507
+  - hysteria2-2158698367
+  - hysteria2-2074289217
   - D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_3af243bb
-  - 🇺🇸 美国 | USA 16
-  - hysteria2-2072898040
-  - '@V2ray_Collector'
-  - hysteria2-2074570585
+  - 🇺🇸 美国 | USA 13
   - '@monix_shop8 🇳🇱 [2]'
+  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
   - hysteria2-2068133692
-  - hysteria2-1903638912
-  - hysteria2-1910185368
-  - hysteria2-2120993141
-  - hysteria2-1908518020
-  - hysteria2-2140017543
-  - '@monix_shop8 🇳🇱'
+  - 🇳🇱 荷兰 | NLD 3
+  - '@OutlineReleasedKey #2'
+  - hysteria2-2124185266
   - hysteria2-2071819587
   - hysteria2-2070952133
-  - '@OutlineReleasedKey #2'
-  - hysteria2-1929366684
+  - hysteria2-1903638912
+  - hysteria2-2120993141
   - n0139
-  - hysteria2-1924749515
   - '@OutlineReleasedKey #2 [2]'
-  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
-  - hysteria2-2080037077
-  - hysteria2-2124185266
-  - hysteria2-2155187501
-  - hysteria2-1853331407
-  - hysteria2-2063831135
-  - hysteria2-2128485259
-  - '@FXxNET⚡️ #4'
-  - 🇺🇸US-32
+  - '@monix_shop8 🇳🇱'
+  - hysteria2-1924749515
+  - hysteria2-1910185368
+  - hysteria2-2071260142
+  - hysteria2-1908518020
+  - hysteria2-1832764859
+  - hysteria2-2140017543
+  - hysteria2-1926289829
+  - hysteria2-1853488318
+  - hysteria2-1853487453
+  - hysteria2-1929366684
+  - hysteria2-1853331477
+  - US 🇺🇸 | @Raydikalx | BB7AFC
 - name: DNS解析
   type: fallback
   url: https://cp.cloudflare.com/generate_204
   interval: 300
   timeout: 2000
   proxies:
-  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
-  - hysteria2-2093033507
-  - hysteria2-2074289217
-  - hysteria2-2074570582
   - hysteria2-2145078731
+  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
+  - hysteria2-2074570582
+  - hysteria2-2093033507
+  - hysteria2-2158698367
   - 故障转移
 - name: 手动
   type: select
@@ -416,40 +409,39 @@ proxy-groups:
   - 自动-anytls
   - 自动-tuic
   - 故障转移
-  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
-  - hysteria2-2093033507
-  - hysteria2-2074289217
-  - hysteria2-2074570582
   - hysteria2-2145078731
+  - A+🟢🇺🇸mob[🤖💬🔮🧩]_dokng.com_b6a6b37d
+  - hysteria2-2074570582
+  - hysteria2-2093033507
+  - hysteria2-2158698367
+  - hysteria2-2074289217
   - D🔴🇺🇸hos[🤖💬🔮🧩]_dokng.com_3af243bb
-  - 🇺🇸 美国 | USA 16
-  - hysteria2-2072898040
-  - '@V2ray_Collector'
-  - hysteria2-2074570585
+  - 🇺🇸 美国 | USA 13
   - '@monix_shop8 🇳🇱 [2]'
+  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
   - hysteria2-2068133692
-  - hysteria2-1903638912
-  - hysteria2-1910185368
-  - hysteria2-2120993141
-  - hysteria2-1908518020
-  - hysteria2-2140017543
-  - '@monix_shop8 🇳🇱'
+  - 🇳🇱 荷兰 | NLD 3
+  - '@OutlineReleasedKey #2'
+  - hysteria2-2124185266
   - hysteria2-2071819587
   - hysteria2-2070952133
-  - '@OutlineReleasedKey #2'
-  - hysteria2-1929366684
+  - hysteria2-1903638912
+  - hysteria2-2120993141
   - n0139
-  - hysteria2-1924749515
   - '@OutlineReleasedKey #2 [2]'
-  - C🟠🇳🇱hos[🤖💬🧩🎵]_dokng.com_fa4bbe37
-  - hysteria2-2080037077
-  - hysteria2-2124185266
-  - hysteria2-2155187501
-  - hysteria2-1853331407
-  - hysteria2-2063831135
-  - hysteria2-2128485259
-  - '@FXxNET⚡️ #4'
-  - 🇺🇸US-32
+  - '@monix_shop8 🇳🇱'
+  - hysteria2-1924749515
+  - hysteria2-1910185368
+  - hysteria2-2071260142
+  - hysteria2-1908518020
+  - hysteria2-1832764859
+  - hysteria2-2140017543
+  - hysteria2-1926289829
+  - hysteria2-1853488318
+  - hysteria2-1853487453
+  - hysteria2-1929366684
+  - hysteria2-1853331477
+  - US 🇺🇸 | @Raydikalx | BB7AFC
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
