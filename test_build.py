@@ -105,6 +105,25 @@ class StateLoadingTests(unittest.TestCase):
 
 
 class ConnectionIdentityTests(unittest.TestCase):
+    def test_hysteria2_realm_ports_conflict_is_removed(self):
+        node = build.normalize_node(
+            {
+                "type": "hysteria2",
+                "name": "realm-node",
+                "server": "example.com",
+                "port": 443,
+                "password": "secret",
+                "ports": "1000,2000-3000",
+                "hop-interval": 15,
+                "realm-opts": {"enable": True, "server-url": "https://realm.example.com"},
+            }
+        )
+
+        self.assertIsNotNone(node)
+        self.assertNotIn("ports", node)
+        self.assertNotIn("hop-interval", node)
+        self.assertIn("realm-opts", node)
+
     def test_port_reservations_are_distinct_and_held(self):
         api_socket, mixed_socket = build._reserve_distinct_ports()
         api_port = api_socket.getsockname()[1]

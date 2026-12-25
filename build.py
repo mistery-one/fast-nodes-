@@ -1,4 +1,3 @@
-```python
 #!/usr/bin/env python3
 """
 企业级高品质 Clash 订阅聚合、三阶段 Mihomo 实测、分级源池治理与质量门槛控制脚本 (build.py)
@@ -238,6 +237,23 @@ def _pick_two_free_ports() -> tuple[int, int]:
         return int(s1.getsockname()[1]), int(s2.getsockname()[1])
 
 
+def _reserve_distinct_ports() -> tuple[socket.socket, socket.socket]:
+    s1 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s2 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s1.bind(("127.0.0.1", 0))
+        s2.bind(("127.0.0.1", 0))
+        if s1.getsockname()[1] == s2.getsockname()[1]:
+            s2.close()
+            s2 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            s2.bind(("127.0.0.1", 0))
+        return s1, s2
+    except Exception:
+        s1.close()
+        s2.close()
+        raise
+
+
 def _atomic_write_text(path: str, content: str) -> None:
     """使用同目录临时文件 + fsync + os.replace 原子写盘。"""
     parent = os.path.dirname(os.path.abspath(path)) or "."
@@ -282,8 +298,10 @@ def fetch(url: str, timeout: int = 35) -> str:
         if "gzip" in enc or raw[:2] == b"\x1f\x8b":
             try:
                 raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read(MAX_FETCH_BYTES + 1)
-            except Exception:
-                pass
+            except (OSError, EOFError) as exc:
+                raise ValueError("无效或损坏的 gzip") from exc
+            if len(raw) > MAX_FETCH_BYTES:
+                raise ValueError(f"解压后的响应超过上限 {MAX_FETCH_BYTES} bytes")
         return raw.decode("utf-8-sig", "ignore")
 
 
@@ -330,8 +348,15 @@ def normalize_node(p: dict):
         if not str(p.get("auth-str") or p.get("auth_str") or p.get("auth") or "").strip():
             return None
 
+    realm_opts = p.get("realm-opts")
+    if ptype == "hysteria2" and isinstance(realm_opts, dict) and realm_opts.get("enable"):
+        node = dict(p)
+        node.pop("ports", None)
+        node.pop("hop-interval", None)
+    else:
+        node = dict(p)
+
     name = str(p.get("name") or "").strip() or f"{ptype}-{server}:{port}"
-    node = dict(p)
     node["type"] = ptype
     node["server"] = server
     node["port"] = port
@@ -340,17 +365,18 @@ def normalize_node(p: dict):
 
 
 def node_fingerprint(node: dict) -> str:
-    cred = (
-        node.get("password")
-        or node.get("token")
-        or node.get("auth-str")
-        or node.get("auth_str")
-        or node.get("auth")
-        or ""
-    )
-    uuid_val = node.get("uuid") or ""
-    sni = node.get("sni") or node.get("servername") or ""
-    raw = f"{node['type']}|{node['server'].lower()}|{node['port']}|{uuid_val}|{cred}|{str(sni).lower()}"
+    non_identity_fields = {"name", "udp", "tfo", "dialer-proxy"}
+    connection = {
+        key: value
+        for key, value in node.items()
+        if key not in non_identity_fields
+    }
+    if "server" in connection:
+        connection["server"] = str(connection["server"]).strip().lower()
+    for key in ("sni", "servername", "host"):
+        if key in connection:
+            connection[key] = str(connection[key]).strip().lower()
+    raw = json.dumps(connection, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha1(raw.encode("utf-8", "ignore")).hexdigest()
 
 
@@ -372,17 +398,42 @@ def load_state() -> dict:
         return default_state
 
     now = time.time()
+
+    def safe_expiry(value: object, max_ttl: int) -> float:
+        expiry = safe_float(value, default=0.0)
+        if expiry <= now or expiry > now + max_ttl:
+            return 0.0
+        return expiry
+
+    def safe_timestamp(value: object) -> float:
+        timestamp = safe_float(value, default=0.0)
+        if timestamp < 0 or timestamp > now + DISCOVER_EVERY:
+            return 0.0
+        return timestamp
+
+    def safe_count(value: object, maximum: int = 1_000_000_000) -> int:
+        count = safe_int(value, default=-1)
+        return count if 0 <= count <= maximum else 0
+
     retired = raw.get("retired_sources")
     if isinstance(retired, list):
         retired_map = {u: now + RETIRED_TTL for u in retired if isinstance(u, str)}
     elif isinstance(retired, dict):
-        retired_map = {k: safe_float(v) for k, v in retired.items() if isinstance(k, str)}
+        retired_map = {
+            k: expiry
+            for k, v in retired.items()
+            if isinstance(k, str) and (expiry := safe_expiry(v, RETIRED_TTL)) > 0
+        }
     else:
         retired_map = {}
 
     probation = raw.get("probation_sources")
     probation_map = (
-        {k: safe_float(v) for k, v in probation.items() if isinstance(k, str)}
+        {
+            k: expiry
+            for k, v in probation.items()
+            if isinstance(k, str) and (expiry := safe_expiry(v, PROBATION_TTL)) > 0
+        }
         if isinstance(probation, dict)
         else {}
     )
@@ -396,19 +447,20 @@ def load_state() -> dict:
         for url, info in stats_raw.items():
             if not isinstance(url, str) or not isinstance(info, dict):
                 continue
+            runs = safe_count(info.get("runs"))
             stats[url] = {
-                "runs": safe_int(info.get("runs")),
-                "ok_runs": safe_int(info.get("ok_runs")),
-                "fail_streak": safe_int(info.get("fail_streak")),
-                "total_ok_nodes": safe_int(info.get("total_ok_nodes")),
-                "last_ratio": safe_float(info.get("last_ratio")),
-                "score": safe_float(info.get("score")),
-                "last_seen": safe_float(info.get("last_seen")),
+                "runs": runs,
+                "ok_runs": min(safe_count(info.get("ok_runs")), runs),
+                "fail_streak": min(safe_count(info.get("fail_streak")), runs),
+                "total_ok_nodes": safe_count(info.get("total_ok_nodes")),
+                "last_ratio": min(max(safe_float(info.get("last_ratio")), 0.0), 1.0),
+                "score": min(max(safe_float(info.get("score")), 0.0), 100.0),
+                "last_seen": safe_timestamp(info.get("last_seen")),
             }
 
     return {
-        "last_discover": safe_float(raw.get("last_discover")),
-        "last_healthy_sources": safe_int(raw.get("last_healthy_sources")),
+        "last_discover": safe_timestamp(raw.get("last_discover")),
+        "last_healthy_sources": safe_count(raw.get("last_healthy_sources"), MAX_SOURCES),
         "active_sources": active,
         "probation_sources": probation_map,
         "retired_sources": retired_map,
@@ -664,12 +716,22 @@ def _measure_download_kbps(mixed_port: int) -> float:
     return round(best, 1)
 
 
+def _select_speed_test_pairs(speed_candidates: list, measured_speeds: dict) -> list:
+    return [
+        (delay, node)
+        for delay, node in speed_candidates
+        if measured_speeds.get(node["name"], 0.0) >= MIN_SPEED_KBPS
+    ]
+
+
 def probe(nodes: list) -> list:
     global delays, probe_pairs, speeds_kbps
     speeds_kbps = {}
 
     binary = ensure_mihomo()
-    api_port, mixed_port = _pick_two_free_ports()
+    api_socket, mixed_socket = _reserve_distinct_ports()
+    api_port = int(api_socket.getsockname()[1])
+    mixed_port = int(mixed_socket.getsockname()[1])
     api_base = f"http://127.0.0.1:{api_port}"
 
     cfg = {
@@ -698,6 +760,8 @@ def probe(nodes: list) -> list:
         yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 
     log_file = open(log_path, "w+", encoding="utf-8", errors="ignore")
+    api_socket.close()
+    mixed_socket.close()
     proc = subprocess.Popen(
         [binary, "-d", workdir, "-f", cfg_path],
         stdout=log_file,
@@ -774,19 +838,17 @@ def probe(nodes: list) -> list:
                 speed_candidates.append(pair)
 
         # 使用单进程切换 + 并发下载窗口控制：按组串行切换避免全局选择器互相覆盖
-        fast_verified = []
         slow_dropped = 0
         for d, node in speed_candidates:
             name = node["name"]
             if not _switch_selector(api_base, "SPEED_TEST", name):
                 continue
             kbps = _measure_download_kbps(mixed_port)
-            if kbps >= MIN_SPEED_KBPS:
-                speeds_kbps[name] = kbps
-                fast_verified.append((d, node))
-            else:
+            speeds_kbps[name] = kbps
+            if kbps < MIN_SPEED_KBPS:
                 slow_dropped += 1
 
+        fast_verified = _select_speed_test_pairs(speed_candidates, speeds_kbps)
         fast_verified.sort(key=lambda x: (-speeds_kbps.get(x[1]["name"], 0.0), x[0]))
         if len(fast_verified) >= MIN_TOTAL_VALID_NODES:
             final_pairs = fast_verified
@@ -1031,8 +1093,12 @@ def select_final_nodes() -> list:
                 break
             if node["name"] in used_names:
                 continue
+            src = NODE_SRC.get(node["name"], "")
+            if src_counts[src] >= MAX_PER_SOURCE_SOFT:
+                continue
             selected.append((d, node))
             used_names.add(node["name"])
+            src_counts[src] += 1
             current_t += 1
 
     selected.sort(key=rank_key)
@@ -1258,4 +1324,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"致命错误：{exc}", file=sys.stderr)
         sys.exit(1)
-```
