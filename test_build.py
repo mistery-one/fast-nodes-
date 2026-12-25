@@ -235,6 +235,53 @@ class NodeSelectionTests(unittest.TestCase):
 
         self.assertEqual(len(selected), 2)
 
+    def test_region_detection_is_name_based_and_deterministic(self):
+        self.assertEqual(build.region_name("🇺🇸 United States [1]"), "美国")
+        self.assertEqual(build.region_name("香港-HK-01"), "香港")
+        self.assertEqual(build.region_name("日本 | JP"), "日本")
+        self.assertEqual(build.region_name("generic-node"), "")
+
+
+class VergeProfileTests(unittest.TestCase):
+    def test_write_creates_valid_verge_profile_and_preserves_traits(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_out = build.OUT
+            build.OUT = os.path.join(tmpdir, "fast.yaml")
+            nodes = [
+                {
+                    "name": "美国-US-01",
+                    "type": "trojan",
+                    "server": "us.example.com",
+                    "port": 443,
+                    "password": "secret",
+                },
+                {
+                    "name": "日本-JP-01",
+                    "type": "hysteria2",
+                    "server": "jp.example.com",
+                    "port": 443,
+                    "password": "secret",
+                },
+            ]
+            try:
+                build.write(nodes)
+                with open(build.OUT, "r", encoding="utf-8") as handle:
+                    cfg = build.yaml.safe_load(handle)
+            finally:
+                build.OUT = original_out
+
+        self.assertEqual(cfg["external-controller"], "127.0.0.1:9090")
+        self.assertTrue(cfg["unified-delay"])
+        group_names = {group["name"] for group in cfg["proxy-groups"]}
+        self.assertIn("自动选择", group_names)
+        self.assertIn("故障转移", group_names)
+        self.assertIn("DNS解析", group_names)
+        self.assertIn("手动", group_names)
+        self.assertIn("地区-美国", group_names)
+        self.assertIn("地区-日本", group_names)
+        self.assertIn("PROCESS-NAME,com.openai.chatgpt,手动", cfg["rules"])
+        self.assertIn("MATCH,手动", cfg["rules"])
+
 
 if __name__ == "__main__":
     unittest.main()

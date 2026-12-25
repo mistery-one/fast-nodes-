@@ -140,6 +140,7 @@ SPEED_SCORE_WEIGHT = 0.70
 DELAY_SCORE_WEIGHT = 0.30
 ENABLE_PUSH_TRIGGER = True
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+EXTERNAL_CONTROLLER = "127.0.0.1:9090"
 
 PROXY_APPS = [
     "com.dreamotion.roadtovalor",
@@ -1135,6 +1136,56 @@ def select_final_nodes() -> list:
     return [node for _, node in selected]
 
 
+REGION_MARKERS = (
+    ("美国", ("美国", "united states", "_us_", "us", "🇺🇸")),
+    ("香港", ("香港", "hong kong", "_hk_", "hk", "🇭🇰")),
+    ("台湾", ("台湾", "taiwan", "_tw_", "tw", "🇹🇼")),
+    ("日本", ("日本", "japan", "_jp_", "jp", "🇯🇵")),
+    ("新加坡", ("新加坡", "singapore", "_sg_", "sg", "🇸🇬")),
+    ("韩国", ("韩国", "korea", "_kr_", "kr", "🇰🇷")),
+    ("德国", ("德国", "germany", "_de_", "de", "🇩🇪")),
+    ("法国", ("法国", "france", "_fr_", "fr", "🇫🇷")),
+    ("英国", ("英国", "united kingdom", "_uk_", "_gb_", "gb", "🇬🇧")),
+)
+
+
+def region_name(node_name: str) -> str:
+    text = f" {str(node_name).strip().lower()} "
+    for label, markers in REGION_MARKERS:
+        for marker in markers:
+            marker = marker.lower().strip()
+            if len(marker) == 2 and marker.isascii():
+                if re.search(rf"(^|[^a-z0-9]){re.escape(marker)}([^a-z0-9]|$)", text):
+                    return label
+            elif marker in text:
+                return label
+    return ""
+
+
+def validate_profile(cfg: dict) -> None:
+    if not isinstance(cfg.get("proxies"), list) or not cfg["proxies"]:
+        raise ValueError("配置缺少 proxies")
+
+    names = [p.get("name") for p in cfg["proxies"] if isinstance(p, dict)]
+    if len(names) != len(set(names)):
+        raise ValueError("配置包含重复代理名称")
+
+    groups = cfg.get("proxy-groups")
+    if not isinstance(groups, list) or not groups:
+        raise ValueError("配置缺少 proxy-groups")
+
+    group_names = {g.get("name") for g in groups if isinstance(g, dict)}
+    required_groups = {"自动选择", "故障转移", "DNS解析", "手动"}
+    missing = required_groups - group_names
+    if missing:
+        raise ValueError(f"配置缺少代理组: {', '.join(sorted(missing))}")
+
+    if not isinstance(cfg.get("rules"), list) or not cfg["rules"]:
+        raise ValueError("配置缺少 rules")
+    if cfg.get("external-controller") != EXTERNAL_CONTROLLER:
+        raise ValueError("external-controller 配置不符合 Clash Verge 兼容设置")
+
+
 def write(nodes: list) -> None:
     names = [n["name"] for n in nodes]
     by_type = defaultdict(list)
@@ -1175,6 +1226,45 @@ def write(nodes: list) -> None:
 
     groups.append(
         {
+            "name": "自动选择",
+            "type": "url-test",
+            "url": CHECK_URL,
+            "interval": 180,
+            "tolerance": 50,
+            "timeout": 2000,
+            "lazy": True,
+            "proxies": names,
+        }
+    )
+
+    region_groups = defaultdict(list)
+    for name in names:
+        region = region_name(name)
+        if region:
+            region_groups[region].append(name)
+
+    region_group_names = []
+    for region in ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国"):
+        lst = region_groups.get(region)
+        if not lst:
+            continue
+        gname = f"地区-{region}"
+        groups.append(
+            {
+                "name": gname,
+                "type": "url-test",
+                "url": CHECK_URL,
+                "interval": 180,
+                "tolerance": 100,
+                "timeout": 2000,
+                "lazy": True,
+                "proxies": lst,
+            }
+        )
+        region_group_names.append(gname)
+
+    groups.append(
+        {
             "name": "故障转移",
             "type": "fallback",
             "url": CHECK_URL,
@@ -1200,7 +1290,13 @@ def write(nodes: list) -> None:
         {
             "name": "手动",
             "type": "select",
-            "proxies": ["DIRECT", "REJECT", "自动-综合最快"] + proto_group_names + ["故障转移"] + names,
+            "proxies": (
+                ["DIRECT", "REJECT", "自动-综合最快", "自动选择"]
+                + proto_group_names
+                + region_group_names
+                + ["故障转移"]
+                + names
+            ),
         }
     )
 
@@ -1217,11 +1313,17 @@ def write(nodes: list) -> None:
         "mode": "rule",
         "log-level": "warning",
         "ipv6": False,
+        "external-controller": EXTERNAL_CONTROLLER,
+        "global-client-fingerprint": "chrome",
         "unified-delay": True,
         "tcp-concurrent": True,
         "keep-alive-idle": 600,
         "keep-alive-interval": 15,
         "find-process-mode": "strict",
+        "profile": {
+            "store-selected": True,
+            "store-fake-ip": True,
+        },
         "sniffer": {
             "enable": True,
             "force-dns-mapping": True,
@@ -1267,7 +1369,13 @@ def write(nodes: list) -> None:
             "MATCH,手动",
         ],
     }
-    _atomic_write_text(OUT, yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
+    validate_profile(cfg)
+    rendered = yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False)
+    parsed = yaml.safe_load(rendered)
+    if not isinstance(parsed, dict):
+        raise ValueError("生成的 Clash Verge 配置无法解析")
+    validate_profile(parsed)
+    _atomic_write_text(OUT, rendered)
 
 
 def write_report(sources_count: int, candidates_count: int, final_nodes: list, st: dict) -> None:
