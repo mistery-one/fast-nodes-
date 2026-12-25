@@ -1,29 +1,31 @@
 {
-  "last_discover": 1798218041.0090234,
-  "last_healthy_sources": 10,
+  "last_discover": 1798231098.9340017,
+  "last_healthy_sources": 8,
   "active_sources": [
     "https://cdn.jsdelivr.net/gh/Ruk1ng001/freeSub@main/clash.yaml",
     "https://cdn.jsdelivr.net/gh/badhope/nodepulse@main/site/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/zhuhaiuk/free-nodes@main/clash_config.yaml",
     "https://cdn.jsdelivr.net/gh/ma-1003/pony-nodes@main/dist/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0005.yaml",
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/merged.yaml",
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0004.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0005.yaml",
+    "https://cdn.jsdelivr.net/gh/awwy1222/node-checker-sub@main/sub.yaml",
     "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml",
     "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta-2.yaml",
-    "https://cdn.jsdelivr.net/gh/shaoyouvip/free@main/mihomo.yaml",
-    "https://cdn.jsdelivr.net/gh/lorenzazy7kenyon/free-vpn-subscriptions@main/output/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/merged.yaml",
-    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.meta.yml",
-    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0003.yaml",
-    "https://cdn.jsdelivr.net/gh/shifeiquan520/shifeiquan3@main/output/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/awwy1222/node-checker-sub@main/sub.yaml",
-    "https://cdn.jsdelivr.net/gh/lyy00702/clash-node-aggregator@main/dist/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0001.yaml",
     "https://cdn.jsdelivr.net/gh/maxbirdman/auto_meta_yml@main/outcome.meta.yml",
-    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0002.yaml",
+    "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/global.yaml",
+    "https://cdn.jsdelivr.net/gh/zhuhaiuk/free-nodes@main/clash_config.yaml",
+    "https://cdn.jsdelivr.net/gh/lorenzazy7kenyon/free-vpn-subscriptions@main/output/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/shifeiquan520/shifeiquan3@main/output/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/lyy00702/clash-node-aggregator@main/dist/clash.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0003.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0001.yaml",
     "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.meta.yml",
-    "https://cdn.jsdelivr.net/gh/evangrubb/sub-web@main/front-x.yaml",
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0002.yaml",
+    "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.meta.yml",
+    "https://cdn.jsdelivr.net/gh/shaoyouvip/free@main/mihomo.yaml",
     "https://cdn.jsdelivr.net/gh/vastguo/clash-nodes@main/clash/latest.yaml",
+    "https://cdn.jsdelivr.net/gh/evangrubb/sub-web@main/front-x.yaml",
+    "https://cdn.jsdelivr.net/gh/jostar1101/free-clash-sub@main/clash-merged-clean.yaml",
     "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/clash.yaml",
     "https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml",
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/clash.yaml",
@@ -36,7 +38,6 @@
     "https://cdn.jsdelivr.net/gh/Epodonios/v2ray-configs@main/All_Configs_Sub.yaml",
     "https://cdn.jsdelivr.net/gh/Kwinshadow/TelegramV2rayCollector@main/sublinks/clash.yaml",
     "https://cdn.jsdelivr.net/gh/Leechuihui/FreeHarbor@main/clients/clash.yaml",
-    "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/global.yaml",
     "https://cdn.jsdelivr.net/gh/NiREvil/vless@main/sub/clash-meta.yml",
     "https://cdn.jsdelivr.net/gh/Pawdroid/Free-servers@main/clash.yaml",
     "https://cdn.jsdelivr.net/gh/PuddinCat/BestClash@main/proxies.yaml",
@@ -50,7 +51,6 @@
     "https://cdn.jsdelivr.net/gh/elvisl8/sub-collector@main/out/merged-clash.yaml",
     "https://cdn.jsdelivr.net/gh/freefq/free@master/clash.yaml",
     "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.yaml",
-    "https://cdn.jsdelivr.net/gh/jostar1101/free-clash-sub@main/clash-merged-clean.yaml",
     "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml",
     "https://cdn.jsdelivr.net/gh/kzeng/free-proxy-airport@master/docs/clash.yaml",
     "https://cdn.jsdelivr.net/gh/lagzian/SS-Collector@main/mix_clash.yaml",
@@ -90,571 +90,571 @@
   },
   "source_stats": {
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0001.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 4,
-      "fail_streak": 2,
+      "fail_streak": 3,
       "total_ok_nodes": 334,
-      "last_ratio": 0.0101,
-      "score": 21.13,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0048,
+      "score": 16.82,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0002.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 3,
-      "fail_streak": 10,
+      "fail_streak": 11,
       "total_ok_nodes": 57,
-      "last_ratio": 0.0137,
-      "score": 15.96,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0,
+      "score": 10.0,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0003.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 4,
-      "fail_streak": 9,
+      "fail_streak": 10,
       "total_ok_nodes": 61,
-      "last_ratio": 0.0286,
-      "score": 27.97,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0078,
+      "score": 17.11,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0004.yaml": {
-      "runs": 17,
-      "ok_runs": 11,
-      "fail_streak": 0,
-      "total_ok_nodes": 220,
-      "last_ratio": 0.0333,
-      "score": 44.16,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0005.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 12,
       "fail_streak": 0,
+      "total_ok_nodes": 222,
+      "last_ratio": 0.0333,
+      "score": 45.33,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/all-verified/clash-0005.yaml": {
+      "runs": 18,
+      "ok_runs": 12,
+      "fail_streak": 1,
       "total_ok_nodes": 140,
-      "last_ratio": 0.0484,
-      "score": 50.19,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0164,
+      "score": 42.64,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/merged.yaml": {
-      "runs": 17,
-      "ok_runs": 8,
-      "fail_streak": 8,
-      "total_ok_nodes": 111,
-      "last_ratio": 0.0133,
-      "score": 33.56,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.yaml": {
-      "runs": 17,
-      "ok_runs": 0,
-      "fail_streak": 17,
-      "total_ok_nodes": 0,
-      "last_ratio": 0.0,
-      "score": 0.0,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml": {
-      "runs": 17,
-      "ok_runs": 0,
-      "fail_streak": 17,
-      "total_ok_nodes": 0,
-      "last_ratio": 0.0,
-      "score": 0.0,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/cipherorcom/free-nodes@main/mihomo.yaml": {
-      "runs": 17,
-      "ok_runs": 0,
-      "fail_streak": 17,
-      "total_ok_nodes": 0,
-      "last_ratio": 0.0,
-      "score": 0.0,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 9,
       "fail_streak": 0,
+      "total_ok_nodes": 126,
+      "last_ratio": 0.0498,
+      "score": 49.98,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashmeta.yaml": {
+      "runs": 18,
+      "ok_runs": 0,
+      "fail_streak": 18,
+      "total_ok_nodes": 0,
+      "last_ratio": 0.0,
+      "score": 0.0,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/anaer/Sub@main/clash.yaml": {
+      "runs": 18,
+      "ok_runs": 0,
+      "fail_streak": 18,
+      "total_ok_nodes": 0,
+      "last_ratio": 0.0,
+      "score": 0.0,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/cipherorcom/free-nodes@main/mihomo.yaml": {
+      "runs": 18,
+      "ok_runs": 0,
+      "fail_streak": 18,
+      "total_ok_nodes": 0,
+      "last_ratio": 0.0,
+      "score": 0.0,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml": {
+      "runs": 18,
+      "ok_runs": 9,
+      "fail_streak": 1,
       "total_ok_nodes": 41,
-      "last_ratio": 0.0519,
-      "score": 40.96,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.025,
+      "score": 34.5,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta-2.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 10,
-      "fail_streak": 3,
+      "fail_streak": 4,
       "total_ok_nodes": 15,
       "last_ratio": 0.0,
-      "score": 35.29,
-      "last_seen": 1798218041.00863
+      "score": 33.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/lyy00702/clash-node-aggregator@main/dist/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 6,
-      "fail_streak": 9,
+      "fail_streak": 10,
       "total_ok_nodes": 20,
       "last_ratio": 0.0,
-      "score": 21.18,
-      "last_seen": 1798218041.00863
+      "score": 20.0,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.meta.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 3,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "total_ok_nodes": 4,
-      "last_ratio": 0.2,
-      "score": 32.59,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0,
+      "score": 10.0,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/chengaopan/AutoMergePublicNodes@main/list.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/LeilaoMi/AutoMergePublicNodes-Optimized@main/output/global.yaml": {
-      "runs": 17,
-      "ok_runs": 0,
-      "fail_streak": 17,
-      "total_ok_nodes": 0,
-      "last_ratio": 0.0,
-      "score": 0.0,
-      "last_seen": 1798218041.00863
+      "runs": 18,
+      "ok_runs": 1,
+      "fail_streak": 0,
+      "total_ok_nodes": 1,
+      "last_ratio": 1.0,
+      "score": 29.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/haiwanai/free-nodes@main/sub.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/zhuhaiuk/free-nodes@main/clash_config.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 8,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "total_ok_nodes": 12,
-      "last_ratio": 1.0,
-      "score": 54.24,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0,
+      "score": 26.67,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/lorenzazy7kenyon/free-vpn-subscriptions@main/output/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 7,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "total_ok_nodes": 14,
-      "last_ratio": 0.0741,
-      "score": 34.11,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0,
+      "score": 23.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/elvisl8/sub-collector@main/out/merged-clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Ruk1ng001/freeSub@main/clash.yaml": {
-      "runs": 17,
-      "ok_runs": 16,
+      "runs": 18,
+      "ok_runs": 17,
       "fail_streak": 0,
-      "total_ok_nodes": 119,
-      "last_ratio": 0.1273,
-      "score": 76.2,
-      "last_seen": 1798218041.00863
+      "total_ok_nodes": 139,
+      "last_ratio": 0.3704,
+      "score": 96.67,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/jostar1101/free-clash-sub@main/clash-merged-clean.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
-      "last_ratio": 0.0,
-      "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0081,
+      "score": 1.81,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/vastguo/clash-nodes@main/clash/latest.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 1,
-      "fail_streak": 2,
+      "fail_streak": 3,
       "total_ok_nodes": 1,
       "last_ratio": 0.0,
-      "score": 3.53,
-      "last_seen": 1798218041.00863
+      "score": 3.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/evangrubb/sub-web@main/front-x.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
-      "last_ratio": 0.007,
-      "score": 3.7,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0047,
+      "score": 2.47,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/0xRadikal/Free-v2ray-Configs@main/all/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0039,
       "score": 1.39,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/shifeiquan520/shifeiquan3@main/output/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 7,
-      "fail_streak": 5,
+      "fail_streak": 6,
       "total_ok_nodes": 7,
       "last_ratio": 0.0,
-      "score": 24.71,
-      "last_seen": 1798218041.00863
+      "score": 23.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Au1rxx/free-vpn-subscriptions@main/output/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/nodev2ray.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/lanzm/MetaFetch@master/list.meta.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/ripaojiedian/freenode@main/clash": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/looomix/Node-Configs@main/configs/clash/config.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/auuuu4/clash-sub-auto@master/s/y37ocm2gmz4m018gwkfbrraeaijr/sub.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/aghorbani84/ray-finder@master/output/clash-china.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/awwy1222/node-checker-sub@main/sub.yaml": {
-      "runs": 17,
-      "ok_runs": 6,
-      "fail_streak": 2,
-      "total_ok_nodes": 27,
-      "last_ratio": 0.0,
-      "score": 21.18,
-      "last_seen": 1798218041.00863
+      "runs": 18,
+      "ok_runs": 7,
+      "fail_streak": 0,
+      "total_ok_nodes": 28,
+      "last_ratio": 0.1667,
+      "score": 41.0,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Leechuihui/FreeHarbor@main/clients/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/liuweicool77-maker/free-node-hub@main/dist/free-proxies.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/kzeng/free-proxy-airport@master/docs/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.meta.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 4,
-      "fail_streak": 13,
+      "fail_streak": 14,
       "total_ok_nodes": 4,
       "last_ratio": 0.0,
-      "score": 14.12,
-      "last_seen": 1798218041.00863
+      "score": 13.33,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/peasoft/NoMoreWalls@master/list.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/PuddinCat/BestClash@main/proxies.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/mfuu/v2ray@master/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/mahdibland/V2RayAggregator@master/Eternity.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/mahdibland/SSAggregator@master/Eternity.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Pawdroid/Free-servers@main/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/aiboboxx/clashfree@main/clash.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Epodonios/v2ray-configs@main/All_Configs_Sub.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/lagzian/SS-Collector@main/mix_clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/AzadNetCH/Clash@main/AzadNet.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/snakem982/proxypool@main/source/clash-meta.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/clashfree.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/wenode.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Barabama/FreeNodes@main/nodes/ndnode.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/freefq/free@master/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/wrfree/free@main/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/w1770946466/Auto_proxy@main/Long_term_subscription_num.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/vxiaov/free_proxies@main/clash/clash.provider.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/openrunner/clash-freenode@main/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/zhangkaiitugithub/passcro@main/speednodes.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/NiREvil/vless@main/sub/clash-meta.yml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Surfboardv2ray/TGParse@main/config/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Kwinshadow/TelegramV2rayCollector@main/sublinks/clash.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/shaoyouvip/free@main/mihomo.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 2,
-      "fail_streak": 0,
+      "fail_streak": 1,
       "total_ok_nodes": 5,
-      "last_ratio": 0.3,
-      "score": 35.06,
-      "last_seen": 1798218041.00863
+      "last_ratio": 0.0,
+      "score": 6.67,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml": {
-      "runs": 17,
+      "runs": 18,
       "ok_runs": 0,
-      "fail_streak": 17,
+      "fail_streak": 18,
       "total_ok_nodes": 0,
       "last_ratio": 0.0,
       "score": 0.0,
-      "last_seen": 1798218041.00863
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/billkit/vanic-mix-subs@main/vanic_merged.yaml": {
       "runs": 6,
@@ -711,13 +711,13 @@
       "last_seen": 1798159918.9128206
     },
     "https://cdn.jsdelivr.net/gh/ma-1003/pony-nodes@main/dist/clash.yaml": {
-      "runs": 9,
-      "ok_runs": 4,
+      "runs": 10,
+      "ok_runs": 5,
       "fail_streak": 0,
-      "total_ok_nodes": 4,
-      "last_ratio": 0.5,
-      "score": 52.67,
-      "last_seen": 1798218041.00863
+      "total_ok_nodes": 5,
+      "last_ratio": 0.25,
+      "score": 56.0,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/dongchengjie/airport@main/subs/soroushmirzaei.yaml": {
       "runs": 3,
@@ -729,22 +729,22 @@
       "last_seen": 1798183889.6309185
     },
     "https://cdn.jsdelivr.net/gh/maxbirdman/auto_meta_yml@main/outcome.meta.yml": {
-      "runs": 6,
-      "ok_runs": 2,
-      "fail_streak": 1,
-      "total_ok_nodes": 2,
-      "last_ratio": 0.0,
-      "score": 20.0,
-      "last_seen": 1798218041.00863
-    },
-    "https://cdn.jsdelivr.net/gh/badhope/nodepulse@main/site/clash.yaml": {
-      "runs": 6,
+      "runs": 7,
       "ok_runs": 3,
       "fail_streak": 0,
       "total_ok_nodes": 3,
+      "last_ratio": 0.0588,
+      "score": 32.6,
+      "last_seen": 1798231098.9336596
+    },
+    "https://cdn.jsdelivr.net/gh/badhope/nodepulse@main/site/clash.yaml": {
+      "runs": 7,
+      "ok_runs": 4,
+      "fail_streak": 0,
+      "total_ok_nodes": 4,
       "last_ratio": 0.25,
-      "score": 56.0,
-      "last_seen": 1798218041.00863
+      "score": 60.29,
+      "last_seen": 1798231098.9336596
     },
     "https://cdn.jsdelivr.net/gh/freenodess/freenodess@main/nodes/clash.yaml": {
       "runs": 3,
