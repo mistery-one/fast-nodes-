@@ -138,6 +138,13 @@ class ConnectionIdentityTests(unittest.TestCase):
             api_socket.close()
             mixed_socket.close()
 
+    def test_pick_two_free_ports_are_distinct(self):
+        api_port, mixed_port = build._pick_two_free_ports()
+
+        self.assertGreater(api_port, 0)
+        self.assertGreater(mixed_port, 0)
+        self.assertNotEqual(api_port, mixed_port)
+
     def test_fingerprint_includes_transport_options(self):
         base = {
             "type": "vmess",
@@ -189,6 +196,14 @@ class FetchTests(unittest.TestCase):
 
 
 class NodeSelectionTests(unittest.TestCase):
+    def test_node_score_combines_speed_and_delay(self):
+        fast_low_delay = build._compute_node_score(100, 1000, 1000)
+        slow_low_delay = build._compute_node_score(100, 500, 1000)
+
+        self.assertGreater(fast_low_delay, slow_low_delay)
+        self.assertGreaterEqual(fast_low_delay, 0.0)
+        self.assertLessEqual(fast_low_delay, 100.0)
+
     def test_only_speed_verified_nodes_are_selected(self):
         passing = (5, {"name": "passing"})
         slow = (10, {"name": "slow"})
