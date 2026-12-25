@@ -1,4 +1,4 @@
-```python
+
 # ... existing code ...
 import subprocess
 import sys
@@ -305,4 +305,4 @@ def write_report(
     }
     _atomic_write_text(REPORT_FILE, json.dumps(report, ensure_ascii=False, indent=2))
 # ... existing code ...
-```
+
