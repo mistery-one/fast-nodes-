@@ -282,6 +282,54 @@ class VergeProfileTests(unittest.TestCase):
         self.assertIn("PROCESS-NAME,com.openai.chatgpt,手动", cfg["rules"])
         self.assertIn("MATCH,手动", cfg["rules"])
 
+    def test_all_proxy_groups_follow_final_nodes_and_refresh_eagerly(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_out = build.OUT
+            build.OUT = os.path.join(tmpdir, "fast.yaml")
+            types = ["hysteria2", "anytls", "trojan", "hysteria", "tuic"]
+            regions = ["美国", "日本", "香港", "德国"]
+            nodes = [
+                {
+                    "name": f"{regions[index % len(regions)]}-Node-{index:02d}",
+                    "type": types[index % len(types)],
+                    "server": f"node-{index}.example.com",
+                    "port": 443,
+                    "password": "secret",
+                }
+                for index in range(18)
+            ]
+            try:
+                build.write(nodes)
+                with open(build.OUT, "r", encoding="utf-8") as handle:
+                    cfg = build.yaml.safe_load(handle)
+            finally:
+                build.OUT = original_out
+
+        all_names = [node["name"] for node in nodes]
+        groups = {group["name"]: group for group in cfg["proxy-groups"]}
+
+        # Every non-manual group must keep its fastest-node health checks current
+        # without waiting for the user to select that group.
+        for name, group in groups.items():
+            if name != "手动":
+                self.assertFalse(group.get("lazy", False), name)
+
+        # The overall fastest group must consider every final node, not a fixed prefix.
+        self.assertEqual(groups["自动-综合最快"]["proxies"], all_names)
+        self.assertEqual(groups["自动选择"]["proxies"], all_names)
+        self.assertEqual(groups["故障转移"]["proxies"], all_names)
+        self.assertEqual(groups["DNS解析"]["proxies"], all_names[:5] + ["故障转移"])
+        for name in all_names:
+            self.assertIn(name, groups["手动"]["proxies"])
+
+        for node_type in set(types):
+            expected = [node["name"] for node in nodes if node["type"] == node_type]
+            self.assertEqual(groups[f"自动-{node_type}"]["proxies"], expected)
+
+        for region in set(regions):
+            expected = [node["name"] for node in nodes if node["name"].startswith(region)]
+            self.assertEqual(groups[f"地区-{region}"]["proxies"], expected)
+
 
 if __name__ == "__main__":
     unittest.main()
