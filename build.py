@@ -1200,7 +1200,7 @@ def write(nodes: list) -> None:
                 "name": "自动-综合最快",
                 "type": "url-test",
                 "url": CHECK_URL,
-                "interval": 150,
+                "interval": 60,
                 "tolerance": 80,
                 "timeout": 2000,
                 "lazy": False,

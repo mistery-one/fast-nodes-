@@ -316,6 +316,7 @@ class VergeProfileTests(unittest.TestCase):
 
         # The overall fastest group must consider every final node, not a fixed prefix.
         self.assertEqual(groups["自动-综合最快"]["proxies"], all_names)
+        self.assertEqual(groups["自动-综合最快"]["interval"], 60)
         self.assertEqual(groups["自动选择"]["proxies"], all_names)
         self.assertEqual(groups["故障转移"]["proxies"], all_names)
         self.assertEqual(groups["DNS解析"]["proxies"], all_names[:5] + ["故障转移"])
