@@ -1204,7 +1204,7 @@ def write(nodes: list) -> None:
                 "tolerance": 80,
                 "timeout": 2000,
                 "lazy": False,
-                "proxies": names[:15],
+                "proxies": names,
             }
         )
 
@@ -1218,7 +1218,7 @@ def write(nodes: list) -> None:
                 "interval": 180,
                 "tolerance": 100,
                 "timeout": 2000,
-                "lazy": True,
+                "lazy": False,
                 "proxies": lst,
             }
         )
@@ -1232,7 +1232,7 @@ def write(nodes: list) -> None:
             "interval": 180,
             "tolerance": 50,
             "timeout": 2000,
-            "lazy": True,
+            "lazy": False,
             "proxies": names,
         }
     )
@@ -1257,7 +1257,7 @@ def write(nodes: list) -> None:
                 "interval": 180,
                 "tolerance": 100,
                 "timeout": 2000,
-                "lazy": True,
+                "lazy": False,
                 "proxies": lst,
             }
         )
@@ -1270,6 +1270,7 @@ def write(nodes: list) -> None:
             "url": CHECK_URL,
             "interval": 120,
             "timeout": 2000,
+            "lazy": False,
             "proxies": names,
         }
     )
@@ -1282,6 +1283,7 @@ def write(nodes: list) -> None:
             "url": FALLBACK_CHECK_URL,
             "interval": 300,
             "timeout": 2000,
+            "lazy": False,
             "proxies": dns_proxies,
         }
     )
