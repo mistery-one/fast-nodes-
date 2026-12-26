@@ -1,47 +1,47 @@
 {
-  "generated_at_utc": "2026-12-26T13:57:31.839718+00:00",
+  "generated_at_utc": "2026-12-26T18:44:33.988776+00:00",
   "sources_scanned": 64,
-  "valid_candidate_sources": 33,
-  "healthy_sources": 9,
+  "valid_candidate_sources": 36,
+  "healthy_sources": 7,
   "contributing_sources": 15,
   "candidates_after_prefilter": 1500,
-  "probe_passed": 39,
-  "speed_verified_nodes": 39,
-  "max_speed_kbps": 4807.3,
-  "avg_speed_kbps": 2371.4,
-  "final_nodes": 39,
+  "probe_passed": 55,
+  "speed_verified_nodes": 52,
+  "max_speed_kbps": 5783.7,
+  "avg_speed_kbps": 2879.0,
+  "final_nodes": 52,
   "by_protocol": {
-    "hysteria2": 19,
-    "anytls": 7,
-    "tuic": 3,
-    "trojan": 6,
-    "hysteria": 4
+    "hysteria2": 28,
+    "tuic": 5,
+    "anytls": 4,
+    "hysteria": 12,
+    "trojan": 3
   },
   "protocol_metrics": {
     "hysteria2": {
-      "count": 19,
-      "avg_speed_kbps": 2869.7,
-      "max_speed_kbps": 4807.3
-    },
-    "anytls": {
-      "count": 7,
-      "avg_speed_kbps": 2542.7,
-      "max_speed_kbps": 3183.5
+      "count": 28,
+      "avg_speed_kbps": 3486.7,
+      "max_speed_kbps": 5783.7
     },
     "tuic": {
-      "count": 3,
-      "avg_speed_kbps": 2326.2,
-      "max_speed_kbps": 3231.8
+      "count": 5,
+      "avg_speed_kbps": 3708.1,
+      "max_speed_kbps": 4267.7
     },
-    "trojan": {
-      "count": 6,
-      "avg_speed_kbps": 1807.4,
-      "max_speed_kbps": 2147.5
+    "anytls": {
+      "count": 4,
+      "avg_speed_kbps": 2926.5,
+      "max_speed_kbps": 3412.0
     },
     "hysteria": {
-      "count": 4,
-      "avg_speed_kbps": 584.5,
-      "max_speed_kbps": 666.6
+      "count": 12,
+      "avg_speed_kbps": 1398.8,
+      "max_speed_kbps": 1827.6
+    },
+    "trojan": {
+      "count": 3,
+      "avg_speed_kbps": 1682.4,
+      "max_speed_kbps": 1717.9
     }
   },
   "active_sources": 64,
