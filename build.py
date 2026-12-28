@@ -119,8 +119,8 @@ RESERVED_PROXY_NAMES = frozenset(
     | {f"自动-{node_type}" for node_type in KEEP_TYPES}
     | {f"地区-{region}" for region in REGION_ORDER}
 )
-CHECK_URL = "https://www.google.com/generate_204"
-FALLBACK_CHECK_URL = "https://cp.cloudflare.com/generate_204"
+CHECK_URL = "https://cp.cloudflare.com/generate_204"
+FALLBACK_CHECK_URL = "https://www.gstatic.com/generate_204"
 SPEED_TEST_URLS = (
     "https://speed.cloudflare.com/__down?bytes=4000000",
     "https://cachefly.cachefly.net/5mb.test",
@@ -132,7 +132,7 @@ MIHOMO_FALLBACK_VER = "v1.19.34"
 
 MIN_RATIO = 0.03
 MIN_HEALTHY_SOURCES = 5
-TARGET_HEALTHY_SOURCES = 12
+TARGET_HEALTHY_SOURCES = 18
 DISCOVER_EVERY = 6 * 3600
 PROBATION_TTL = 24 * 3600
 RETIRED_TTL = 7 * 86400
@@ -140,19 +140,21 @@ STATS_RETENTION = 14 * 86400
 MAX_FAIL_STREAK = 3
 MIN_NEW_NODES = 5
 DISCOVERY_MIN_INTERVAL = 30 * 60
-MAX_SOURCES = 160
-MAX_FILES_PER_REPO = 6
+DISCOVERY_BUDGET_S = 300.0
+MAX_SOURCES = 240
+MAX_DISCOVERY_REPOS = 180
+MAX_FILES_PER_REPO = 8
 MAX_FETCH_BYTES = 15 * 1024 * 1024
 MAX_NODES_PER_SOURCE = 2000
-MAX_TOTAL_CANDIDATES = 20000
-MAX_PROBE_NODES = 1500
-MAX_PER_PROTOCOL = 30
-MAX_PER_SOURCE_SOFT = 10
+MAX_TOTAL_CANDIDATES = 30000
+MAX_PROBE_NODES = 2200
+MAX_PER_PROTOCOL = 45
+MAX_PER_SOURCE_SOFT = 12
 MIN_TOTAL_VALID_NODES = 10
 MIN_CONTRIBUTING_SOURCES = 2
 MAX_AVG_DELAY_MS = 1000
-SPEED_TEST_TOP_N = 60
-SPEED_TEST_BUDGET_S = 480.0
+SPEED_TEST_TOP_N = 120
+SPEED_TEST_BUDGET_S = 720.0
 SPEED_TEST_TIMEOUT_S = 7.0
 MIN_SPEED_KBPS = 500.0
 SPEED_SCORE_WEIGHT = 0.70
@@ -331,11 +333,11 @@ def fetch(url: str, timeout: int = 35) -> str:
         return raw.decode("utf-8-sig", "ignore")
 
 
-def fetch_one(url: str):
+def fetch_one(url: str, timeout: int = 35):
     last_err = None
     for candidate in mirror_urls(url):
         try:
-            data = yaml.safe_load(fetch(candidate))
+            data = yaml.safe_load(fetch(candidate, timeout=timeout))
             if isinstance(data, dict) and isinstance(data.get("proxies"), list) and data["proxies"]:
                 return data
             last_err = ValueError("非包含有效 proxies 列表的 Clash YAML")
@@ -871,7 +873,7 @@ def collect(sources: list) -> list:
     return nodes
 
 
-def _gh_json(url: str):
+def _gh_json(url: str, timeout: int = 20):
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "application/vnd.github+json",
@@ -881,7 +883,7 @@ def _gh_json(url: str):
     if token and parsed.scheme == "https" and parsed.hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", "ignore"))
 
 
@@ -1236,6 +1238,8 @@ def probe(nodes: list) -> list:
             d1, node = pair
             d2 = _query_delay(api_base, node["name"], CHECK_URL, timeout_ms=2200)
             if d2 is None:
+                d2 = _query_delay(api_base, node["name"], FALLBACK_CHECK_URL, timeout_ms=2200)
+            if d2 is None:
                 return None
             avg = (d1 + d2) / 2.0
             if max(d1, d2) > min(d1, d2) * 2.5 and avg > 300:
@@ -1302,6 +1306,23 @@ def probe(nodes: list) -> list:
                 x[0],
             )
         )
+
+        def final_health_check(pair):
+            _, node = pair
+            delay = _query_delay(api_base, node["name"], CHECK_URL, timeout_ms=2500)
+            if delay is None:
+                delay = _query_delay(api_base, node["name"], FALLBACK_CHECK_URL, timeout_ms=2500)
+            return delay is not None
+
+        before_final_check = len(fast_verified)
+        if fast_verified:
+            with ThreadPoolExecutor(max_workers=24) as ex:
+                final_flags = list(ex.map(final_health_check, fast_verified))
+            fast_verified = [pair for pair, ok in zip(fast_verified, final_flags) if ok]
+        final_dropped = before_final_check - len(fast_verified)
+        if final_dropped:
+            print(f"最终可用性复检剔除 {final_dropped} 个刚失效节点。")
+
         # 失败时宁可让本轮失败并保留旧订阅，也不发布未通过吞吐门槛的节点。
         final_pairs = fast_verified
 
@@ -1310,7 +1331,7 @@ def probe(nodes: list) -> list:
         top_speed = max(speeds_kbps.values(), default=0.0)
         print(
             f"实测完成：Stage1 通过 {len(stage1_res)}，Stage2 复测稳健 {len(rechecked)}，"
-            f"Stage3 带宽达标(>= {MIN_SPEED_KBPS}KB/s) {len(fast_verified)}（剔除慢节点 {slow_dropped}，最高 {top_speed}KB/s）"
+            f"Stage3 带宽达标(>= {MIN_SPEED_KBPS}KB/s) {len(fast_verified)}（剔除慢节点 {slow_dropped}，最终剔除 {final_dropped}，最高 {top_speed}KB/s）"
         )
         return [n for _, n in final_pairs]
     finally:
@@ -1405,20 +1426,32 @@ def update_source_governance(st: dict, sources: list) -> int:
     return healthy_sources
 
 
-def _jsd_files(repo: str):
+def _jsd_files(repo: str, timeout: int = 20):
     for br in ("main", "master"):
         try:
-            d = _gh_json(f"https://data.jsdelivr.net/v1/packages/gh/{repo}@{br}")
+            d = _gh_json(f"https://data.jsdelivr.com/v1/packages/gh/{repo}@{br}", timeout=timeout)
         except Exception:
+            continue
+        if not isinstance(d, dict):
             continue
         out = []
 
         def walk(ns, pre=""):
+            if not isinstance(ns, list):
+                return
             for n in ns:
+                if not isinstance(n, dict):
+                    continue
+                name = n.get("name")
+                if not isinstance(name, str) or not name:
+                    continue
                 if n.get("files"):
-                    walk(n["files"], pre + n.get("name", "") + "/")
-                elif n.get("name", "").endswith((".yaml", ".yml")):
-                    out.append((br, pre + n["name"], n.get("size") or 0))
+                    walk(n["files"], pre + name + "/")
+                elif name.endswith((".yaml", ".yml")):
+                    size = n.get("size")
+                    if isinstance(size, bool) or not isinstance(size, (int, float)):
+                        size = 0
+                    out.append((br, pre + name, size))
 
         walk(d.get("files", []))
         if out:
@@ -1433,8 +1466,8 @@ def _jsd_files(repo: str):
     return []
 
 
-def _count_keep(url: str) -> int:
-    data = fetch_one(url)
+def _count_keep(url: str, timeout: int = 35) -> int:
+    data = fetch_one(url, timeout=timeout)
     if not data:
         return 0
     return sum(1 for p in (data.get("proxies") or []) if normalize_node(p))
@@ -1454,34 +1487,55 @@ def discover_sources(st: dict) -> int:
         "mihomo",
         "freenode",
         "v2ray+clash",
+        "clash+sub",
+        "clash+subscription",
+        "v2ray+free",
+        "vless+free",
+        "hysteria+free",
+        "free+proxy",
+        "proxy+subscription",
+        "shadowrocket+free",
     ]
+    if not get_gh_token():
+        queries = queries[:8]
     for q in queries:
         try:
             encoded_q = urllib.parse.quote(f"{q} pushed:>{since}", safe="")
             r = _gh_json(
-                f"https://api.github.com/search/repositories?q={encoded_q}&sort=updated&per_page=25"
+                f"https://api.github.com/search/repositories?q={encoded_q}&sort=updated&per_page=40"
             )
             repos += [i["full_name"] for i in r.get("items", []) if i.get("full_name")]
         except Exception as e:
             print(f"GitHub 搜索跳过 ({q}): {e}", file=sys.stderr)
 
-    repos = list(dict.fromkeys(repos))[:120]
+    repos = list(dict.fromkeys(repos))[:MAX_DISCOVERY_REPOS]
     print(f"新源发掘：扫描候选仓库 {len(repos)} 个")
 
     now = time.time()
     existing_keys = {canonical_source_key(u) for u in list(SEED_SOURCES) + list(st.get("active_sources") or [])}
     existing_keys |= {canonical_source_key(u) for u in (st.get("probation_sources") or {})}
     existing_keys |= _blocked_source_keys(st, now)
+    discovery_deadline = time.monotonic() + DISCOVERY_BUDGET_S
+    budget_exhausted = False
 
     def scan(repo):
-        files = _jsd_files(repo)
+        nonlocal budget_exhausted
+        remaining = discovery_deadline - time.monotonic()
+        if remaining <= 0:
+            budget_exhausted = True
+            return None
+        files = _jsd_files(repo, timeout=max(1.0, min(10.0, remaining / 2.0)))
         if not files:
             return None
         for br, path, _ in files[:2]:
             url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
             if canonical_source_key(url) in existing_keys:
                 continue
-            cnt = _count_keep(url)
+            remaining = discovery_deadline - time.monotonic()
+            if remaining <= 0:
+                budget_exhausted = True
+                return None
+            cnt = _count_keep(url, timeout=max(1.0, min(12.0, remaining / 2.0)))
             if cnt >= MIN_NEW_NODES:
                 return (cnt, url)
         return None
@@ -1491,6 +1545,8 @@ def discover_sources(st: dict) -> int:
         for item in ex.map(scan, repos):
             if item:
                 found.append(item)
+    if budget_exhausted:
+        print(f"新源发掘达到时间预算 {int(DISCOVERY_BUDGET_S)}s，已停止后续扫描。")
     found.sort(reverse=True)
 
     active = st.setdefault("active_sources", [])
@@ -1663,10 +1719,10 @@ def write(nodes: list) -> None:
                 "name": gname,
                 "type": "url-test",
                 "url": CHECK_URL,
-                "interval": 180,
+                "interval": 600,
                 "tolerance": 100,
                 "timeout": 2000,
-                "lazy": False,
+                "lazy": True,
                 "proxies": lst,
             }
         )
@@ -1677,10 +1733,10 @@ def write(nodes: list) -> None:
             "name": "自动选择",
             "type": "url-test",
             "url": CHECK_URL,
-            "interval": 180,
+            "interval": 300,
             "tolerance": 50,
             "timeout": 2000,
-            "lazy": False,
+            "lazy": True,
             "proxies": names,
         }
     )
@@ -1702,10 +1758,10 @@ def write(nodes: list) -> None:
                 "name": gname,
                 "type": "url-test",
                 "url": CHECK_URL,
-                "interval": 180,
+                "interval": 600,
                 "tolerance": 100,
                 "timeout": 2000,
-                "lazy": False,
+                "lazy": True,
                 "proxies": lst,
             }
         )
@@ -1716,22 +1772,22 @@ def write(nodes: list) -> None:
             "name": "故障转移",
             "type": "fallback",
             "url": CHECK_URL,
-            "interval": 120,
+            "interval": 300,
             "timeout": 2000,
-            "lazy": False,
+            "lazy": True,
             "proxies": names,
         }
     )
 
-    dns_proxies = names[:5] + ["故障转移"]
+    dns_proxies = list(names) + ["故障转移"]
     groups.append(
         {
             "name": "DNS解析",
             "type": "fallback",
-            "url": FALLBACK_CHECK_URL,
+            "url": CHECK_URL,
             "interval": 300,
             "timeout": 2000,
-            "lazy": False,
+            "lazy": True,
             "proxies": dns_proxies,
         }
     )

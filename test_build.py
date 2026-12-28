@@ -363,6 +363,25 @@ class FetchTests(unittest.TestCase):
 
         self.assertEqual(captured, ["Bearer secret-token", None, None])
 
+    def test_jsd_files_uses_data_api_host_and_walks_nested_tree(self):
+        payload = {
+            "files": [
+                {
+                    "type": "directory",
+                    "name": "sub",
+                    "files": [
+                        {"type": "file", "name": "clash.yaml", "size": 1200},
+                    ],
+                },
+                {"type": "file", "name": "README.md", "size": 10},
+            ]
+        }
+        with mock.patch.object(build, "_gh_json", return_value=payload) as gh_json:
+            files = build._jsd_files("o/r")
+
+        self.assertEqual(files, [("main", "sub/clash.yaml", 1200)])
+        self.assertEqual(gh_json.call_args.args[0], "https://data.jsdelivr.com/v1/packages/gh/o/r@main")
+
 
 class MihomoReleaseTests(unittest.TestCase):
     def test_fetch_mihomo_release_extracts_asset_sha256(self):
@@ -701,7 +720,7 @@ class VergeProfileTests(unittest.TestCase):
         self.assertIn("PROCESS-NAME,com.openai.chatgpt,手动", cfg["rules"])
         self.assertIn("MATCH,手动", cfg["rules"])
 
-    def test_all_proxy_groups_follow_final_nodes_and_refresh_eagerly(self):
+    def test_all_proxy_groups_follow_final_nodes_and_control_health_checks(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             original_out = build.OUT
             build.OUT = os.path.join(tmpdir, "fast.yaml")
@@ -727,18 +746,22 @@ class VergeProfileTests(unittest.TestCase):
         all_names = [node["name"] for node in nodes]
         groups = {group["name"]: group for group in cfg["proxy-groups"]}
 
-        # Every non-manual group must keep its fastest-node health checks current
-        # without waiting for the user to select that group.
+        # Keep the main auto/DNS groups eager, but avoid hammering free nodes from
+        # every auxiliary group at the same time.
         for name, group in groups.items():
-            if name != "手动":
+            if name == "手动":
+                continue
+            if name == "自动-综合最快":
                 self.assertFalse(group.get("lazy", False), name)
+            else:
+                self.assertTrue(group.get("lazy", False), name)
 
         # The overall fastest group must consider every final node, not a fixed prefix.
         self.assertEqual(groups["自动-综合最快"]["proxies"], all_names)
         self.assertEqual(groups["自动-综合最快"]["interval"], 60)
         self.assertEqual(groups["自动选择"]["proxies"], all_names)
         self.assertEqual(groups["故障转移"]["proxies"], all_names)
-        self.assertEqual(groups["DNS解析"]["proxies"], all_names[:5] + ["故障转移"])
+        self.assertEqual(groups["DNS解析"]["proxies"], all_names + ["故障转移"])
         for name in all_names:
             self.assertIn(name, groups["手动"]["proxies"])
 
@@ -768,6 +791,87 @@ class VergeProfileTests(unittest.TestCase):
                     build.write(nodes)
             finally:
                 build.OUT = original_out
+
+    def test_groups_share_cloudflare_health_check_url(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_out = build.OUT
+            build.OUT = os.path.join(tmpdir, "fast.yaml")
+            nodes = [
+                {
+                    "name": "node-us",
+                    "type": "trojan",
+                    "server": "example.com",
+                    "port": 443,
+                    "password": "secret",
+                }
+            ]
+            try:
+                build.write(nodes)
+                with open(build.OUT, encoding="utf-8") as handle:
+                    profile = build.yaml.safe_load(handle)
+            finally:
+                build.OUT = original_out
+
+        self.assertEqual(build.CHECK_URL, "https://cp.cloudflare.com/generate_204")
+        for group in profile["proxy-groups"]:
+            if "url" in group:
+                self.assertEqual(group["url"], build.CHECK_URL)
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_jsd_files_falls_back_from_main_to_master(self):
+        payload = {"files": [{"type": "file", "name": "clash.yml", "size": 900}]}
+        with mock.patch.object(build, "_gh_json", side_effect=[None, payload]) as gh_json:
+            files = build._jsd_files("o/r")
+
+        self.assertEqual(files, [("master", "clash.yml", 900)])
+        self.assertEqual(gh_json.call_count, 2)
+
+    def test_jsd_files_ignores_malformed_payload(self):
+        with mock.patch.object(build, "_gh_json", side_effect=[{"files": "bad"}, None]):
+            files = build._jsd_files("o/r")
+        self.assertEqual(files, [])
+
+    def test_jsd_files_skips_malformed_entries(self):
+        payload = {
+            "files": [
+                {"name": None, "size": 500},
+                {"name": 123, "size": 500},
+                {"type": "file", "name": "bad.yaml", "size": "not-a-number"},
+                {"type": "file", "name": "ok.yaml", "size": 1000},
+            ]
+        }
+        with mock.patch.object(build, "_gh_json", return_value=payload):
+            files = build._jsd_files("o/r")
+        self.assertEqual(files, [("main", "ok.yaml", 1000)])
+
+    def test_discover_caps_search_queries_without_token(self):
+        with mock.patch.object(build, "get_gh_token", return_value=""), mock.patch.object(
+            build, "_gh_json", side_effect=RuntimeError("rate limit")
+        ) as gh_json:
+            added = build.discover_sources({"active_sources": []})
+
+        self.assertEqual(added, 0)
+        self.assertEqual(gh_json.call_count, 8)
+
+    def test_discover_dedupes_and_caps_repositories(self):
+        payload = {
+            "items": [
+                {"full_name": "o/a"},
+                {"full_name": "o/a"},
+                {"full_name": "o/b"},
+                {"full_name": "o/c"},
+            ]
+        }
+        with mock.patch.object(build, "get_gh_token", return_value="token"), mock.patch.object(
+            build, "_gh_json", return_value=payload
+        ), mock.patch.object(build, "_jsd_files", return_value=[]) as jsd_files, mock.patch.object(
+            build, "MAX_DISCOVERY_REPOS", 2
+        ):
+            added = build.discover_sources({"active_sources": []})
+
+        self.assertEqual(added, 0)
+        self.assertEqual([call.args[0] for call in jsd_files.call_args_list], ["o/a", "o/b"])
 
 
 class SourceGovernanceTests(unittest.TestCase):
