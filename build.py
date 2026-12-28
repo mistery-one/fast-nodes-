@@ -103,6 +103,8 @@ SEED_SOURCES = [
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 UDP_TYPES = ("hysteria2", "hysteria", "tuic")
+TCP_TYPES = ("trojan", "anytls")
+STABLE_TCP_GROUP = "稳定-TCP"
 REGION_ORDER = ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国")
 RESERVED_PROXY_NAMES = frozenset(
     {
@@ -110,6 +112,7 @@ RESERVED_PROXY_NAMES = frozenset(
         "REJECT",
         "GLOBAL",
         "SPEED_TEST",
+        STABLE_TCP_GROUP,
         "自动-综合最快",
         "自动选择",
         "故障转移",
@@ -149,6 +152,7 @@ MAX_NODES_PER_SOURCE = 2000
 MAX_TOTAL_CANDIDATES = 30000
 MAX_PROBE_NODES = 2200
 MAX_PER_PROTOCOL = 45
+PROTOCOL_LIMITS = {"hysteria2": 30, "hysteria": 15, "tuic": 8}
 MAX_PER_SOURCE_SOFT = 12
 MIN_TOTAL_VALID_NODES = 10
 MIN_CONTRIBUTING_SOURCES = 2
@@ -156,6 +160,8 @@ MAX_AVG_DELAY_MS = 1000
 SPEED_TEST_TOP_N = 120
 SPEED_TEST_BUDGET_S = 720.0
 SPEED_TEST_TIMEOUT_S = 7.0
+FINAL_STABILITY_ROUNDS = 2
+FINAL_STABILITY_PAUSE_S = 2.0
 MIN_SPEED_KBPS = 500.0
 SPEED_SCORE_WEIGHT = 0.70
 DELAY_SCORE_WEIGHT = 0.30
@@ -1315,13 +1321,17 @@ def probe(nodes: list) -> list:
             return delay is not None
 
         before_final_check = len(fast_verified)
-        if fast_verified:
+        for round_index in range(FINAL_STABILITY_ROUNDS):
+            if not fast_verified:
+                break
+            if round_index > 0 and FINAL_STABILITY_PAUSE_S > 0:
+                time.sleep(FINAL_STABILITY_PAUSE_S)
             with ThreadPoolExecutor(max_workers=24) as ex:
                 final_flags = list(ex.map(final_health_check, fast_verified))
             fast_verified = [pair for pair, ok in zip(fast_verified, final_flags) if ok]
         final_dropped = before_final_check - len(fast_verified)
         if final_dropped:
-            print(f"最终可用性复检剔除 {final_dropped} 个刚失效节点。")
+            print(f"最终可用性复检（{FINAL_STABILITY_ROUNDS} 轮）剔除 {final_dropped} 个刚失效节点。")
 
         # 失败时宁可让本轮失败并保留旧订阅，也不发布未通过吞吐门槛的节点。
         final_pairs = fast_verified
@@ -1569,6 +1579,9 @@ def select_final_nodes() -> list:
         name = node["name"]
         return (-node_scores.get(name, 0.0), -speeds_kbps.get(name, 0.0), d)
 
+    def protocol_limit(node_type: str) -> int:
+        return PROTOCOL_LIMITS.get(node_type, MAX_PER_PROTOCOL)
+
     by_type = defaultdict(list)
     for d, node in probe_pairs:
         by_type[node["type"]].append((d, node))
@@ -1588,14 +1601,14 @@ def select_final_nodes() -> list:
             used_names.add(node["name"])
             src_counts[src] += 1
             picked += 1
-            if picked >= MAX_PER_PROTOCOL:
+            if picked >= protocol_limit(t):
                 break
 
     for t, items in by_type.items():
         items.sort(key=rank_key)
         current_t = sum(1 for _, n in selected if n["type"] == t)
         for d, node in items:
-            if current_t >= MAX_PER_PROTOCOL:
+            if current_t >= protocol_limit(t):
                 break
             if node["name"] in used_names:
                 continue
@@ -1792,17 +1805,31 @@ def write(nodes: list) -> None:
         }
     )
 
+    tcp_names = [n["name"] for n in nodes if n["type"] in TCP_TYPES]
+    if tcp_names:
+        groups.append(
+            {
+                "name": STABLE_TCP_GROUP,
+                "type": "url-test",
+                "url": CHECK_URL,
+                "interval": 300,
+                "tolerance": 80,
+                "timeout": 2000,
+                "lazy": True,
+                "proxies": tcp_names,
+            }
+        )
+
+    manual_proxies = ["DIRECT", "REJECT", "自动-综合最快", "自动选择"]
+    if tcp_names:
+        manual_proxies.append(STABLE_TCP_GROUP)
+    manual_proxies += proto_group_names + region_group_names + ["故障转移"] + names
+
     groups.append(
         {
             "name": "手动",
             "type": "select",
-            "proxies": (
-                ["DIRECT", "REJECT", "自动-综合最快", "自动选择"]
-                + proto_group_names
-                + region_group_names
-                + ["故障转移"]
-                + names
-            ),
+            "proxies": manual_proxies,
         }
     )
 
