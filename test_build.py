@@ -172,6 +172,47 @@ class ConnectionIdentityTests(unittest.TestCase):
 
         self.assertEqual(build.node_fingerprint(base), build.node_fingerprint(configured))
 
+    def test_normalize_node_strips_unknown_fields_and_normalizes_alpn(self):
+        node = build.normalize_node(
+            {
+                "type": "hysteria2",
+                "name": "normalized",
+                "server": "example.com",
+                "port": "443",
+                "password": "secret",
+                "alpn": "h2, http/1.1",
+                "sni": {"bad": "type"},
+                "unsupported-field": {"nested": True},
+                "x-toolall-mihomo": "drop-me",
+            }
+        )
+
+        self.assertIsNotNone(node)
+        self.assertEqual(node["alpn"], ["h2", "http/1.1"])
+        self.assertNotIn("sni", node)
+        self.assertNotIn("unsupported-field", node)
+        self.assertNotIn("x-toolall-mihomo", node)
+
+    def test_normalize_node_keeps_known_transport_fields(self):
+        node = build.normalize_node(
+            {
+                "type": "trojan",
+                "name": "transport",
+                "server": "example.com",
+                "port": 443,
+                "password": "secret",
+                "network": "ws",
+                "ws-opts": {"path": "/ws"},
+                "skip-cert-verify": True,
+                "udp": True,
+            }
+        )
+
+        self.assertIsNotNone(node)
+        self.assertEqual(node["ws-opts"], {"path": "/ws"})
+        self.assertTrue(node["skip-cert-verify"])
+        self.assertTrue(node["udp"])
+
 
 class FetchTests(unittest.TestCase):
     def mock_response(self, payload):
@@ -215,6 +256,17 @@ class NodeSelectionTests(unittest.TestCase):
 
         self.assertEqual(selected, [passing])
 
+    def test_measure_download_respects_deadline_across_fallback_urls(self):
+        deadline = 100.0
+        with mock.patch.object(
+            build.time, "monotonic", side_effect=[99.0, 101.0]
+        ), mock.patch.object(build, "_download_once", return_value=0.0) as download:
+            speed = build._measure_download_kbps(7890, deadline=deadline)
+
+        self.assertEqual(speed, 0.0)
+        download.assert_called_once()
+        self.assertAlmostEqual(download.call_args.args[3], 1.0)
+
     def test_source_cap_is_not_bypassed_for_protocol_fill(self):
         original_pairs = build.probe_pairs
         original_sources = build.NODE_SRC.copy()
@@ -240,6 +292,69 @@ class NodeSelectionTests(unittest.TestCase):
         self.assertEqual(build.region_name("香港-HK-01"), "香港")
         self.assertEqual(build.region_name("日本 | JP"), "日本")
         self.assertEqual(build.region_name("generic-node"), "")
+
+    def test_collect_renames_reserved_proxy_names(self):
+        url = "https://example.test/sub.yaml"
+        reserved = ["手动", "DIRECT", "SPEED_TEST", "自动选择"]
+        data = {
+            "proxies": [
+                {
+                    "name": name,
+                    "type": "trojan",
+                    "server": f"{index}.example.com",
+                    "port": 443,
+                    "password": "secret",
+                }
+                for index, name in enumerate(reserved + ["正常节点"])
+            ]
+        }
+        original_sources = build.NODE_SRC.copy()
+        original_candidates = build.SRC_CAND.copy()
+        try:
+            with mock.patch.object(build, "fetch_one", return_value=data):
+                nodes = build.collect([url])
+        finally:
+            build.NODE_SRC.clear()
+            build.NODE_SRC.update(original_sources)
+            build.SRC_CAND.clear()
+            build.SRC_CAND.update(original_candidates)
+
+        names = [node["name"] for node in nodes]
+        self.assertEqual(len(names), 5)
+        self.assertTrue(set(names).isdisjoint(build.RESERVED_PROXY_NAMES))
+        self.assertIn("正常节点", names)
+
+    def test_collect_caps_nodes_per_source(self):
+        url = "https://example.test/huge.yaml"
+        data = {
+            "proxies": [
+                {
+                    "name": f"node-{index}",
+                    "type": "trojan",
+                    "server": f"node-{index}.example.com",
+                    "port": 443,
+                    "password": "secret",
+                }
+                for index in range(6)
+            ]
+        }
+        original_sources = build.NODE_SRC.copy()
+        original_candidates = build.SRC_CAND.copy()
+        try:
+            with mock.patch.object(build, "fetch_one", return_value=data), mock.patch.object(
+                build, "MAX_NODES_PER_SOURCE", 2
+            ):
+                nodes = build.collect([url])
+                collected = len(nodes)
+                candidates = build.SRC_CAND.get(url)
+        finally:
+            build.NODE_SRC.clear()
+            build.NODE_SRC.update(original_sources)
+            build.SRC_CAND.clear()
+            build.SRC_CAND.update(original_candidates)
+
+        self.assertEqual(collected, 2)
+        self.assertEqual(candidates, 2)
 
 
 class VergeProfileTests(unittest.TestCase):
@@ -330,6 +445,148 @@ class VergeProfileTests(unittest.TestCase):
         for region in set(regions):
             expected = [node["name"] for node in nodes if node["name"].startswith(region)]
             self.assertEqual(groups[f"地区-{region}"]["proxies"], expected)
+
+    def test_write_rejects_proxy_name_colliding_with_group(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_out = build.OUT
+            build.OUT = os.path.join(tmpdir, "fast.yaml")
+            nodes = [
+                {
+                    "name": "手动",
+                    "type": "trojan",
+                    "server": "example.com",
+                    "port": 443,
+                    "password": "secret",
+                }
+            ]
+            try:
+                with self.assertRaisesRegex(ValueError, "名称冲突"):
+                    build.write(nodes)
+            finally:
+                build.OUT = original_out
+
+
+class SourceGovernanceTests(unittest.TestCase):
+    def test_build_effective_sources_respects_probation_and_canonical_retired(self):
+        now = time.time()
+        probation_url = "https://cdn.jsdelivr.net/gh/o/prob@main/fast.yaml"
+        retired_jsd = "https://cdn.jsdelivr.net/gh/o/ret@main/fast.yaml"
+        retired_raw = "https://raw.githubusercontent.com/o/ret/main/fast.yaml"
+        active = [
+            probation_url,
+            retired_raw,
+            "https://cdn.jsdelivr.net/gh/o/good@main/fast.yaml",
+        ]
+        state = {
+            "active_sources": active,
+            "probation_sources": {probation_url: now + 3600},
+            "retired_sources": {retired_jsd: now + 3600},
+        }
+
+        effective = build.build_effective_sources(state)
+
+        self.assertNotIn(probation_url, effective)
+        self.assertNotIn(retired_raw, effective)
+        self.assertIn(active[2], effective)
+
+    def test_expired_probation_is_retried(self):
+        now = time.time()
+        probation_url = "https://cdn.jsdelivr.net/gh/o/old@main/fast.yaml"
+        effective = build.build_effective_sources(
+            {
+                "active_sources": [],
+                "probation_sources": {probation_url: now - 1},
+                "retired_sources": {},
+            }
+        )
+        self.assertIn(probation_url, effective)
+
+    def test_discovery_waits_for_cooldown_below_target(self):
+        now = 1_000_000.0
+        self.assertFalse(
+            build.should_discover(
+                {"last_discover": now - build.DISCOVERY_MIN_INTERVAL + 1},
+                build.TARGET_HEALTHY_SOURCES - 3,
+                now,
+            )
+        )
+        self.assertTrue(
+            build.should_discover(
+                {"last_discover": now - build.DISCOVERY_MIN_INTERVAL},
+                build.TARGET_HEALTHY_SOURCES - 3,
+                now,
+            )
+        )
+        self.assertFalse(
+            build.should_discover(
+                {"last_discover": now - 3600},
+                build.TARGET_HEALTHY_SOURCES,
+                now,
+            )
+        )
+        self.assertTrue(
+            build.should_discover(
+                {"last_discover": now - build.DISCOVER_EVERY - 1},
+                build.TARGET_HEALTHY_SOURCES,
+                now,
+            )
+        )
+
+    def test_discover_skips_probation_and_retired_canonical_sources(self):
+        now = time.time()
+        probation_url = "https://cdn.jsdelivr.net/gh/o/prob@main/fast.yaml"
+        retired_url = "https://raw.githubusercontent.com/o/ret/main/fast.yaml"
+        state = {
+            "active_sources": [],
+            "probation_sources": {probation_url: now + 3600},
+            "retired_sources": {retired_url: now + 3600},
+            "source_stats": {},
+        }
+        search_payload = {"items": [{"full_name": "o/prob"}, {"full_name": "o/ret"}]}
+        with mock.patch.object(build, "_gh_json", return_value=search_payload), mock.patch.object(
+            build, "_jsd_files", return_value=[("main", "fast.yaml", 1000)]
+        ), mock.patch.object(build, "_count_keep", return_value=10):
+            added = build.discover_sources(state)
+
+        self.assertEqual(added, 0)
+        self.assertEqual(state["active_sources"], [])
+
+
+class ReportTests(unittest.TestCase):
+    def test_report_counts_only_speed_verified_nodes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_report = build.REPORT_FILE
+            build.REPORT_FILE = os.path.join(tmpdir, "report.json")
+            final_nodes = [
+                {"name": "fast", "type": "trojan"},
+                {"name": "slow", "type": "trojan"},
+                {"name": "untested", "type": "hysteria2"},
+            ]
+            try:
+                with mock.patch.object(build, "speeds_kbps", {"fast": 800.0, "slow": 100.0}), mock.patch.object(
+                    build, "NODE_SRC", {"fast": "s1", "slow": "s2", "untested": "s3"}
+                ), mock.patch.object(build, "probe_pairs", []):
+                    build.write_report(
+                        1,
+                        3,
+                        final_nodes,
+                        {
+                            "last_healthy_sources": 1,
+                            "active_sources": [],
+                            "probation_sources": {},
+                            "retired_sources": {},
+                        },
+                    )
+                with open(build.REPORT_FILE, encoding="utf-8") as handle:
+                    report = json.load(handle)
+            finally:
+                build.REPORT_FILE = original_report
+
+        self.assertEqual(report["final_nodes"], 3)
+        self.assertEqual(report["speed_verified_nodes"], 1)
+        self.assertEqual(report["unverified_nodes"], 2)
+        self.assertEqual(report["avg_speed_kbps"], 800.0)
+        self.assertEqual(report["max_speed_kbps"], 800.0)
 
 
 if __name__ == "__main__":

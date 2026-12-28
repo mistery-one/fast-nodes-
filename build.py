@@ -103,6 +103,22 @@ SEED_SOURCES = [
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 UDP_TYPES = ("hysteria2", "hysteria", "tuic")
+REGION_ORDER = ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国")
+RESERVED_PROXY_NAMES = frozenset(
+    {
+        "DIRECT",
+        "REJECT",
+        "GLOBAL",
+        "SPEED_TEST",
+        "自动-综合最快",
+        "自动选择",
+        "故障转移",
+        "DNS解析",
+        "手动",
+    }
+    | {f"自动-{node_type}" for node_type in KEEP_TYPES}
+    | {f"地区-{region}" for region in REGION_ORDER}
+)
 CHECK_URL = "https://www.google.com/generate_204"
 FALLBACK_CHECK_URL = "https://cp.cloudflare.com/generate_204"
 SPEED_TEST_URLS = (
@@ -123,9 +139,12 @@ RETIRED_TTL = 7 * 86400
 STATS_RETENTION = 14 * 86400
 MAX_FAIL_STREAK = 3
 MIN_NEW_NODES = 5
+DISCOVERY_MIN_INTERVAL = 30 * 60
 MAX_SOURCES = 160
 MAX_FILES_PER_REPO = 6
 MAX_FETCH_BYTES = 15 * 1024 * 1024
+MAX_NODES_PER_SOURCE = 2000
+MAX_TOTAL_CANDIDATES = 20000
 MAX_PROBE_NODES = 1500
 MAX_PER_PROTOCOL = 30
 MAX_PER_SOURCE_SOFT = 10
@@ -133,12 +152,11 @@ MIN_TOTAL_VALID_NODES = 10
 MIN_CONTRIBUTING_SOURCES = 2
 MAX_AVG_DELAY_MS = 1000
 SPEED_TEST_TOP_N = 60
-SPEED_TEST_WORKERS = 6
+SPEED_TEST_BUDGET_S = 480.0
 SPEED_TEST_TIMEOUT_S = 7.0
 MIN_SPEED_KBPS = 500.0
 SPEED_SCORE_WEIGHT = 0.70
 DELAY_SCORE_WEIGHT = 0.30
-ENABLE_PUSH_TRIGGER = True
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 EXTERNAL_CONTROLLER = "127.0.0.1:9090"
 
@@ -324,6 +342,109 @@ def fetch_one(url: str):
     return None
 
 
+_NODE_COMMON_FIELDS = frozenset(
+    {
+        "name",
+        "type",
+        "server",
+        "port",
+        "udp",
+        "tfo",
+        "ip-version",
+        "interface-name",
+        "routing-mark",
+        "mptcp",
+        "dialer-proxy",
+        "smux",
+        "sni",
+        "servername",
+        "alpn",
+        "skip-cert-verify",
+        "client-fingerprint",
+        "fingerprint",
+        "tls",
+        "network",
+        "fast-open",
+        "ca",
+        "ca-str",
+        "ech-opts",
+    }
+)
+_NODE_ALLOWED_FIELDS = {
+    "hysteria2": _NODE_COMMON_FIELDS
+    | {
+        "password",
+        "ports",
+        "hop-interval",
+        "up",
+        "down",
+        "obfs",
+        "obfs-password",
+        "realm-opts",
+        "pinSHA256",
+        "protocol",
+    },
+    "anytls": _NODE_COMMON_FIELDS
+    | {
+        "password",
+        "idle-session-check-interval",
+        "idle-session-timeout",
+        "min-idle-session",
+    },
+    "trojan": _NODE_COMMON_FIELDS
+    | {"password", "flow", "reality-opts", "ws-opts", "grpc-opts", "h2-opts", "http-opts"},
+    "hysteria": _NODE_COMMON_FIELDS
+    | {
+        "auth-str",
+        "auth_str",
+        "auth",
+        "password",
+        "up",
+        "down",
+        "obfs",
+        "protocol",
+        "disable-sni",
+        "ports",
+        "hop-interval",
+        "recv-window-conn",
+        "recv-window",
+        "disable-mtu-discovery",
+    },
+    "tuic": _NODE_COMMON_FIELDS
+    | {
+        "uuid",
+        "password",
+        "token",
+        "disable-sni",
+        "udp-relay-mode",
+        "congestion-controller",
+        "reduce-rtt",
+        "heartbeat-interval",
+        "request-timeout",
+        "udp-over-stream",
+        "udp-over-stream-version",
+    },
+}
+_NODE_SCALAR_TEXT_FIELDS = frozenset(
+    {
+        "sni",
+        "servername",
+        "obfs",
+        "obfs-password",
+        "client-fingerprint",
+        "fingerprint",
+        "protocol",
+        "auth-str",
+        "auth_str",
+        "auth",
+        "password",
+        "uuid",
+        "token",
+        "flow",
+    }
+)
+
+
 def normalize_node(p: dict):
     if not isinstance(p, dict):
         return None
@@ -353,13 +474,33 @@ def normalize_node(p: dict):
         if not str(p.get("auth-str") or p.get("auth_str") or p.get("auth") or "").strip():
             return None
 
-    realm_opts = p.get("realm-opts")
+    allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
+    node = {k: v for k, v in p.items() if k in allowed_fields}
+    for key in _NODE_SCALAR_TEXT_FIELDS:
+        if key not in node:
+            continue
+        value = node[key]
+        if value is None or isinstance(value, (dict, list)):
+            node.pop(key, None)
+        else:
+            node[key] = str(value).strip()
+    if "alpn" in node:
+        alpn = node["alpn"]
+        if isinstance(alpn, str):
+            alpn = [part.strip() for part in alpn.split(",") if part.strip()]
+        elif isinstance(alpn, list):
+            alpn = [str(part).strip() for part in alpn if isinstance(part, (str, int, float)) and str(part).strip()]
+        else:
+            alpn = []
+        if alpn:
+            node["alpn"] = alpn
+        else:
+            node.pop("alpn", None)
+
+    realm_opts = node.get("realm-opts")
     if ptype == "hysteria2" and isinstance(realm_opts, dict) and realm_opts.get("enable"):
-        node = dict(p)
         node.pop("ports", None)
         node.pop("hop-interval", None)
-    else:
-        node = dict(p)
 
     name = str(p.get("name") or "").strip() or f"{ptype}-{server}:{port}"
     node["type"] = ptype
@@ -492,12 +633,36 @@ def save_state(st: dict) -> None:
     _atomic_write_text(STATE_FILE, json.dumps(st, ensure_ascii=False, indent=2))
 
 
+def _blocked_source_keys(st: dict, now: float | None = None) -> set[str]:
+    """返回仍在冷却/退榜期内的规范化源 key。"""
+    now = time.time() if now is None else now
+    blocked = set()
+    for field in ("probation_sources", "retired_sources"):
+        entries = st.get(field) or {}
+        if not isinstance(entries, dict):
+            continue
+        for url, expiry in entries.items():
+            if isinstance(url, str) and safe_float(expiry) > now:
+                blocked.add(canonical_source_key(url))
+    return blocked
+
+
+def should_discover(st: dict, healthy_count: int, now: float | None = None) -> bool:
+    now = time.time() if now is None else now
+    last = safe_float(st.get("last_discover"), 0.0)
+    if now - last > DISCOVER_EVERY:
+        return True
+    if healthy_count >= TARGET_HEALTHY_SOURCES:
+        return False
+    return now - last >= DISCOVERY_MIN_INTERVAL
+
+
 def build_effective_sources(st: dict) -> list:
     now = time.time()
-    retired = st.get("retired_sources") or {}
     active = st.get("active_sources") or []
     probation = st.get("probation_sources") or {}
     seed_keys = {canonical_source_key(u) for u in SEED_SOURCES}
+    blocked_keys = _blocked_source_keys(st, now)
 
     due_probation = [u for u, exp in probation.items() if exp <= now]
     merged = []
@@ -507,7 +672,7 @@ def build_effective_sources(st: dict) -> list:
         k = canonical_source_key(u)
         if k in seen_keys:
             continue
-        if k not in seed_keys and retired.get(u, 0.0) > now:
+        if k not in seed_keys and k in blocked_keys:
             continue
         seen_keys.add(k)
         merged.append(u)
@@ -525,7 +690,7 @@ def collect(sources: list) -> list:
     NODE_SRC.clear()
     SRC_CAND.clear()
     seen_fps = set()
-    used_names = set()
+    used_names = set(RESERVED_PROXY_NAMES)
     nodes = []
 
     for url, data in zip(sources, datas):
@@ -533,7 +698,17 @@ def collect(sources: list) -> list:
             SRC_CAND[url] = 0
             continue
         c = 0
+        processed = 0
+        source_truncated = False
         for raw_p in data.get("proxies") or []:
+            if processed >= MAX_NODES_PER_SOURCE:
+                source_truncated = True
+                break
+            processed += 1
+            if len(nodes) >= MAX_TOTAL_CANDIDATES:
+                print(f"候选节点总数达到上限 {MAX_TOTAL_CANDIDATES}，停止继续收集。")
+                source_truncated = True
+                break
             node = normalize_node(raw_p)
             if not node:
                 continue
@@ -556,6 +731,10 @@ def collect(sources: list) -> list:
             NODE_SRC[name] = url
             c += 1
         SRC_CAND[url] = c
+        if source_truncated:
+            print(f"源节点数达到上限，已截断：{url}")
+        if len(nodes) >= MAX_TOTAL_CANDIDATES:
+            break
 
     valid_cand_sources = sum(1 for c in SRC_CAND.values() if c > 0)
     print(f"含目标协议候选节点的有效源：{valid_cand_sources} / 总计 {len(sources)}")
@@ -709,11 +888,16 @@ def _download_once(proxy_host: str, proxy_port: int, url: str, timeout_s: float)
     return (downloaded / 1024.0) / elapsed
 
 
-def _measure_download_kbps(mixed_port: int) -> float:
+def _measure_download_kbps(mixed_port: int, deadline: float | None = None) -> float:
     """多测速源回退 + 峰值吞吐评估，避免单点 CDN 限流误杀高速节点。"""
     best = 0.0
     for url in SPEED_TEST_URLS:
-        kbps = _download_once("127.0.0.1", mixed_port, url, SPEED_TEST_TIMEOUT_S)
+        timeout_s = SPEED_TEST_TIMEOUT_S
+        if deadline is not None:
+            timeout_s = min(timeout_s, deadline - time.monotonic())
+            if timeout_s <= 0:
+                break
+        kbps = _download_once("127.0.0.1", mixed_port, url, timeout_s)
         if kbps > best:
             best = kbps
         if best >= MIN_SPEED_KBPS * 2.0:
@@ -851,13 +1035,18 @@ def probe(nodes: list) -> list:
                 seen_cand.add(pair[1]["name"])
                 speed_candidates.append(pair)
 
-        # 使用单进程切换 + 并发下载窗口控制：按组串行切换避免全局选择器互相覆盖
+        # 单进程切换 + 串行下载：避免全局选择器互相覆盖；设置总预算防止 CI 超时。
         slow_dropped = 0
+        speed_test_deadline = time.monotonic() + SPEED_TEST_BUDGET_S
         for d, node in speed_candidates:
+            remaining = speed_test_deadline - time.monotonic()
+            if remaining <= 0:
+                print("测速预算耗尽，停止剩余候选测速。", file=sys.stderr)
+                break
             name = node["name"]
             if not _switch_selector(api_base, "SPEED_TEST", name):
                 continue
-            kbps = _measure_download_kbps(mixed_port)
+            kbps = _measure_download_kbps(mixed_port, speed_test_deadline)
             speeds_kbps[name] = kbps
             if kbps < MIN_SPEED_KBPS:
                 slow_dropped += 1
@@ -880,12 +1069,8 @@ def probe(nodes: list) -> list:
                 x[0],
             )
         )
-        if len(fast_verified) >= MIN_TOTAL_VALID_NODES:
-            final_pairs = fast_verified
-        else:
-            fast_names = {n["name"] for _, n in fast_verified}
-            fallback_tail = [(d, n) for d, n in combined if n["name"] not in fast_names]
-            final_pairs = fast_verified + fallback_tail
+        # 失败时宁可让本轮失败并保留旧订阅，也不发布未通过吞吐门槛的节点。
+        final_pairs = fast_verified
 
         probe_pairs = final_pairs
         delays = {n["name"]: d for d, n in final_pairs}
@@ -1050,9 +1235,10 @@ def discover_sources(st: dict) -> int:
     repos = list(dict.fromkeys(repos))[:120]
     print(f"新源发掘：扫描候选仓库 {len(repos)} 个")
 
-    existing_keys = {canonical_source_key(u) for u in list(SEED_SOURCES) + list(st.get("active_sources") or [])}
-    retired = st.get("retired_sources") or {}
     now = time.time()
+    existing_keys = {canonical_source_key(u) for u in list(SEED_SOURCES) + list(st.get("active_sources") or [])}
+    existing_keys |= {canonical_source_key(u) for u in (st.get("probation_sources") or {})}
+    existing_keys |= _blocked_source_keys(st, now)
 
     def scan(repo):
         files = _jsd_files(repo)
@@ -1060,7 +1246,7 @@ def discover_sources(st: dict) -> int:
             return None
         for br, path, _ in files[:2]:
             url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
-            if canonical_source_key(url) in existing_keys or retired.get(url, 0.0) > now:
+            if canonical_source_key(url) in existing_keys:
                 continue
             cnt = _count_keep(url)
             if cnt >= MIN_NEW_NODES:
@@ -1163,22 +1349,51 @@ def region_name(node_name: str) -> str:
 
 
 def validate_profile(cfg: dict) -> None:
-    if not isinstance(cfg.get("proxies"), list) or not cfg["proxies"]:
+    proxies = cfg.get("proxies")
+    if not isinstance(proxies, list) or not proxies:
         raise ValueError("配置缺少 proxies")
+    if any(not isinstance(p, dict) for p in proxies):
+        raise ValueError("proxies 含非法条目")
 
-    names = [p.get("name") for p in cfg["proxies"] if isinstance(p, dict)]
+    names = [p.get("name") for p in proxies]
+    if any(not isinstance(n, str) or not n for n in names):
+        raise ValueError("代理名称必须是非空字符串")
     if len(names) != len(set(names)):
         raise ValueError("配置包含重复代理名称")
 
     groups = cfg.get("proxy-groups")
     if not isinstance(groups, list) or not groups:
         raise ValueError("配置缺少 proxy-groups")
+    if any(not isinstance(g, dict) for g in groups):
+        raise ValueError("proxy-groups 含非法条目")
 
-    group_names = {g.get("name") for g in groups if isinstance(g, dict)}
+    group_names = [g.get("name") for g in groups]
+    if any(not isinstance(n, str) or not n for n in group_names):
+        raise ValueError("代理组名称必须是非空字符串")
+    if len(group_names) != len(set(group_names)):
+        raise ValueError("配置包含重复代理组名称")
+
+    overlap = set(names) & set(group_names)
+    if overlap:
+        raise ValueError(f"代理与代理组名称冲突: {sorted(overlap)[0]}")
+
+    reserved_only = (RESERVED_PROXY_NAMES - set(group_names)) & set(names)
+    if reserved_only:
+        raise ValueError(f"代理名称使用了保留名: {sorted(reserved_only)[0]}")
+
+    group_name_set = set(group_names)
     required_groups = {"自动选择", "故障转移", "DNS解析", "手动"}
-    missing = required_groups - group_names
+    missing = required_groups - group_name_set
     if missing:
         raise ValueError(f"配置缺少代理组: {', '.join(sorted(missing))}")
+
+    known_targets = set(names) | group_name_set | {"DIRECT", "REJECT", "PASS", "GLOBAL"}
+    for group in groups:
+        members = group.get("proxies")
+        if not isinstance(members, list) or not members:
+            raise ValueError(f"代理组 {group.get('name')} 缺少 proxies")
+        if any(member not in known_targets for member in members):
+            raise ValueError(f"代理组 {group.get('name')} 引用了不存在的代理或组")
 
     if not isinstance(cfg.get("rules"), list) or not cfg["rules"]:
         raise ValueError("配置缺少 rules")
@@ -1244,7 +1459,7 @@ def write(nodes: list) -> None:
             region_groups[region].append(name)
 
     region_group_names = []
-    for region in ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国"):
+    for region in REGION_ORDER:
         lst = region_groups.get(region)
         if not lst:
             continue
@@ -1385,14 +1600,16 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
     by_type_speeds = defaultdict(list)
     contributing_sources = set()
     final_speeds = []
+    verified_names = set()
     for n in final_nodes:
         by_type[n["type"]] += 1
         src = NODE_SRC.get(n["name"], "")
         if src:
             contributing_sources.add(src)
-        sp = speeds_kbps.get(n["name"])
-        if sp:
+        sp = speeds_kbps.get(n["name"], 0.0)
+        if sp >= MIN_SPEED_KBPS:
             final_speeds.append(sp)
+            verified_names.add(n["name"])
             by_type_speeds[n["type"]].append(sp)
 
     protocol_metrics = {
@@ -1416,7 +1633,8 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
         "contributing_sources": len(contributing_sources),
         "candidates_after_prefilter": candidates_count,
         "probe_passed": len(probe_pairs),
-        "speed_verified_nodes": len(final_speeds),
+        "speed_verified_nodes": len(verified_names),
+        "unverified_nodes": len(final_nodes) - len(verified_names),
         "max_speed_kbps": round(max(final_speeds), 1) if final_speeds else 0.0,
         "avg_speed_kbps": round(sum(final_speeds) / len(final_speeds), 1) if final_speeds else 0.0,
         "final_nodes": len(final_nodes),
@@ -1431,7 +1649,7 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
 
 def main() -> int:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "local").strip() or "local"
-    print(f"启动构建流程（触发方式：{event_name}，push 自动触发已启用：{ENABLE_PUSH_TRIGGER}）")
+    print(f"启动构建流程（触发方式：{event_name}）")
 
     st = load_state()
     sources = build_effective_sources(st)
@@ -1453,13 +1671,10 @@ def main() -> int:
     healthy_count = update_source_governance(st, sources)
 
     now = time.time()
-    need_discover = (now - st.get("last_discover", 0.0) > DISCOVER_EVERY) or (
-        healthy_count < TARGET_HEALTHY_SOURCES
-    )
-    if need_discover:
+    if should_discover(st, healthy_count, now):
         if healthy_count < TARGET_HEALTHY_SOURCES:
             print(
-                f"健康有效源 {healthy_count} 低于目标 {TARGET_HEALTHY_SOURCES}，提前触发新源发掘。"
+                f"健康有效源 {healthy_count} 低于目标 {TARGET_HEALTHY_SOURCES}，按冷却间隔提前触发新源发掘。"
             )
         added = discover_sources(st)
         st["last_discover"] = now
