@@ -193,6 +193,29 @@ class ConnectionIdentityTests(unittest.TestCase):
         self.assertNotIn("unsupported-field", node)
         self.assertNotIn("x-toolall-mihomo", node)
 
+    def test_normalize_node_rejects_boolean_or_fractional_port(self):
+        base = {
+            "type": "hysteria2",
+            "name": "port-check",
+            "server": "example.com",
+            "password": "secret",
+        }
+        self.assertIsNone(build.normalize_node(dict(base, port=True)))
+        self.assertIsNone(build.normalize_node(dict(base, port=443.5)))
+
+    def test_normalize_node_rejects_nested_server_and_credentials(self):
+        base = {
+            "type": "hysteria2",
+            "name": "nested-check",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        self.assertIsNone(build.normalize_node(dict(base, password={"nested": True})))
+        self.assertIsNone(build.normalize_node(dict(base, password=True)))
+        self.assertIsNone(build.normalize_node(dict(base, server={"host": "example.com"})))
+        self.assertIsNone(build.normalize_node(dict(base, server=["example.com"])))
+
     def test_normalize_node_keeps_known_transport_fields(self):
         node = build.normalize_node(
             {
@@ -235,6 +258,18 @@ class FetchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "无效或损坏的 gzip"):
                 build.fetch("https://example.com/subscription")
 
+    def test_fetch_rejects_non_http_scheme(self):
+        with self.assertRaises(ValueError):
+            build.fetch("file:///etc/passwd")
+
+    def test_local_urlopen_bypasses_environment_proxies(self):
+        with mock.patch.object(build.urllib.request, "build_opener") as build_opener:
+            build_opener.return_value.open.return_value = "response"
+            result = build._local_urlopen("http://127.0.0.1:9090/version", 2)
+        self.assertEqual(result, "response")
+        proxy_handler = build_opener.call_args.args[0]
+        self.assertEqual(proxy_handler.proxies, {})
+
 
 class NodeSelectionTests(unittest.TestCase):
     def test_node_score_combines_speed_and_delay(self):
@@ -266,6 +301,37 @@ class NodeSelectionTests(unittest.TestCase):
         self.assertEqual(speed, 0.0)
         download.assert_called_once()
         self.assertAlmostEqual(download.call_args.args[3], 1.0)
+
+    def test_download_once_stops_reading_after_deadline(self):
+        class FakeResponse:
+            def __init__(self):
+                self.reads = 0
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc_info):
+                return False
+
+            def read1(self, size):
+                self.reads += 1
+                if self.reads > 3:
+                    return b""
+                return b"x" * 1024
+
+        fake_response = FakeResponse()
+
+        class FakeOpener:
+            def open(self, req, timeout):
+                return fake_response
+
+        with mock.patch.object(
+            build.urllib.request, "build_opener", return_value=FakeOpener()
+        ), mock.patch.object(build.time, "monotonic", side_effect=[0.0, 0.0, 6.0, 6.0]):
+            speed = build._download_once("127.0.0.1", 7890, "https://speed.example", 5.0)
+
+        self.assertEqual(speed, 0.0)
+        self.assertEqual(fake_response.reads, 1)
 
     def test_source_cap_is_not_bypassed_for_protocol_fill(self):
         original_pairs = build.probe_pairs

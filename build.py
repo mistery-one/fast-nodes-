@@ -306,6 +306,9 @@ def get_gh_token() -> str:
 
 
 def fetch(url: str, timeout: int = 35) -> str:
+    parsed = urllib.parse.urlparse(str(url))
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("仅支持 http/https 订阅源")
     req = urllib.request.Request(
         url,
         headers={
@@ -445,6 +448,10 @@ _NODE_SCALAR_TEXT_FIELDS = frozenset(
 )
 
 
+def _has_text_value(value) -> bool:
+    return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(str(value).strip())
+
+
 def normalize_node(p: dict):
     if not isinstance(p, dict):
         return None
@@ -452,26 +459,34 @@ def normalize_node(p: dict):
     if ptype not in KEEP_TYPES:
         return None
 
-    server = str(p.get("server") or "").strip()
+    raw_server = p.get("server")
+    if not isinstance(raw_server, str):
+        return None
+    server = raw_server.strip()
     if not server:
         return None
+    raw_port = p.get("port")
+    if isinstance(raw_port, bool):
+        return None
+    if isinstance(raw_port, float) and not raw_port.is_integer():
+        return None
     try:
-        port = int(p.get("port"))
+        port = int(raw_port)
     except (TypeError, ValueError):
         return None
     if not (1 <= port <= 65535):
         return None
 
     if ptype in ("hysteria2", "trojan", "anytls"):
-        if not str(p.get("password") or "").strip():
+        if not _has_text_value(p.get("password")):
             return None
     elif ptype == "tuic":
-        has_v5 = bool(str(p.get("uuid") or "").strip() and str(p.get("password") or "").strip())
-        has_v4 = bool(str(p.get("token") or "").strip())
+        has_v5 = _has_text_value(p.get("uuid")) and _has_text_value(p.get("password"))
+        has_v4 = _has_text_value(p.get("token"))
         if not (has_v5 or has_v4):
             return None
     elif ptype == "hysteria":
-        if not str(p.get("auth-str") or p.get("auth_str") or p.get("auth") or "").strip():
+        if not any(_has_text_value(p.get(k)) for k in ("auth-str", "auth_str", "auth")):
             return None
 
     allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
@@ -773,16 +788,45 @@ def ensure_mihomo() -> str:
     ver = _resolve_mihomo_version()
     url = f"https://github.com/MetaCubeX/mihomo/releases/download/{ver}/mihomo-linux-{arch}-{ver}.gz"
     print(f"正在下载 mihomo 内核 ({ver}, {arch})…")
-    gz_path = "mihomo.gz"
     out_path = os.path.abspath("./mihomo")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=180) as r, open(gz_path, "wb") as f:
-        shutil.copyfileobj(r, f)
-    with gzip.open(gz_path, "rb") as gz_in, open(out_path, "wb") as bin_out:
-        shutil.copyfileobj(gz_in, bin_out)
-    os.remove(gz_path)
-    os.chmod(out_path, 0o755)
-    return out_path
+    out_dir = os.path.dirname(out_path) or "."
+    gz_fd, gz_path = tempfile.mkstemp(prefix=".mihomo_gz_", suffix=".gz", dir=out_dir)
+    os.close(gz_fd)
+    bin_tmp = None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=180) as r, open(gz_path, "wb") as f:
+            total = 0
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > 64 * 1024 * 1024:
+                    raise ValueError("mihomo 压缩包超过 64MB 上限")
+                f.write(chunk)
+        bin_fd, bin_tmp = tempfile.mkstemp(prefix=".mihomo_bin_", dir=out_dir)
+        os.close(bin_fd)
+        total_out = 0
+        with gzip.open(gz_path, "rb") as gz_in, open(bin_tmp, "wb") as bin_out:
+            while True:
+                chunk = gz_in.read(65536)
+                if not chunk:
+                    break
+                total_out += len(chunk)
+                if total_out > 256 * 1024 * 1024:
+                    raise ValueError("mihomo 解压后超过 256MB 上限")
+                bin_out.write(chunk)
+        os.chmod(bin_tmp, 0o755)
+        os.replace(bin_tmp, out_path)
+        return out_path
+    finally:
+        for tmp_path in (gz_path, bin_tmp):
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
 
 
 def tcp_alive(node: dict, timeout: float = 1.2) -> bool:
@@ -829,12 +873,18 @@ def prefilter(nodes: list) -> list:
     return alive
 
 
+def _local_urlopen(req_or_url, timeout: float):
+    """访问本机 Mihomo 控制接口时绕过环境 HTTP(S)_PROXY。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return opener.open(req_or_url, timeout=timeout)
+
+
 def _query_delay(api_base: str, node_name: str, check_url: str, timeout_ms: int = 2000):
     encoded = urllib.parse.quote(node_name, safe="")
     encoded_url = urllib.parse.quote(check_url, safe="")
     url = f"{api_base}/proxies/{encoded}/delay?timeout={timeout_ms}&url={encoded_url}"
     try:
-        with urllib.request.urlopen(url, timeout=8) as resp:
+        with _local_urlopen(url, timeout=8) as resp:
             body = json.loads(resp.read().decode("utf-8", "ignore"))
             d = int(body.get("delay") or 0)
             return d if 0 < d <= MAX_AVG_DELAY_MS else None
@@ -853,7 +903,7 @@ def _switch_selector(api_base: str, group_name: str, node_name: str) -> bool:
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=5):
+        with _local_urlopen(req, timeout=5):
             return True
     except Exception:
         return False
@@ -870,19 +920,24 @@ def _download_once(proxy_host: str, proxy_port: int, url: str, timeout_s: float)
     opener = urllib.request.build_opener(proxy_handler)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     start = time.monotonic()
+    deadline = start + timeout_s
     downloaded = 0
     try:
         with opener.open(req, timeout=timeout_s) as resp:
             while True:
-                chunk = resp.read(65536)
+                if time.monotonic() >= deadline:
+                    break
+                read_chunk = getattr(resp, "read1", None) or resp.read
+                chunk = read_chunk(65536)
                 if not chunk:
                     break
                 downloaded += len(chunk)
-                if (time.monotonic() - start) >= timeout_s:
+                if time.monotonic() >= deadline:
                     break
     except Exception:
         return 0.0
-    elapsed = max(time.monotonic() - start, 0.05)
+    now = time.monotonic()
+    elapsed = max(now - start, 0.05)
     if downloaded < 128 * 1024:
         return 0.0
     return (downloaded / 1024.0) / elapsed
@@ -972,7 +1027,8 @@ def probe(nodes: list) -> list:
             if proc.poll() is not None:
                 break
             try:
-                urllib.request.urlopen(f"{api_base}/version", timeout=2).read()
+                with _local_urlopen(f"{api_base}/version", timeout=2) as resp:
+                    resp.read()
                 ready = True
                 break
             except Exception:
@@ -1011,9 +1067,8 @@ def probe(nodes: list) -> list:
         with ThreadPoolExecutor(max_workers=24) as ex:
             rechecked = [r for r in ex.map(stage2, verify_pool) if r]
 
-        rechecked_names = {n["name"] for _, n in rechecked}
-        tail = [(d, n) for d, n in stage1_res[180:] if n["name"] not in rechecked_names]
-        combined = rechecked + tail
+        # 只使用 Stage2 复测通过的节点；未复测的尾部节点不再绕过稳定性筛选。
+        combined = list(rechecked)
         combined.sort(key=lambda x: x[0])
 
         # Stage 3：按协议均衡挑出延迟最低的候选做吞吐实测

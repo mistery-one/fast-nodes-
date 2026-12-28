@@ -17,7 +17,7 @@
 3. 用 `mihomo -t` 校验生成的 `fast.yaml`
 4. 只在生成物变化时提交并刷新 jsDelivr 缓存
 
-需要在仓库 Secrets 里配置 `GH_PAT`，用于 GitHub API 搜索和规避匿名限流。
+需要在仓库 Secrets 里配置 `GH_PAT`，用于 GitHub API 搜索和规避匿名限流。Pull Request 会由 `test-build-script` 工作流自动运行单元测试。
 
 ## 本地运行
 
