@@ -618,6 +618,37 @@ class SourceGovernanceTests(unittest.TestCase):
         self.assertEqual(state["active_sources"], [])
 
 
+class MainFlowTests(unittest.TestCase):
+    def test_main_preserves_state_when_probe_below_threshold(self):
+        original_pairs = build.probe_pairs
+        build.probe_pairs = []
+        node = {
+            "name": "node-1",
+            "type": "trojan",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        try:
+            with mock.patch.object(build, "load_state", return_value={}), mock.patch.object(
+                build, "build_effective_sources", return_value=["https://example.test/sub.yaml"]
+            ), mock.patch.object(build, "collect", return_value=[node]), mock.patch.object(
+                build, "prefilter", return_value=[node]
+            ), mock.patch.object(build, "probe", return_value=[]), mock.patch.object(
+                build, "update_source_governance"
+            ) as update_governance, mock.patch.object(build, "save_state") as save_state, mock.patch.object(
+                build, "write"
+            ) as write_profile:
+                rc = build.main()
+        finally:
+            build.probe_pairs = original_pairs
+
+        self.assertEqual(rc, 1)
+        update_governance.assert_not_called()
+        save_state.assert_not_called()
+        write_profile.assert_not_called()
+
+
 class ReportTests(unittest.TestCase):
     def test_report_counts_only_speed_verified_nodes(self):
         with tempfile.TemporaryDirectory() as tmpdir:

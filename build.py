@@ -517,7 +517,9 @@ def normalize_node(p: dict):
         node.pop("ports", None)
         node.pop("hop-interval", None)
 
-    name = str(p.get("name") or "").strip() or f"{ptype}-{server}:{port}"
+    raw_name = p.get("name")
+    name = raw_name.strip() if isinstance(raw_name, str) else ""
+    name = name or f"{ptype}-{server}:{port}"
     node["type"] = ptype
     node["server"] = server
     node["port"] = port
@@ -1723,6 +1725,13 @@ def main() -> int:
         return 1
 
     probe(nodes)
+    if len(probe_pairs) < MIN_TOTAL_VALID_NODES:
+        print(
+            f"错误：深度实测达标节点数（{len(probe_pairs)}）低于门槛（{MIN_TOTAL_VALID_NODES}），保留现有订阅与源池状态。",
+            file=sys.stderr,
+        )
+        return 1
+
     healthy_count = update_source_governance(st, sources)
 
     now = time.time()
@@ -1735,14 +1744,12 @@ def main() -> int:
         st["last_discover"] = now
         print(f"新源扫描完成：本次增补 {added} 条候选源")
 
-    save_state(st)
-
     final_nodes = select_final_nodes()
     contrib_sources = len({NODE_SRC.get(n["name"], "") for n in final_nodes if NODE_SRC.get(n["name"])})
     print(f"最终入选高速节点：{len(final_nodes)} 个（来自 {contrib_sources} 个不同源）")
     if len(final_nodes) < MIN_TOTAL_VALID_NODES:
         print(
-            f"错误：达标节点数（{len(final_nodes)}）低于门槛（{MIN_TOTAL_VALID_NODES}），拒写 {OUT}。",
+            f"错误：达标节点数（{len(final_nodes)}）低于门槛（{MIN_TOTAL_VALID_NODES}），拒写 {OUT}，源池状态保持不变。",
             file=sys.stderr,
         )
         return 1
@@ -1754,6 +1761,7 @@ def main() -> int:
 
     write(final_nodes)
     write_report(len(sources), len(nodes), final_nodes, st)
+    save_state(st)
     print(f"已成功生成 {OUT}（共 {len(final_nodes)} 个节点）。")
     return 0
 
