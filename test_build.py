@@ -764,6 +764,9 @@ class VergeProfileTests(unittest.TestCase):
         self.assertEqual(groups["DNS解析"]["proxies"], all_names + ["故障转移"])
         for name in all_names:
             self.assertIn(name, groups["手动"]["proxies"])
+        self.assertIn(build.STABLE_TCP_GROUP, groups["手动"]["proxies"])
+        expected_tcp = [node["name"] for node in nodes if node["type"] in build.TCP_TYPES]
+        self.assertEqual(groups[build.STABLE_TCP_GROUP]["proxies"], expected_tcp)
 
         for node_type in set(types):
             expected = [node["name"] for node in nodes if node["type"] == node_type]
@@ -772,6 +775,31 @@ class VergeProfileTests(unittest.TestCase):
         for region in set(regions):
             expected = [node["name"] for node in nodes if node["name"].startswith(region)]
             self.assertEqual(groups[f"地区-{region}"]["proxies"], expected)
+
+    def test_hysteria2_protocol_cap_is_applied(self):
+        original_pairs = build.probe_pairs
+        original_src = build.NODE_SRC.copy()
+        original_scores = build.node_scores.copy()
+        original_speeds = build.speeds_kbps.copy()
+        nodes = [
+            {"name": f"h2-{index}", "type": "hysteria2"}
+            for index in range(40)
+        ]
+        build.probe_pairs = [(20, node) for node in nodes]
+        build.NODE_SRC.clear()
+        build.NODE_SRC.update({node["name"]: f"src-{index}" for index, node in enumerate(nodes)})
+        build.node_scores = {node["name"]: 50.0 for node in nodes}
+        build.speeds_kbps = {node["name"]: 800.0 for node in nodes}
+        try:
+            selected = build.select_final_nodes()
+        finally:
+            build.probe_pairs = original_pairs
+            build.NODE_SRC.clear()
+            build.NODE_SRC.update(original_src)
+            build.node_scores = original_scores
+            build.speeds_kbps = original_speeds
+
+        self.assertEqual(len(selected), build.PROTOCOL_LIMITS["hysteria2"])
 
     def test_write_rejects_proxy_name_colliding_with_group(self):
         with tempfile.TemporaryDirectory() as tmpdir:
