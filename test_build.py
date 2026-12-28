@@ -181,7 +181,7 @@ class ConnectionIdentityTests(unittest.TestCase):
                 "port": "443",
                 "password": "secret",
                 "alpn": "h2, http/1.1",
-                "sni": {"bad": "type"},
+                "sni": "example.com",
                 "unsupported-field": {"nested": True},
                 "x-toolall-mihomo": "drop-me",
             }
@@ -189,9 +189,57 @@ class ConnectionIdentityTests(unittest.TestCase):
 
         self.assertIsNotNone(node)
         self.assertEqual(node["alpn"], ["h2", "http/1.1"])
-        self.assertNotIn("sni", node)
+        self.assertEqual(node["sni"], "example.com")
         self.assertNotIn("unsupported-field", node)
         self.assertNotIn("x-toolall-mihomo", node)
+
+    def test_normalize_node_rejects_nested_known_scalar_fields(self):
+        base = {
+            "type": "hysteria2",
+            "name": "nested-known",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        for field, value in (
+            ("sni", {"bad": "type"}),
+            ("sni", True),
+            ("udp", {"bad": True}),
+            ("tfo", ["bad"]),
+            ("skip-cert-verify", {"bad": True}),
+            ("up", {"bad": 1}),
+            ("hop-interval", {"bad": 1}),
+            ("ws-opts", "not-a-dict"),
+            ("alpn", {"bad": "type"}),
+            ("network", {"bad": "ws"}),
+            ("ip-version", ["bad"]),
+            ("pinSHA256", {"bad": "hash"}),
+            ("ports", [{"bad": 443}]),
+        ):
+            with self.subTest(field=field):
+                candidate = dict(base, **{field: value})
+                if field == "ws-opts":
+                    candidate["type"] = "trojan"
+                    candidate.pop("password", None)
+                    candidate["password"] = "secret"
+                self.assertIsNone(build.normalize_node(candidate))
+
+    def test_normalize_node_rejects_nested_tuic_fields(self):
+        base = {
+            "type": "tuic",
+            "name": "tuic-nested",
+            "server": "example.com",
+            "port": 443,
+            "uuid": "uuid",
+            "password": "secret",
+        }
+        for field, value in (
+            ("udp-relay-mode", {"bad": "native"}),
+            ("congestion-controller", ["bbr"]),
+            ("alpn", [{"bad": "h3"}]),
+        ):
+            with self.subTest(field=field):
+                self.assertIsNone(build.normalize_node(dict(base, **{field: value})))
 
     def test_normalize_node_rejects_boolean_or_fractional_port(self):
         base = {
@@ -236,6 +284,22 @@ class ConnectionIdentityTests(unittest.TestCase):
         self.assertTrue(node["skip-cert-verify"])
         self.assertTrue(node["udp"])
 
+    def test_normalize_hysteria_keeps_obfs_password(self):
+        node = build.normalize_node(
+            {
+                "type": "hysteria",
+                "name": "hy1",
+                "server": "example.com",
+                "port": 443,
+                "auth-str": "secret",
+                "obfs": "xplus",
+                "obfs-password": "obfs-secret",
+            }
+        )
+        self.assertIsNotNone(node)
+        self.assertEqual(node["obfs"], "xplus")
+        self.assertEqual(node["obfs-password"], "obfs-secret")
+
 
 class FetchTests(unittest.TestCase):
     def mock_response(self, payload):
@@ -269,6 +333,151 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(result, "response")
         proxy_handler = build_opener.call_args.args[0]
         self.assertEqual(proxy_handler.proxies, {})
+
+
+class MihomoReleaseTests(unittest.TestCase):
+    def test_fetch_mihomo_release_extracts_asset_sha256(self):
+        digest = "a" * 64
+        payload = {
+            "tag_name": "v9.9.9",
+            "assets": [
+                {
+                    "name": "mihomo-linux-amd64-v9.9.9.gz",
+                    "digest": f"sha256:{digest}",
+                }
+            ],
+        }
+        with mock.patch.object(build, "_gh_json", return_value=payload):
+            version, checksum = build._fetch_mihomo_release("latest", "amd64")
+        self.assertEqual(version, "v9.9.9")
+        self.assertEqual(checksum, digest)
+
+    def test_fetch_mihomo_release_requires_valid_digest(self):
+        payload = {
+            "tag_name": "v9.9.9",
+            "assets": [{"name": "mihomo-linux-amd64-v9.9.9.gz", "digest": ""}],
+        }
+        with mock.patch.object(build, "_gh_json", return_value=payload):
+            with self.assertRaisesRegex(ValueError, "SHA-256 digest"):
+                build._fetch_mihomo_release("latest", "amd64")
+
+    def test_resolve_mihomo_release_falls_back_when_latest_fails(self):
+        with mock.patch.object(
+            build,
+            "_fetch_mihomo_release",
+            side_effect=[RuntimeError("latest unavailable"), ("v1.19.34", "b" * 64)],
+        ) as fetch:
+            version, checksum = build._resolve_mihomo_release("amd64")
+        self.assertEqual((version, checksum), ("v1.19.34", "b" * 64))
+        self.assertEqual(
+            fetch.call_args_list,
+            [mock.call("latest", "amd64"), mock.call(build.MIHOMO_FALLBACK_VER, "amd64")],
+        )
+
+    def test_ensure_mihomo_system_binary_requires_explicit_opt_in(self):
+        with mock.patch.dict(
+            build.os.environ, {"FAST_NODES_USE_SYSTEM_MIHOMO": "1"}, clear=False
+        ), mock.patch.object(build.shutil, "which", return_value="/usr/bin/mihomo"):
+            self.assertEqual(build.ensure_mihomo(), "/usr/bin/mihomo")
+
+    def test_ensure_mihomo_rejects_checksum_mismatch(self):
+        class FakeResponse:
+            def __init__(self, data):
+                self.data = data
+                self.pos = 0
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc_info):
+                return False
+
+            def read(self, size=-1):
+                if self.pos >= len(self.data):
+                    return b""
+                if size < 0:
+                    chunk = self.data[self.pos :]
+                    self.pos = len(self.data)
+                    return chunk
+                chunk = self.data[self.pos : self.pos + size]
+                self.pos += len(chunk)
+                return chunk
+
+        payload = gzip.compress(b"fake-mihomo-binary")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_cwd = os.getcwd()
+            os.chdir(tmpdir)
+            try:
+                with mock.patch.object(build.shutil, "which", return_value=None), mock.patch.object(
+                    build, "_resolve_mihomo_release", return_value=("v-test", "0" * 64)
+                ), mock.patch.object(
+                    build.urllib.request, "urlopen", return_value=FakeResponse(payload)
+                ):
+                    with self.assertRaisesRegex(ValueError, "SHA-256 校验失败"):
+                        build.ensure_mihomo()
+                self.assertFalse(os.path.exists(os.path.join(tmpdir, "mihomo")))
+                leftovers = [name for name in os.listdir(tmpdir) if name.startswith(".mihomo_")]
+                self.assertEqual(leftovers, [])
+            finally:
+                os.chdir(original_cwd)
+
+    def test_ensure_mihomo_reuses_only_stamped_cached_binary(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_cwd = os.getcwd()
+            os.chdir(tmpdir)
+            try:
+                with open("mihomo", "wb") as handle:
+                    handle.write(b"cached-binary")
+                binary_sha = build._sha256_file("mihomo")
+                with open("mihomo.sha256", "w", encoding="utf-8") as handle:
+                    handle.write(f"v-test:{'0' * 64}:{binary_sha}\n")
+                with mock.patch.object(build.os, "access", return_value=True), mock.patch.object(
+                    build, "_resolve_mihomo_release", return_value=("v-test", "0" * 64)
+                ), mock.patch.object(build.urllib.request, "urlopen") as urlopen:
+                    path = build.ensure_mihomo()
+                self.assertTrue(path.endswith("mihomo"))
+                urlopen.assert_not_called()
+            finally:
+                os.chdir(original_cwd)
+
+    def test_ensure_mihomo_rechecks_corrupted_cached_binary(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_cwd = os.getcwd()
+            os.chdir(tmpdir)
+            try:
+                with open("mihomo", "wb") as handle:
+                    handle.write(b"original-binary")
+                binary_sha = build._sha256_file("mihomo")
+                with open("mihomo.sha256", "w", encoding="utf-8") as handle:
+                    handle.write(f"v-test:{'0' * 64}:{binary_sha}\n")
+                with open("mihomo", "wb") as handle:
+                    handle.write(b"tampered-binary")
+                with mock.patch.object(build.os, "access", return_value=True), mock.patch.object(
+                    build, "_resolve_mihomo_release", return_value=("v-test", "0" * 64)
+                ), mock.patch.object(
+                    build.urllib.request, "urlopen", side_effect=AssertionError("must redownload")
+                ):
+                    with self.assertRaises(AssertionError):
+                        build.ensure_mihomo()
+            finally:
+                os.chdir(original_cwd)
+
+    def test_ensure_mihomo_rechecks_unstamped_cached_binary(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            original_cwd = os.getcwd()
+            os.chdir(tmpdir)
+            try:
+                with open("mihomo", "wb") as handle:
+                    handle.write(b"stale-binary")
+                with mock.patch.object(build.os, "access", return_value=True), mock.patch.object(
+                    build, "_resolve_mihomo_release", return_value=("v-test", "0" * 64)
+                ), mock.patch.object(
+                    build.urllib.request, "urlopen", side_effect=AssertionError("must download")
+                ):
+                    with self.assertRaises(AssertionError):
+                        build.ensure_mihomo()
+            finally:
+                os.chdir(original_cwd)
 
 
 class NodeSelectionTests(unittest.TestCase):
@@ -647,6 +856,42 @@ class MainFlowTests(unittest.TestCase):
         update_governance.assert_not_called()
         save_state.assert_not_called()
         write_profile.assert_not_called()
+
+    def test_main_saves_state_after_profile_and_report(self):
+        original_pairs = build.probe_pairs
+        node = {
+            "name": "node-1",
+            "type": "trojan",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        build.probe_pairs = [(10, node)]
+        order = []
+        try:
+            with mock.patch.object(build, "load_state", return_value={}), mock.patch.object(
+                build, "build_effective_sources", return_value=["https://example.test/sub.yaml"]
+            ), mock.patch.object(build, "collect", return_value=[node]), mock.patch.object(
+                build, "prefilter", return_value=[node]
+            ), mock.patch.object(build, "probe", return_value=[node]), mock.patch.object(
+                build, "update_source_governance", return_value=1
+            ), mock.patch.object(build, "should_discover", return_value=False), mock.patch.object(
+                build, "select_final_nodes", return_value=[node]
+            ), mock.patch.object(
+                build, "write", side_effect=lambda *args: order.append("write")
+            ), mock.patch.object(
+                build, "write_report", side_effect=lambda *args: order.append("write_report")
+            ), mock.patch.object(
+                build, "save_state", side_effect=lambda *args: order.append("save_state")
+            ), mock.patch.object(build, "MIN_TOTAL_VALID_NODES", 1), mock.patch.object(
+                build, "MIN_CONTRIBUTING_SOURCES", 0
+            ):
+                rc = build.main()
+        finally:
+            build.probe_pairs = original_pairs
+
+        self.assertEqual(rc, 0)
+        self.assertEqual(order, ["write", "write_report", "save_state"])
 
 
 class ReportTests(unittest.TestCase):

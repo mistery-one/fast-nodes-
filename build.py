@@ -405,6 +405,7 @@ _NODE_ALLOWED_FIELDS = {
         "up",
         "down",
         "obfs",
+        "obfs-password",
         "protocol",
         "disable-sni",
         "ports",
@@ -446,6 +447,68 @@ _NODE_SCALAR_TEXT_FIELDS = frozenset(
         "flow",
     }
 )
+_NODE_BOOL_FIELDS = frozenset(
+    {
+        "udp",
+        "tfo",
+        "skip-cert-verify",
+        "tls",
+        "disable-sni",
+        "fast-open",
+        "mptcp",
+        "reduce-rtt",
+        "disable-mtu-discovery",
+        "udp-over-stream",
+    }
+)
+_NODE_DICT_FIELDS = frozenset(
+    {"smux", "realm-opts", "ws-opts", "grpc-opts", "h2-opts", "http-opts", "reality-opts", "ech-opts"}
+)
+_NODE_NUMBER_FIELDS = frozenset(
+    {
+        "hop-interval",
+        "heartbeat-interval",
+        "request-timeout",
+        "recv-window-conn",
+        "recv-window",
+        "min-idle-session",
+        "idle-session-check-interval",
+        "idle-session-timeout",
+        "udp-over-stream-version",
+    }
+)
+
+
+def _coerce_bool(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1", "yes", "on"):
+            return True
+        if lowered in ("false", "0", "no", "off"):
+            return False
+    return None
+
+
+def _coerce_number(value):
+    if isinstance(value, bool) or isinstance(value, (dict, list)):
+        return None
+    if isinstance(value, (int, float)):
+        return value if math.isfinite(value) else None
+    if isinstance(value, str):
+        stripped = value.strip()
+        try:
+            return int(stripped)
+        except ValueError:
+            try:
+                number = float(stripped)
+            except ValueError:
+                return None
+            return number if math.isfinite(number) else None
+    return None
 
 
 def _has_text_value(value) -> bool:
@@ -495,22 +558,62 @@ def normalize_node(p: dict):
         if key not in node:
             continue
         value = node[key]
-        if value is None or isinstance(value, (dict, list)):
-            node.pop(key, None)
+        if value is None or isinstance(value, (dict, list, bool)):
+            return None
+        text_value = str(value).strip()
+        if text_value:
+            node[key] = text_value
         else:
-            node[key] = str(value).strip()
+            node.pop(key, None)
+    for key in _NODE_BOOL_FIELDS:
+        if key not in node:
+            continue
+        coerced_bool = _coerce_bool(node[key])
+        if coerced_bool is None:
+            return None
+        node[key] = coerced_bool
+    for key in _NODE_DICT_FIELDS:
+        if key in node and not isinstance(node[key], dict):
+            return None
+    for key in _NODE_NUMBER_FIELDS:
+        if key not in node:
+            continue
+        coerced_number = _coerce_number(node[key])
+        if coerced_number is None:
+            return None
+        node[key] = coerced_number
+    for key in ("up", "down"):
+        if key in node and (
+            isinstance(node[key], (dict, list, bool)) or not isinstance(node[key], (int, float, str))
+        ):
+            return None
+    if "ports" in node:
+        ports = node["ports"]
+        if isinstance(ports, (dict, bool)) or not isinstance(ports, (str, int, list)):
+            return None
+        if isinstance(ports, list) and any(
+            isinstance(part, (dict, list, bool)) or not isinstance(part, (str, int, float)) for part in ports
+        ):
+            return None
     if "alpn" in node:
         alpn = node["alpn"]
         if isinstance(alpn, str):
             alpn = [part.strip() for part in alpn.split(",") if part.strip()]
         elif isinstance(alpn, list):
+            if any(isinstance(part, (dict, list, bool)) for part in alpn):
+                return None
             alpn = [str(part).strip() for part in alpn if isinstance(part, (str, int, float)) and str(part).strip()]
         else:
-            alpn = []
+            return None
         if alpn:
             node["alpn"] = alpn
         else:
             node.pop("alpn", None)
+    for key, value in node.items():
+        if key in _NODE_DICT_FIELDS or key in ("alpn", "ports"):
+            continue
+        if isinstance(value, (dict, list)):
+            return None
 
     realm_opts = node.get("realm-opts")
     if ptype == "hysteria2" and isinstance(realm_opts, dict) and realm_opts.get("enable"):
@@ -771,26 +874,80 @@ def _gh_json(url: str):
         return json.loads(r.read().decode("utf-8", "ignore"))
 
 
-def _resolve_mihomo_version() -> str:
+def _fetch_mihomo_release(release_ref: str, arch: str) -> tuple[str, str]:
+    endpoint = "latest" if release_ref == "latest" else f"tags/{release_ref}"
+    data = _gh_json(f"https://api.github.com/repos/MetaCubeX/mihomo/releases/{endpoint}")
+    tag = str(data.get("tag_name") or "").strip()
+    ver = tag if tag.startswith("v") else f"v{tag}" if tag else ""
+    if not ver:
+        raise ValueError("Mihomo release 缺少 tag_name")
+    asset_name = f"mihomo-linux-{arch}-{ver}.gz"
+    for asset in data.get("assets") or []:
+        if not isinstance(asset, dict) or asset.get("name") != asset_name:
+            continue
+        digest = str(asset.get("digest") or "").strip().lower()
+        if digest.startswith("sha256:"):
+            hex_digest = digest.split(":", 1)[1]
+            if re.fullmatch(r"[0-9a-f]{64}", hex_digest):
+                return ver, hex_digest
+        raise ValueError(f"Mihomo 资产缺少有效 SHA-256 digest: {asset_name}")
+    raise ValueError(f"Mihomo release 未找到资产: {asset_name}")
+
+
+def _resolve_mihomo_release(arch: str) -> tuple[str, str]:
+    """获取 latest 版本及其官方 SHA-256 digest；不固定版本，失败时回退已知版本。"""
     try:
-        data = _gh_json("https://api.github.com/repos/MetaCubeX/mihomo/releases/latest")
-        tag = str(data.get("tag_name") or "").strip()
-        if tag.startswith("v"):
-            return tag
-    except Exception:
-        pass
-    return MIHOMO_FALLBACK_VER
+        return _fetch_mihomo_release("latest", arch)
+    except Exception as exc:
+        print(f"警告：读取 Mihomo latest release 失败，尝试回退版本 {MIHOMO_FALLBACK_VER}: {exc}", file=sys.stderr)
+    return _fetch_mihomo_release(MIHOMO_FALLBACK_VER, arch)
+
+
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(65536)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _cached_mihomo_valid(out_path: str, stamp_path: str, ver: str, expected_sha256: str) -> bool:
+    try:
+        with open(stamp_path, encoding="utf-8") as stamp_file:
+            parts = stamp_file.read().strip().lower().split(":")
+    except OSError:
+        return False
+    if len(parts) != 3:
+        return False
+    if parts[0] != ver.lower() or parts[1] != expected_sha256.lower():
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}", parts[2]):
+        return False
+    try:
+        return _sha256_file(out_path) == parts[2]
+    except OSError:
+        return False
 
 
 def ensure_mihomo() -> str:
-    path = shutil.which("mihomo") or os.path.abspath("./mihomo")
-    if os.path.exists(path) and os.access(path, os.X_OK):
-        return path
+    if os.environ.get("FAST_NODES_USE_SYSTEM_MIHOMO", "").strip().lower() in ("1", "true", "yes", "on"):
+        system_path = shutil.which("mihomo")
+        if system_path:
+            print("使用系统 mihomo（已显式允许跳过 release SHA-256 校验）。")
+            return system_path
     arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
-    ver = _resolve_mihomo_version()
+    ver, expected_sha256 = _resolve_mihomo_release(arch)
+    out_path = os.path.abspath("./mihomo")
+    stamp_path = os.path.abspath("./mihomo.sha256")
+    if os.path.exists(out_path) and os.access(out_path, os.X_OK):
+        if _cached_mihomo_valid(out_path, stamp_path, ver, expected_sha256):
+            return out_path
+        print("现有 mihomo 缺少校验标记、文件损坏或不是当前 latest 版本，重新下载并校验…")
     url = f"https://github.com/MetaCubeX/mihomo/releases/download/{ver}/mihomo-linux-{arch}-{ver}.gz"
     print(f"正在下载 mihomo 内核 ({ver}, {arch})…")
-    out_path = os.path.abspath("./mihomo")
     out_dir = os.path.dirname(out_path) or "."
     gz_fd, gz_path = tempfile.mkstemp(prefix=".mihomo_gz_", suffix=".gz", dir=out_dir)
     os.close(gz_fd)
@@ -807,6 +964,12 @@ def ensure_mihomo() -> str:
                 if total > 64 * 1024 * 1024:
                     raise ValueError("mihomo 压缩包超过 64MB 上限")
                 f.write(chunk)
+        actual_sha256 = _sha256_file(gz_path)
+        if actual_sha256 != expected_sha256:
+            raise ValueError(
+                f"mihomo 压缩包 SHA-256 校验失败: 期望 {expected_sha256}, 实际 {actual_sha256}"
+            )
+        print("mihomo 压缩包 SHA-256 校验通过。")
         bin_fd, bin_tmp = tempfile.mkstemp(prefix=".mihomo_bin_", dir=out_dir)
         os.close(bin_fd)
         total_out = 0
@@ -820,7 +983,9 @@ def ensure_mihomo() -> str:
                     raise ValueError("mihomo 解压后超过 256MB 上限")
                 bin_out.write(chunk)
         os.chmod(bin_tmp, 0o755)
+        binary_sha256 = _sha256_file(bin_tmp)
         os.replace(bin_tmp, out_path)
+        _atomic_write_text(stamp_path, f"{ver.lower()}:{expected_sha256}:{binary_sha256}\n")
         return out_path
     finally:
         for tmp_path in (gz_path, bin_tmp):
