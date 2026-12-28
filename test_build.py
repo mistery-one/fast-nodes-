@@ -337,6 +337,32 @@ class FetchTests(unittest.TestCase):
         proxy_handler = build_opener.call_args.args[0]
         self.assertEqual(proxy_handler.proxies, {})
 
+    def test_gh_json_only_sends_token_to_github_api_host(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc_info):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        captured = []
+
+        def fake_urlopen(req, timeout):
+            captured.append(req.headers.get("Authorization"))
+            return FakeResponse()
+
+        with mock.patch.object(build, "get_gh_token", return_value="secret-token"), mock.patch.object(
+            build.urllib.request, "urlopen", side_effect=fake_urlopen
+        ):
+            build._gh_json("https://api.github.com/repos/o/r")
+            build._gh_json("https://data.jsdelivr.net/v1/packages/gh/o/api.github.com@main")
+            build._gh_json("http://api.github.com/repos/o/r")
+
+        self.assertEqual(captured, ["Bearer secret-token", None, None])
+
 
 class MihomoReleaseTests(unittest.TestCase):
     def test_fetch_mihomo_release_extracts_asset_sha256(self):

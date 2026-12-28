@@ -877,7 +877,8 @@ def _gh_json(url: str):
         "Accept": "application/vnd.github+json",
     }
     token = get_gh_token()
-    if token and "api.github.com" in url:
+    parsed = urllib.parse.urlparse(str(url))
+    if token and parsed.scheme == "https" and parsed.hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=20) as r:
