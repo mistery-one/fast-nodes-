@@ -103,6 +103,22 @@ SEED_SOURCES = [
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
 UDP_TYPES = ("hysteria2", "hysteria", "tuic")
+REGION_ORDER = ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国")
+RESERVED_PROXY_NAMES = frozenset(
+    {
+        "DIRECT",
+        "REJECT",
+        "GLOBAL",
+        "SPEED_TEST",
+        "自动-综合最快",
+        "自动选择",
+        "故障转移",
+        "DNS解析",
+        "手动",
+    }
+    | {f"自动-{node_type}" for node_type in KEEP_TYPES}
+    | {f"地区-{region}" for region in REGION_ORDER}
+)
 CHECK_URL = "https://www.google.com/generate_204"
 FALLBACK_CHECK_URL = "https://cp.cloudflare.com/generate_204"
 SPEED_TEST_URLS = (
@@ -123,9 +139,12 @@ RETIRED_TTL = 7 * 86400
 STATS_RETENTION = 14 * 86400
 MAX_FAIL_STREAK = 3
 MIN_NEW_NODES = 5
+DISCOVERY_MIN_INTERVAL = 30 * 60
 MAX_SOURCES = 160
 MAX_FILES_PER_REPO = 6
 MAX_FETCH_BYTES = 15 * 1024 * 1024
+MAX_NODES_PER_SOURCE = 2000
+MAX_TOTAL_CANDIDATES = 20000
 MAX_PROBE_NODES = 1500
 MAX_PER_PROTOCOL = 30
 MAX_PER_SOURCE_SOFT = 10
@@ -133,12 +152,11 @@ MIN_TOTAL_VALID_NODES = 10
 MIN_CONTRIBUTING_SOURCES = 2
 MAX_AVG_DELAY_MS = 1000
 SPEED_TEST_TOP_N = 60
-SPEED_TEST_WORKERS = 6
+SPEED_TEST_BUDGET_S = 480.0
 SPEED_TEST_TIMEOUT_S = 7.0
 MIN_SPEED_KBPS = 500.0
 SPEED_SCORE_WEIGHT = 0.70
 DELAY_SCORE_WEIGHT = 0.30
-ENABLE_PUSH_TRIGGER = True
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 EXTERNAL_CONTROLLER = "127.0.0.1:9090"
 
@@ -288,6 +306,9 @@ def get_gh_token() -> str:
 
 
 def fetch(url: str, timeout: int = 35) -> str:
+    parsed = urllib.parse.urlparse(str(url))
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("仅支持 http/https 订阅源")
     req = urllib.request.Request(
         url,
         headers={
@@ -324,6 +345,179 @@ def fetch_one(url: str):
     return None
 
 
+_NODE_COMMON_FIELDS = frozenset(
+    {
+        "name",
+        "type",
+        "server",
+        "port",
+        "udp",
+        "tfo",
+        "ip-version",
+        "interface-name",
+        "routing-mark",
+        "mptcp",
+        "dialer-proxy",
+        "smux",
+        "sni",
+        "servername",
+        "alpn",
+        "skip-cert-verify",
+        "client-fingerprint",
+        "fingerprint",
+        "tls",
+        "network",
+        "fast-open",
+        "ca",
+        "ca-str",
+        "ech-opts",
+    }
+)
+_NODE_ALLOWED_FIELDS = {
+    "hysteria2": _NODE_COMMON_FIELDS
+    | {
+        "password",
+        "ports",
+        "hop-interval",
+        "up",
+        "down",
+        "obfs",
+        "obfs-password",
+        "realm-opts",
+        "pinSHA256",
+        "protocol",
+    },
+    "anytls": _NODE_COMMON_FIELDS
+    | {
+        "password",
+        "idle-session-check-interval",
+        "idle-session-timeout",
+        "min-idle-session",
+    },
+    "trojan": _NODE_COMMON_FIELDS
+    | {"password", "flow", "reality-opts", "ws-opts", "grpc-opts", "h2-opts", "http-opts"},
+    "hysteria": _NODE_COMMON_FIELDS
+    | {
+        "auth-str",
+        "auth_str",
+        "auth",
+        "password",
+        "up",
+        "down",
+        "obfs",
+        "obfs-password",
+        "protocol",
+        "disable-sni",
+        "ports",
+        "hop-interval",
+        "recv-window-conn",
+        "recv-window",
+        "disable-mtu-discovery",
+    },
+    "tuic": _NODE_COMMON_FIELDS
+    | {
+        "uuid",
+        "password",
+        "token",
+        "disable-sni",
+        "udp-relay-mode",
+        "congestion-controller",
+        "reduce-rtt",
+        "heartbeat-interval",
+        "request-timeout",
+        "udp-over-stream",
+        "udp-over-stream-version",
+    },
+}
+_NODE_SCALAR_TEXT_FIELDS = frozenset(
+    {
+        "sni",
+        "servername",
+        "obfs",
+        "obfs-password",
+        "client-fingerprint",
+        "fingerprint",
+        "protocol",
+        "auth-str",
+        "auth_str",
+        "auth",
+        "password",
+        "uuid",
+        "token",
+        "flow",
+    }
+)
+_NODE_BOOL_FIELDS = frozenset(
+    {
+        "udp",
+        "tfo",
+        "skip-cert-verify",
+        "tls",
+        "disable-sni",
+        "fast-open",
+        "mptcp",
+        "reduce-rtt",
+        "disable-mtu-discovery",
+        "udp-over-stream",
+    }
+)
+_NODE_DICT_FIELDS = frozenset(
+    {"smux", "realm-opts", "ws-opts", "grpc-opts", "h2-opts", "http-opts", "reality-opts", "ech-opts"}
+)
+_NODE_NUMBER_FIELDS = frozenset(
+    {
+        "hop-interval",
+        "heartbeat-interval",
+        "request-timeout",
+        "recv-window-conn",
+        "recv-window",
+        "min-idle-session",
+        "idle-session-check-interval",
+        "idle-session-timeout",
+        "udp-over-stream-version",
+    }
+)
+_NODE_REQUIRED_TEXT_FIELDS = frozenset(
+    {"network", "ip-version", "pinSHA256", "udp-relay-mode", "congestion-controller"}
+)
+
+
+def _coerce_bool(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1", "yes", "on"):
+            return True
+        if lowered in ("false", "0", "no", "off"):
+            return False
+    return None
+
+
+def _coerce_number(value):
+    if isinstance(value, bool) or isinstance(value, (dict, list)):
+        return None
+    if isinstance(value, (int, float)):
+        return value if math.isfinite(value) else None
+    if isinstance(value, str):
+        stripped = value.strip()
+        try:
+            return int(stripped)
+        except ValueError:
+            try:
+                number = float(stripped)
+            except ValueError:
+                return None
+            return number if math.isfinite(number) else None
+    return None
+
+
+def _has_text_value(value) -> bool:
+    return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(str(value).strip())
+
+
 def normalize_node(p: dict):
     if not isinstance(p, dict):
         return None
@@ -331,37 +525,114 @@ def normalize_node(p: dict):
     if ptype not in KEEP_TYPES:
         return None
 
-    server = str(p.get("server") or "").strip()
+    raw_server = p.get("server")
+    if not isinstance(raw_server, str):
+        return None
+    server = raw_server.strip()
     if not server:
         return None
+    raw_port = p.get("port")
+    if isinstance(raw_port, bool):
+        return None
+    if isinstance(raw_port, float) and not raw_port.is_integer():
+        return None
     try:
-        port = int(p.get("port"))
+        port = int(raw_port)
     except (TypeError, ValueError):
         return None
     if not (1 <= port <= 65535):
         return None
 
     if ptype in ("hysteria2", "trojan", "anytls"):
-        if not str(p.get("password") or "").strip():
+        if not _has_text_value(p.get("password")):
             return None
     elif ptype == "tuic":
-        has_v5 = bool(str(p.get("uuid") or "").strip() and str(p.get("password") or "").strip())
-        has_v4 = bool(str(p.get("token") or "").strip())
+        has_v5 = _has_text_value(p.get("uuid")) and _has_text_value(p.get("password"))
+        has_v4 = _has_text_value(p.get("token"))
         if not (has_v5 or has_v4):
             return None
     elif ptype == "hysteria":
-        if not str(p.get("auth-str") or p.get("auth_str") or p.get("auth") or "").strip():
+        if not any(_has_text_value(p.get(k)) for k in ("auth-str", "auth_str", "auth")):
             return None
 
-    realm_opts = p.get("realm-opts")
+    allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
+    node = {k: v for k, v in p.items() if k in allowed_fields}
+    for key in _NODE_REQUIRED_TEXT_FIELDS:
+        if key not in node:
+            continue
+        value = node[key]
+        if not isinstance(value, str) or not value.strip():
+            return None
+        node[key] = value.strip()
+    for key in _NODE_SCALAR_TEXT_FIELDS:
+        if key not in node:
+            continue
+        value = node[key]
+        if value is None or isinstance(value, (dict, list, bool)):
+            return None
+        text_value = str(value).strip()
+        if text_value:
+            node[key] = text_value
+        else:
+            node.pop(key, None)
+    for key in _NODE_BOOL_FIELDS:
+        if key not in node:
+            continue
+        coerced_bool = _coerce_bool(node[key])
+        if coerced_bool is None:
+            return None
+        node[key] = coerced_bool
+    for key in _NODE_DICT_FIELDS:
+        if key in node and not isinstance(node[key], dict):
+            return None
+    for key in _NODE_NUMBER_FIELDS:
+        if key not in node:
+            continue
+        coerced_number = _coerce_number(node[key])
+        if coerced_number is None:
+            return None
+        node[key] = coerced_number
+    for key in ("up", "down"):
+        if key in node and (
+            isinstance(node[key], (dict, list, bool)) or not isinstance(node[key], (int, float, str))
+        ):
+            return None
+    if "ports" in node:
+        ports = node["ports"]
+        if isinstance(ports, (dict, bool)) or not isinstance(ports, (str, int, list)):
+            return None
+        if isinstance(ports, list) and any(
+            isinstance(part, (dict, list, bool, float)) or not isinstance(part, (str, int)) for part in ports
+        ):
+            return None
+    if "alpn" in node:
+        alpn = node["alpn"]
+        if isinstance(alpn, str):
+            alpn = [part.strip() for part in alpn.split(",") if part.strip()]
+        elif isinstance(alpn, list):
+            if any(isinstance(part, (dict, list, bool)) for part in alpn):
+                return None
+            alpn = [str(part).strip() for part in alpn if isinstance(part, (str, int, float)) and str(part).strip()]
+        else:
+            return None
+        if alpn:
+            node["alpn"] = alpn
+        else:
+            node.pop("alpn", None)
+    for key, value in node.items():
+        if key in _NODE_DICT_FIELDS or key in ("alpn", "ports"):
+            continue
+        if isinstance(value, (dict, list)):
+            return None
+
+    realm_opts = node.get("realm-opts")
     if ptype == "hysteria2" and isinstance(realm_opts, dict) and realm_opts.get("enable"):
-        node = dict(p)
         node.pop("ports", None)
         node.pop("hop-interval", None)
-    else:
-        node = dict(p)
 
-    name = str(p.get("name") or "").strip() or f"{ptype}-{server}:{port}"
+    raw_name = p.get("name")
+    name = raw_name.strip() if isinstance(raw_name, str) else ""
+    name = name or f"{ptype}-{server}:{port}"
     node["type"] = ptype
     node["server"] = server
     node["port"] = port
@@ -492,12 +763,36 @@ def save_state(st: dict) -> None:
     _atomic_write_text(STATE_FILE, json.dumps(st, ensure_ascii=False, indent=2))
 
 
+def _blocked_source_keys(st: dict, now: float | None = None) -> set[str]:
+    """返回仍在冷却/退榜期内的规范化源 key。"""
+    now = time.time() if now is None else now
+    blocked = set()
+    for field in ("probation_sources", "retired_sources"):
+        entries = st.get(field) or {}
+        if not isinstance(entries, dict):
+            continue
+        for url, expiry in entries.items():
+            if isinstance(url, str) and safe_float(expiry) > now:
+                blocked.add(canonical_source_key(url))
+    return blocked
+
+
+def should_discover(st: dict, healthy_count: int, now: float | None = None) -> bool:
+    now = time.time() if now is None else now
+    last = safe_float(st.get("last_discover"), 0.0)
+    if now - last > DISCOVER_EVERY:
+        return True
+    if healthy_count >= TARGET_HEALTHY_SOURCES:
+        return False
+    return now - last >= DISCOVERY_MIN_INTERVAL
+
+
 def build_effective_sources(st: dict) -> list:
     now = time.time()
-    retired = st.get("retired_sources") or {}
     active = st.get("active_sources") or []
     probation = st.get("probation_sources") or {}
     seed_keys = {canonical_source_key(u) for u in SEED_SOURCES}
+    blocked_keys = _blocked_source_keys(st, now)
 
     due_probation = [u for u, exp in probation.items() if exp <= now]
     merged = []
@@ -507,7 +802,7 @@ def build_effective_sources(st: dict) -> list:
         k = canonical_source_key(u)
         if k in seen_keys:
             continue
-        if k not in seed_keys and retired.get(u, 0.0) > now:
+        if k not in seed_keys and k in blocked_keys:
             continue
         seen_keys.add(k)
         merged.append(u)
@@ -525,7 +820,7 @@ def collect(sources: list) -> list:
     NODE_SRC.clear()
     SRC_CAND.clear()
     seen_fps = set()
-    used_names = set()
+    used_names = set(RESERVED_PROXY_NAMES)
     nodes = []
 
     for url, data in zip(sources, datas):
@@ -533,7 +828,17 @@ def collect(sources: list) -> list:
             SRC_CAND[url] = 0
             continue
         c = 0
+        processed = 0
+        source_truncated = False
         for raw_p in data.get("proxies") or []:
+            if processed >= MAX_NODES_PER_SOURCE:
+                source_truncated = True
+                break
+            processed += 1
+            if len(nodes) >= MAX_TOTAL_CANDIDATES:
+                print(f"候选节点总数达到上限 {MAX_TOTAL_CANDIDATES}，停止继续收集。")
+                source_truncated = True
+                break
             node = normalize_node(raw_p)
             if not node:
                 continue
@@ -556,6 +861,10 @@ def collect(sources: list) -> list:
             NODE_SRC[name] = url
             c += 1
         SRC_CAND[url] = c
+        if source_truncated:
+            print(f"源节点数达到上限，已截断：{url}")
+        if len(nodes) >= MAX_TOTAL_CANDIDATES:
+            break
 
     valid_cand_sources = sum(1 for c in SRC_CAND.values() if c > 0)
     print(f"含目标协议候选节点的有效源：{valid_cand_sources} / 总计 {len(sources)}")
@@ -568,42 +877,134 @@ def _gh_json(url: str):
         "Accept": "application/vnd.github+json",
     }
     token = get_gh_token()
-    if token and "api.github.com" in url:
+    parsed = urllib.parse.urlparse(str(url))
+    if token and parsed.scheme == "https" and parsed.hostname == "api.github.com":
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.loads(r.read().decode("utf-8", "ignore"))
 
 
-def _resolve_mihomo_version() -> str:
+def _fetch_mihomo_release(release_ref: str, arch: str) -> tuple[str, str]:
+    endpoint = "latest" if release_ref == "latest" else f"tags/{release_ref}"
+    data = _gh_json(f"https://api.github.com/repos/MetaCubeX/mihomo/releases/{endpoint}")
+    tag = str(data.get("tag_name") or "").strip()
+    ver = tag if tag.startswith("v") else f"v{tag}" if tag else ""
+    if not ver:
+        raise ValueError("Mihomo release 缺少 tag_name")
+    asset_name = f"mihomo-linux-{arch}-{ver}.gz"
+    for asset in data.get("assets") or []:
+        if not isinstance(asset, dict) or asset.get("name") != asset_name:
+            continue
+        digest = str(asset.get("digest") or "").strip().lower()
+        if digest.startswith("sha256:"):
+            hex_digest = digest.split(":", 1)[1]
+            if re.fullmatch(r"[0-9a-f]{64}", hex_digest):
+                return ver, hex_digest
+        raise ValueError(f"Mihomo 资产缺少有效 SHA-256 digest: {asset_name}")
+    raise ValueError(f"Mihomo release 未找到资产: {asset_name}")
+
+
+def _resolve_mihomo_release(arch: str) -> tuple[str, str]:
+    """获取 latest 版本及其官方 SHA-256 digest；不固定版本，失败时回退已知版本。"""
     try:
-        data = _gh_json("https://api.github.com/repos/MetaCubeX/mihomo/releases/latest")
-        tag = str(data.get("tag_name") or "").strip()
-        if tag.startswith("v"):
-            return tag
-    except Exception:
-        pass
-    return MIHOMO_FALLBACK_VER
+        return _fetch_mihomo_release("latest", arch)
+    except Exception as exc:
+        print(f"警告：读取 Mihomo latest release 失败，尝试回退版本 {MIHOMO_FALLBACK_VER}: {exc}", file=sys.stderr)
+    return _fetch_mihomo_release(MIHOMO_FALLBACK_VER, arch)
+
+
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(65536)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _cached_mihomo_valid(out_path: str, stamp_path: str, ver: str, expected_sha256: str) -> bool:
+    try:
+        with open(stamp_path, encoding="utf-8") as stamp_file:
+            parts = stamp_file.read().strip().lower().split(":")
+    except OSError:
+        return False
+    if len(parts) != 3:
+        return False
+    if parts[0] != ver.lower() or parts[1] != expected_sha256.lower():
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}", parts[2]):
+        return False
+    try:
+        return _sha256_file(out_path) == parts[2]
+    except OSError:
+        return False
 
 
 def ensure_mihomo() -> str:
-    path = shutil.which("mihomo") or os.path.abspath("./mihomo")
-    if os.path.exists(path) and os.access(path, os.X_OK):
-        return path
+    if os.environ.get("FAST_NODES_USE_SYSTEM_MIHOMO", "").strip().lower() in ("1", "true", "yes", "on"):
+        system_path = shutil.which("mihomo")
+        if system_path:
+            print("使用系统 mihomo（已显式允许跳过 release SHA-256 校验）。")
+            return system_path
     arch = "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
-    ver = _resolve_mihomo_version()
+    ver, expected_sha256 = _resolve_mihomo_release(arch)
+    out_path = os.path.abspath("./mihomo")
+    stamp_path = os.path.abspath("./mihomo.sha256")
+    if os.path.exists(out_path) and os.access(out_path, os.X_OK):
+        if _cached_mihomo_valid(out_path, stamp_path, ver, expected_sha256):
+            return out_path
+        print("现有 mihomo 缺少校验标记、文件损坏或不是当前 latest 版本，重新下载并校验…")
     url = f"https://github.com/MetaCubeX/mihomo/releases/download/{ver}/mihomo-linux-{arch}-{ver}.gz"
     print(f"正在下载 mihomo 内核 ({ver}, {arch})…")
-    gz_path = "mihomo.gz"
-    out_path = os.path.abspath("./mihomo")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=180) as r, open(gz_path, "wb") as f:
-        shutil.copyfileobj(r, f)
-    with gzip.open(gz_path, "rb") as gz_in, open(out_path, "wb") as bin_out:
-        shutil.copyfileobj(gz_in, bin_out)
-    os.remove(gz_path)
-    os.chmod(out_path, 0o755)
-    return out_path
+    out_dir = os.path.dirname(out_path) or "."
+    gz_fd, gz_path = tempfile.mkstemp(prefix=".mihomo_gz_", suffix=".gz", dir=out_dir)
+    os.close(gz_fd)
+    bin_tmp = None
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=180) as r, open(gz_path, "wb") as f:
+            total = 0
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > 64 * 1024 * 1024:
+                    raise ValueError("mihomo 压缩包超过 64MB 上限")
+                f.write(chunk)
+        actual_sha256 = _sha256_file(gz_path)
+        if actual_sha256 != expected_sha256:
+            raise ValueError(
+                f"mihomo 压缩包 SHA-256 校验失败: 期望 {expected_sha256}, 实际 {actual_sha256}"
+            )
+        print("mihomo 压缩包 SHA-256 校验通过。")
+        bin_fd, bin_tmp = tempfile.mkstemp(prefix=".mihomo_bin_", dir=out_dir)
+        os.close(bin_fd)
+        total_out = 0
+        with gzip.open(gz_path, "rb") as gz_in, open(bin_tmp, "wb") as bin_out:
+            while True:
+                chunk = gz_in.read(65536)
+                if not chunk:
+                    break
+                total_out += len(chunk)
+                if total_out > 256 * 1024 * 1024:
+                    raise ValueError("mihomo 解压后超过 256MB 上限")
+                bin_out.write(chunk)
+        os.chmod(bin_tmp, 0o755)
+        binary_sha256 = _sha256_file(bin_tmp)
+        os.replace(bin_tmp, out_path)
+        _atomic_write_text(stamp_path, f"{ver.lower()}:{expected_sha256}:{binary_sha256}\n")
+        return out_path
+    finally:
+        for tmp_path in (gz_path, bin_tmp):
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
 
 
 def tcp_alive(node: dict, timeout: float = 1.2) -> bool:
@@ -650,12 +1051,18 @@ def prefilter(nodes: list) -> list:
     return alive
 
 
+def _local_urlopen(req_or_url, timeout: float):
+    """访问本机 Mihomo 控制接口时绕过环境 HTTP(S)_PROXY。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return opener.open(req_or_url, timeout=timeout)
+
+
 def _query_delay(api_base: str, node_name: str, check_url: str, timeout_ms: int = 2000):
     encoded = urllib.parse.quote(node_name, safe="")
     encoded_url = urllib.parse.quote(check_url, safe="")
     url = f"{api_base}/proxies/{encoded}/delay?timeout={timeout_ms}&url={encoded_url}"
     try:
-        with urllib.request.urlopen(url, timeout=8) as resp:
+        with _local_urlopen(url, timeout=8) as resp:
             body = json.loads(resp.read().decode("utf-8", "ignore"))
             d = int(body.get("delay") or 0)
             return d if 0 < d <= MAX_AVG_DELAY_MS else None
@@ -674,7 +1081,7 @@ def _switch_selector(api_base: str, group_name: str, node_name: str) -> bool:
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=5):
+        with _local_urlopen(req, timeout=5):
             return True
     except Exception:
         return False
@@ -691,29 +1098,39 @@ def _download_once(proxy_host: str, proxy_port: int, url: str, timeout_s: float)
     opener = urllib.request.build_opener(proxy_handler)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     start = time.monotonic()
+    deadline = start + timeout_s
     downloaded = 0
     try:
         with opener.open(req, timeout=timeout_s) as resp:
             while True:
-                chunk = resp.read(65536)
+                if time.monotonic() >= deadline:
+                    break
+                read_chunk = getattr(resp, "read1", None) or resp.read
+                chunk = read_chunk(65536)
                 if not chunk:
                     break
                 downloaded += len(chunk)
-                if (time.monotonic() - start) >= timeout_s:
+                if time.monotonic() >= deadline:
                     break
     except Exception:
         return 0.0
-    elapsed = max(time.monotonic() - start, 0.05)
+    now = time.monotonic()
+    elapsed = max(now - start, 0.05)
     if downloaded < 128 * 1024:
         return 0.0
     return (downloaded / 1024.0) / elapsed
 
 
-def _measure_download_kbps(mixed_port: int) -> float:
+def _measure_download_kbps(mixed_port: int, deadline: float | None = None) -> float:
     """多测速源回退 + 峰值吞吐评估，避免单点 CDN 限流误杀高速节点。"""
     best = 0.0
     for url in SPEED_TEST_URLS:
-        kbps = _download_once("127.0.0.1", mixed_port, url, SPEED_TEST_TIMEOUT_S)
+        timeout_s = SPEED_TEST_TIMEOUT_S
+        if deadline is not None:
+            timeout_s = min(timeout_s, deadline - time.monotonic())
+            if timeout_s <= 0:
+                break
+        kbps = _download_once("127.0.0.1", mixed_port, url, timeout_s)
         if kbps > best:
             best = kbps
         if best >= MIN_SPEED_KBPS * 2.0:
@@ -788,7 +1205,8 @@ def probe(nodes: list) -> list:
             if proc.poll() is not None:
                 break
             try:
-                urllib.request.urlopen(f"{api_base}/version", timeout=2).read()
+                with _local_urlopen(f"{api_base}/version", timeout=2) as resp:
+                    resp.read()
                 ready = True
                 break
             except Exception:
@@ -827,9 +1245,8 @@ def probe(nodes: list) -> list:
         with ThreadPoolExecutor(max_workers=24) as ex:
             rechecked = [r for r in ex.map(stage2, verify_pool) if r]
 
-        rechecked_names = {n["name"] for _, n in rechecked}
-        tail = [(d, n) for d, n in stage1_res[180:] if n["name"] not in rechecked_names]
-        combined = rechecked + tail
+        # 只使用 Stage2 复测通过的节点；未复测的尾部节点不再绕过稳定性筛选。
+        combined = list(rechecked)
         combined.sort(key=lambda x: x[0])
 
         # Stage 3：按协议均衡挑出延迟最低的候选做吞吐实测
@@ -851,13 +1268,18 @@ def probe(nodes: list) -> list:
                 seen_cand.add(pair[1]["name"])
                 speed_candidates.append(pair)
 
-        # 使用单进程切换 + 并发下载窗口控制：按组串行切换避免全局选择器互相覆盖
+        # 单进程切换 + 串行下载：避免全局选择器互相覆盖；设置总预算防止 CI 超时。
         slow_dropped = 0
+        speed_test_deadline = time.monotonic() + SPEED_TEST_BUDGET_S
         for d, node in speed_candidates:
+            remaining = speed_test_deadline - time.monotonic()
+            if remaining <= 0:
+                print("测速预算耗尽，停止剩余候选测速。", file=sys.stderr)
+                break
             name = node["name"]
             if not _switch_selector(api_base, "SPEED_TEST", name):
                 continue
-            kbps = _measure_download_kbps(mixed_port)
+            kbps = _measure_download_kbps(mixed_port, speed_test_deadline)
             speeds_kbps[name] = kbps
             if kbps < MIN_SPEED_KBPS:
                 slow_dropped += 1
@@ -880,12 +1302,8 @@ def probe(nodes: list) -> list:
                 x[0],
             )
         )
-        if len(fast_verified) >= MIN_TOTAL_VALID_NODES:
-            final_pairs = fast_verified
-        else:
-            fast_names = {n["name"] for _, n in fast_verified}
-            fallback_tail = [(d, n) for d, n in combined if n["name"] not in fast_names]
-            final_pairs = fast_verified + fallback_tail
+        # 失败时宁可让本轮失败并保留旧订阅，也不发布未通过吞吐门槛的节点。
+        final_pairs = fast_verified
 
         probe_pairs = final_pairs
         delays = {n["name"]: d for d, n in final_pairs}
@@ -1050,9 +1468,10 @@ def discover_sources(st: dict) -> int:
     repos = list(dict.fromkeys(repos))[:120]
     print(f"新源发掘：扫描候选仓库 {len(repos)} 个")
 
-    existing_keys = {canonical_source_key(u) for u in list(SEED_SOURCES) + list(st.get("active_sources") or [])}
-    retired = st.get("retired_sources") or {}
     now = time.time()
+    existing_keys = {canonical_source_key(u) for u in list(SEED_SOURCES) + list(st.get("active_sources") or [])}
+    existing_keys |= {canonical_source_key(u) for u in (st.get("probation_sources") or {})}
+    existing_keys |= _blocked_source_keys(st, now)
 
     def scan(repo):
         files = _jsd_files(repo)
@@ -1060,7 +1479,7 @@ def discover_sources(st: dict) -> int:
             return None
         for br, path, _ in files[:2]:
             url = f"https://cdn.jsdelivr.net/gh/{repo}@{br}/{path}"
-            if canonical_source_key(url) in existing_keys or retired.get(url, 0.0) > now:
+            if canonical_source_key(url) in existing_keys:
                 continue
             cnt = _count_keep(url)
             if cnt >= MIN_NEW_NODES:
@@ -1163,22 +1582,51 @@ def region_name(node_name: str) -> str:
 
 
 def validate_profile(cfg: dict) -> None:
-    if not isinstance(cfg.get("proxies"), list) or not cfg["proxies"]:
+    proxies = cfg.get("proxies")
+    if not isinstance(proxies, list) or not proxies:
         raise ValueError("配置缺少 proxies")
+    if any(not isinstance(p, dict) for p in proxies):
+        raise ValueError("proxies 含非法条目")
 
-    names = [p.get("name") for p in cfg["proxies"] if isinstance(p, dict)]
+    names = [p.get("name") for p in proxies]
+    if any(not isinstance(n, str) or not n for n in names):
+        raise ValueError("代理名称必须是非空字符串")
     if len(names) != len(set(names)):
         raise ValueError("配置包含重复代理名称")
 
     groups = cfg.get("proxy-groups")
     if not isinstance(groups, list) or not groups:
         raise ValueError("配置缺少 proxy-groups")
+    if any(not isinstance(g, dict) for g in groups):
+        raise ValueError("proxy-groups 含非法条目")
 
-    group_names = {g.get("name") for g in groups if isinstance(g, dict)}
+    group_names = [g.get("name") for g in groups]
+    if any(not isinstance(n, str) or not n for n in group_names):
+        raise ValueError("代理组名称必须是非空字符串")
+    if len(group_names) != len(set(group_names)):
+        raise ValueError("配置包含重复代理组名称")
+
+    overlap = set(names) & set(group_names)
+    if overlap:
+        raise ValueError(f"代理与代理组名称冲突: {sorted(overlap)[0]}")
+
+    reserved_only = (RESERVED_PROXY_NAMES - set(group_names)) & set(names)
+    if reserved_only:
+        raise ValueError(f"代理名称使用了保留名: {sorted(reserved_only)[0]}")
+
+    group_name_set = set(group_names)
     required_groups = {"自动选择", "故障转移", "DNS解析", "手动"}
-    missing = required_groups - group_names
+    missing = required_groups - group_name_set
     if missing:
         raise ValueError(f"配置缺少代理组: {', '.join(sorted(missing))}")
+
+    known_targets = set(names) | group_name_set | {"DIRECT", "REJECT", "PASS", "GLOBAL"}
+    for group in groups:
+        members = group.get("proxies")
+        if not isinstance(members, list) or not members:
+            raise ValueError(f"代理组 {group.get('name')} 缺少 proxies")
+        if any(member not in known_targets for member in members):
+            raise ValueError(f"代理组 {group.get('name')} 引用了不存在的代理或组")
 
     if not isinstance(cfg.get("rules"), list) or not cfg["rules"]:
         raise ValueError("配置缺少 rules")
@@ -1244,7 +1692,7 @@ def write(nodes: list) -> None:
             region_groups[region].append(name)
 
     region_group_names = []
-    for region in ("美国", "香港", "台湾", "日本", "新加坡", "韩国", "德国", "法国", "英国"):
+    for region in REGION_ORDER:
         lst = region_groups.get(region)
         if not lst:
             continue
@@ -1385,14 +1833,16 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
     by_type_speeds = defaultdict(list)
     contributing_sources = set()
     final_speeds = []
+    verified_names = set()
     for n in final_nodes:
         by_type[n["type"]] += 1
         src = NODE_SRC.get(n["name"], "")
         if src:
             contributing_sources.add(src)
-        sp = speeds_kbps.get(n["name"])
-        if sp:
+        sp = speeds_kbps.get(n["name"], 0.0)
+        if sp >= MIN_SPEED_KBPS:
             final_speeds.append(sp)
+            verified_names.add(n["name"])
             by_type_speeds[n["type"]].append(sp)
 
     protocol_metrics = {
@@ -1416,7 +1866,8 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
         "contributing_sources": len(contributing_sources),
         "candidates_after_prefilter": candidates_count,
         "probe_passed": len(probe_pairs),
-        "speed_verified_nodes": len(final_speeds),
+        "speed_verified_nodes": len(verified_names),
+        "unverified_nodes": len(final_nodes) - len(verified_names),
         "max_speed_kbps": round(max(final_speeds), 1) if final_speeds else 0.0,
         "avg_speed_kbps": round(sum(final_speeds) / len(final_speeds), 1) if final_speeds else 0.0,
         "final_nodes": len(final_nodes),
@@ -1431,7 +1882,7 @@ def write_report(sources_count: int, candidates_count: int, final_nodes: list, s
 
 def main() -> int:
     event_name = os.environ.get("GITHUB_EVENT_NAME", "local").strip() or "local"
-    print(f"启动构建流程（触发方式：{event_name}，push 自动触发已启用：{ENABLE_PUSH_TRIGGER}）")
+    print(f"启动构建流程（触发方式：{event_name}）")
 
     st = load_state()
     sources = build_effective_sources(st)
@@ -1450,29 +1901,31 @@ def main() -> int:
         return 1
 
     probe(nodes)
+    if len(probe_pairs) < MIN_TOTAL_VALID_NODES:
+        print(
+            f"错误：深度实测达标节点数（{len(probe_pairs)}）低于门槛（{MIN_TOTAL_VALID_NODES}），保留现有订阅与源池状态。",
+            file=sys.stderr,
+        )
+        return 1
+
     healthy_count = update_source_governance(st, sources)
 
     now = time.time()
-    need_discover = (now - st.get("last_discover", 0.0) > DISCOVER_EVERY) or (
-        healthy_count < TARGET_HEALTHY_SOURCES
-    )
-    if need_discover:
+    if should_discover(st, healthy_count, now):
         if healthy_count < TARGET_HEALTHY_SOURCES:
             print(
-                f"健康有效源 {healthy_count} 低于目标 {TARGET_HEALTHY_SOURCES}，提前触发新源发掘。"
+                f"健康有效源 {healthy_count} 低于目标 {TARGET_HEALTHY_SOURCES}，按冷却间隔提前触发新源发掘。"
             )
         added = discover_sources(st)
         st["last_discover"] = now
         print(f"新源扫描完成：本次增补 {added} 条候选源")
-
-    save_state(st)
 
     final_nodes = select_final_nodes()
     contrib_sources = len({NODE_SRC.get(n["name"], "") for n in final_nodes if NODE_SRC.get(n["name"])})
     print(f"最终入选高速节点：{len(final_nodes)} 个（来自 {contrib_sources} 个不同源）")
     if len(final_nodes) < MIN_TOTAL_VALID_NODES:
         print(
-            f"错误：达标节点数（{len(final_nodes)}）低于门槛（{MIN_TOTAL_VALID_NODES}），拒写 {OUT}。",
+            f"错误：达标节点数（{len(final_nodes)}）低于门槛（{MIN_TOTAL_VALID_NODES}），拒写 {OUT}，源池状态保持不变。",
             file=sys.stderr,
         )
         return 1
@@ -1484,6 +1937,7 @@ def main() -> int:
 
     write(final_nodes)
     write_report(len(sources), len(nodes), final_nodes, st)
+    save_state(st)
     print(f"已成功生成 {OUT}（共 {len(final_nodes)} 个节点）。")
     return 0
 
