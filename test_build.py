@@ -212,9 +212,12 @@ class ConnectionIdentityTests(unittest.TestCase):
             ("ws-opts", "not-a-dict"),
             ("alpn", {"bad": "type"}),
             ("network", {"bad": "ws"}),
+            ("network", True),
             ("ip-version", ["bad"]),
+            ("ip-version", 123),
             ("pinSHA256", {"bad": "hash"}),
             ("ports", [{"bad": 443}]),
+            ("ports", [443.5]),
         ):
             with self.subTest(field=field):
                 candidate = dict(base, **{field: value})
@@ -892,6 +895,39 @@ class MainFlowTests(unittest.TestCase):
 
         self.assertEqual(rc, 0)
         self.assertEqual(order, ["write", "write_report", "save_state"])
+
+    def test_main_preserves_state_when_final_nodes_below_threshold(self):
+        original_pairs = build.probe_pairs
+        node = {
+            "name": "node-1",
+            "type": "trojan",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        build.probe_pairs = [(10, node)]
+        try:
+            with mock.patch.object(build, "load_state", return_value={}), mock.patch.object(
+                build, "build_effective_sources", return_value=["https://example.test/sub.yaml"]
+            ), mock.patch.object(build, "collect", return_value=[node]), mock.patch.object(
+                build, "prefilter", return_value=[node]
+            ), mock.patch.object(build, "probe", return_value=[node]), mock.patch.object(
+                build, "update_source_governance", return_value=1
+            ), mock.patch.object(build, "should_discover", return_value=False), mock.patch.object(
+                build, "select_final_nodes", return_value=[]
+            ), mock.patch.object(build, "write") as write_profile, mock.patch.object(
+                build, "write_report"
+            ) as write_report, mock.patch.object(build, "save_state") as save_state, mock.patch.object(
+                build, "MIN_TOTAL_VALID_NODES", 1
+            ):
+                rc = build.main()
+        finally:
+            build.probe_pairs = original_pairs
+
+        self.assertEqual(rc, 1)
+        write_profile.assert_not_called()
+        write_report.assert_not_called()
+        save_state.assert_not_called()
 
 
 class ReportTests(unittest.TestCase):

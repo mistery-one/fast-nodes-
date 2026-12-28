@@ -17,7 +17,7 @@
 3. 用 `mihomo -t` 校验生成的 `fast.yaml`
 4. 只在生成物变化时提交并刷新 jsDelivr 缓存
 
-需要在仓库 Secrets 里配置 `GH_PAT`，用于 GitHub API 搜索和规避匿名限流。Pull Request 会由 `test-build-script` 工作流自动运行单元测试；完整的拉源/实测/`mihomo -t` 网络集成测试由 `network-integration` 工作流在每周定时、手动触发或 PR 加上 `integration` 标签时运行。下载 Mihomo 时始终使用 latest release，并用 release API 返回的 SHA-256 digest 校验压缩包。
+需要在仓库 Secrets 里配置 `GH_PAT`，用于 GitHub API 搜索和规避匿名限流。Pull Request 会由 `test-build-script` 工作流自动运行单元测试；完整的拉源/实测/`mihomo -t` 网络集成测试由 `network-integration` 工作流在每周定时、手动触发或 PR 加上 `integration` 标签时运行。下载 Mihomo 时优先解析 latest release 的 SHA-256 digest 校验压缩包；release API 异常时回退已知版本，同样需要 digest 校验。
 
 ## 本地运行
 
@@ -27,4 +27,8 @@ python -m unittest -v test_build.py
 python build.py
 ```
 
-本地运行需要 Python 3.15+。`build.py` 会自动下载 latest Mihomo 内核到当前目录并校验 SHA-256；离线环境可显式设置 `FAST_NODES_USE_SYSTEM_MIHOMO=1` 使用系统 `mihomo`（跳过 release 校验）。
+本地运行语法最低要求 Python 3.10+；本项目开发、CI 和测试使用 Python 3.15。`build.py` 会自动下载 latest Mihomo 内核到当前目录并校验 SHA-256（latest API 异常时回退已知版本，仍校验 digest）；离线环境可显式设置 `FAST_NODES_USE_SYSTEM_MIHOMO=1` 使用系统 `mihomo`（跳过 release 校验）。
+
+## 许可证
+
+本项目代码采用 [MIT License](LICENSE)。聚合节点来自第三方公开订阅，仅供学习测试，请遵守当地法律和节点来源条款。

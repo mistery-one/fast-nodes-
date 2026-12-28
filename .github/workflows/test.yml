@@ -16,6 +16,7 @@ jobs:
 
       - uses: actions/setup-python@v6
         with:
+          # Project pinned runtime: CPython 3.15 (verified in CI).
           python-version: "3.15"
           cache: "pip"
           cache-dependency-path: "requirements.txt"

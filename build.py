@@ -477,6 +477,9 @@ _NODE_NUMBER_FIELDS = frozenset(
         "udp-over-stream-version",
     }
 )
+_NODE_REQUIRED_TEXT_FIELDS = frozenset(
+    {"network", "ip-version", "pinSHA256", "udp-relay-mode", "congestion-controller"}
+)
 
 
 def _coerce_bool(value):
@@ -554,6 +557,13 @@ def normalize_node(p: dict):
 
     allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
     node = {k: v for k, v in p.items() if k in allowed_fields}
+    for key in _NODE_REQUIRED_TEXT_FIELDS:
+        if key not in node:
+            continue
+        value = node[key]
+        if not isinstance(value, str) or not value.strip():
+            return None
+        node[key] = value.strip()
     for key in _NODE_SCALAR_TEXT_FIELDS:
         if key not in node:
             continue
@@ -592,7 +602,7 @@ def normalize_node(p: dict):
         if isinstance(ports, (dict, bool)) or not isinstance(ports, (str, int, list)):
             return None
         if isinstance(ports, list) and any(
-            isinstance(part, (dict, list, bool)) or not isinstance(part, (str, int, float)) for part in ports
+            isinstance(part, (dict, list, bool, float)) or not isinstance(part, (str, int)) for part in ports
         ):
             return None
     if "alpn" in node:
