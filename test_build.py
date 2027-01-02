@@ -203,7 +203,7 @@ class ConnectionIdentityTests(unittest.TestCase):
         }
         for field, value in (
             ("sni", {"bad": "type"}),
-            ("sni", True),
+            ("obfs", True),
             ("udp", {"bad": True}),
             ("tfo", ["bad"]),
             ("skip-cert-verify", {"bad": True}),
@@ -218,6 +218,21 @@ class ConnectionIdentityTests(unittest.TestCase):
             ("pinSHA256", {"bad": "hash"}),
             ("ports", [{"bad": 443}]),
             ("ports", [443.5]),
+            ("interface-name", True),
+            ("dialer-proxy", True),
+            ("ca", True),
+            ("ca-str", {"bad": "ca"}),
+            ("routing-mark", True),
+            ("routing-mark", 10**400),
+            ("routing-mark", 4294967296),
+            ("routing-mark", -1),
+            ("hop-interval", 10**400),
+            ("hop-interval", 1e308),
+            ("hop-interval", 1.5),
+            ("hop-interval", -1),
+            ("hop-interval", "4294967295.0000000000000001"),
+            ("hop-interval", "1e3"),
+            ("hop-interval", "9" * 5000),
         ):
             with self.subTest(field=field):
                 candidate = dict(base, **{field: value})
@@ -253,6 +268,12 @@ class ConnectionIdentityTests(unittest.TestCase):
         }
         self.assertIsNone(build.normalize_node(dict(base, port=True)))
         self.assertIsNone(build.normalize_node(dict(base, port=443.5)))
+        self.assertIsNone(build.normalize_node(dict(base, port=float("inf"))))
+        self.assertIsNone(build.normalize_node(dict(base, port=float("nan"))))
+        self.assertIsNone(build.normalize_node(dict(base, port=10**400)))
+        self.assertIsNone(build.normalize_node(dict(base, port="４４３")))
+        self.assertIsNone(build.normalize_node(dict(base, port="٤٤٣")))
+        self.assertIsNone(build.normalize_node(dict(base, port="443.0")))
 
     def test_normalize_node_rejects_nested_server_and_credentials(self):
         base = {
@@ -322,6 +343,109 @@ class ConnectionIdentityTests(unittest.TestCase):
         self.assertIsNotNone(build.normalize_node(dict(base, up="10 Mbps", down="50 Mbps")))
         self.assertIsNotNone(build.normalize_node(dict(base, up=10, down=50)))
 
+    def test_normalize_rejects_cyclic_nested_values(self):
+        base = {
+            "type": "hysteria2",
+            "name": "cyclic",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        loop = {}
+        loop["self"] = loop
+        self.assertIsNone(build.normalize_node(dict(base, **{"ech-opts": loop})))
+        loop_list = []
+        loop_list.append(loop_list)
+        self.assertIsNone(build.normalize_node(dict(base, **{"ech-opts": {"nested": loop_list}})))
+
+    def test_normalize_validates_ports_spec(self):
+        base = {
+            "type": "hysteria2",
+            "name": "ports-spec",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        for bad in (
+            -1, 0, 65536, 10**400, [70000], [10**400], [-1], "70000", "0-10", "10-5",
+            "off", [], "443-", "４４３", "٤٤٣",
+        ):
+            with self.subTest(bad=bad):
+                self.assertIsNone(build.normalize_node(dict(base, ports=bad)))
+        cyclic_ports = []
+        cyclic_ports.append(cyclic_ports)
+        self.assertIsNone(build.normalize_node(dict(base, ports=cyclic_ports)))
+        for good in (443, "443", "1000-2000", "443,1000-2000", [443, "2000-3000"]):
+            with self.subTest(good=good):
+                self.assertIsNotNone(build.normalize_node(dict(base, ports=good)))
+
+    def test_normalize_drops_yaml_ambiguous_sni_tokens(self):
+        base = {
+            "type": "hysteria2",
+            "name": "sni-ambiguous",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        for bad in (
+            "off",
+            "Off",
+            "no",
+            "yes",
+            "true",
+            "false",
+            "null",
+            "~",
+            "NaN",
+            "Infinity",
+            ".inf",
+            float("nan"),
+            float("inf"),
+            True,
+            False,
+            None,
+        ):
+            with self.subTest(bad=bad):
+                node = build.normalize_node(dict(base, sni=bad, servername=bad))
+                self.assertIsNotNone(node)
+                self.assertNotIn("sni", node)
+                self.assertNotIn("servername", node)
+
+    def test_normalize_rejects_ambiguous_non_sni_text_fields(self):
+        base = {
+            "type": "hysteria2",
+            "name": "ambiguous-text",
+            "server": "example.com",
+            "port": 443,
+            "password": "secret",
+        }
+        for field, value in (
+            ("password", "off"),
+            ("obfs", "on"),
+            ("client-fingerprint", "no"),
+            ("name", "off"),
+            ("server", "yes"),
+            ("network", "no"),
+        ):
+            with self.subTest(field=field):
+                self.assertIsNone(build.normalize_node(dict(base, **{field: value})))
+        for field, value in (
+            ("alpn", ["off"]),
+            ("alpn", ["nan"]),
+            ("alpn", ["h3", None]),
+            ("alpn", ["h3", ""]),
+            ("ech-opts", {"server-name": "yes"}),
+            ("ech-opts", {"server-name": float("nan")}),
+            ("ech-opts", {True: "x"}),
+            ("ech-opts", {None: "x"}),
+            ("ech-opts", {float("nan"): "x"}),
+            ("ech-opts", {"server-name": None}),
+            ("realm-opts", {"enable": True, "server-url": "https://example.com", "note": "off"}),
+            ("realm-opts", {"enable": True, "server-url": "https://example.com", "note": float("inf")}),
+        ):
+            with self.subTest(field=field):
+                self.assertIsNone(build.normalize_node(dict(base, **{field: value})))
+
     def test_normalize_rejects_non_finite_bandwidth_fields(self):
         for ptype, auth in (
             ("hysteria", {"auth-str": "secret"}),
@@ -344,6 +468,8 @@ class ConnectionIdentityTests(unittest.TestCase):
                 "InfinityMbps",
                 "-InfinityMbps",
                 "1e309 Mbps",
+                "１０ Mbps",
+                "٤٤٣ Mbps",
                 10**400,
                 -1,
             ):
