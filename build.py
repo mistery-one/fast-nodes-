@@ -466,6 +466,10 @@ _NODE_SCALAR_TEXT_FIELDS = frozenset(
         "uuid",
         "token",
         "flow",
+        "interface-name",
+        "dialer-proxy",
+        "ca",
+        "ca-str",
     }
 )
 _NODE_BOOL_FIELDS = frozenset(
@@ -496,6 +500,7 @@ _NODE_NUMBER_FIELDS = frozenset(
         "idle-session-check-interval",
         "idle-session-timeout",
         "udp-over-stream-version",
+        "routing-mark",
     }
 )
 _NODE_REQUIRED_TEXT_FIELDS = frozenset(
@@ -517,21 +522,28 @@ def _coerce_bool(value):
     return None
 
 
+_NUMBER_RE = re.compile(r"^[0-9]+$")
+
+
 def _coerce_number(value):
-    if isinstance(value, bool) or isinstance(value, (dict, list)):
+    if isinstance(value, bool) or value is None or isinstance(value, (dict, list)):
         return None
-    if isinstance(value, (int, float)):
-        return value if math.isfinite(value) else None
+    if isinstance(value, int):
+        return value if 0 <= value <= 0xFFFFFFFF else None
+    if isinstance(value, float):
+        if not math.isfinite(value) or not value.is_integer():
+            return None
+        number = int(value)
+        return number if 0 <= number <= 0xFFFFFFFF else None
     if isinstance(value, str):
         stripped = value.strip()
+        if not _NUMBER_RE.match(stripped):
+            return None
         try:
-            return int(stripped)
+            integer = int(stripped)
         except ValueError:
-            try:
-                number = float(stripped)
-            except ValueError:
-                return None
-            return number if math.isfinite(number) else None
+            return None
+        return integer if 0 <= integer <= 0xFFFFFFFF else None
     return None
 
 
@@ -541,7 +553,95 @@ def _has_text_value(value) -> bool:
     return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(str(value).strip())
 
 
-_BANDWIDTH_RE = re.compile(r"^\s*\+?(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?:[kmgt]?bps)?\s*$", re.I)
+_BANDWIDTH_RE = re.compile(r"^\s*\+?([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)\s*(?:[kmgt]?bps)?\s*$", re.I)
+_YAML11_AMBIGUOUS_RE = re.compile(r"^\s*(?:y|yes|n|no|true|false|on|off|null|~)\s*$", re.I)
+_YAML_AMBIGUOUS_TOKENS = frozenset(
+    {
+        "nan",
+        "+nan",
+        "-nan",
+        "inf",
+        "+inf",
+        "-inf",
+        "infinity",
+        "+infinity",
+        "-infinity",
+        ".nan",
+        "+.nan",
+        "-.nan",
+        ".inf",
+        "+.inf",
+        "-.inf",
+        ".infinity",
+        "+.infinity",
+        "-.infinity",
+    }
+)
+
+
+def _is_yaml_ambiguous_text(value: str) -> bool:
+    text = value.strip()
+    return bool(_YAML11_AMBIGUOUS_RE.match(text)) or text.casefold() in _YAML_AMBIGUOUS_TOKENS
+
+
+def _has_yaml_ambiguous_scalar(value, _seen=None) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, float):
+        return not math.isfinite(value)
+    if isinstance(value, str):
+        return _is_yaml_ambiguous_text(value)
+    if isinstance(value, dict):
+        if _seen is None:
+            _seen = set()
+        if id(value) in _seen:
+            return True
+        _seen.add(id(value))
+        try:
+            return any(
+                not isinstance(k, str)
+                or _is_yaml_ambiguous_text(k)
+                or _has_yaml_ambiguous_scalar(v, _seen)
+                for k, v in value.items()
+            )
+        finally:
+            _seen.discard(id(value))
+    if isinstance(value, list):
+        if _seen is None:
+            _seen = set()
+        if id(value) in _seen:
+            return True
+        _seen.add(id(value))
+        try:
+            return any(_has_yaml_ambiguous_scalar(v, _seen) for v in value)
+        finally:
+            _seen.discard(id(value))
+    return False
+
+
+def _valid_ports_spec(value) -> bool:
+    if isinstance(value, bool) or value is None:
+        return False
+    if isinstance(value, int):
+        return 1 <= value <= 65535
+    if isinstance(value, str):
+        parts = [p.strip() for p in value.split(",")]
+        for part in parts:
+            m = re.fullmatch(r"([0-9]{1,5})(?:-([0-9]{1,5}))?", part)
+            if not m:
+                return False
+            start = int(m.group(1))
+            end = int(m.group(2)) if m.group(2) else start
+            if not (1 <= start <= end <= 65535):
+                return False
+        return bool(parts)
+    if isinstance(value, list):
+        return bool(value) and all(
+            not isinstance(part, list) and _valid_ports_spec(part) for part in value
+        )
+    return False
 
 
 def _valid_bandwidth(value) -> bool:
@@ -579,12 +679,18 @@ def normalize_node(p: dict):
     raw_port = p.get("port")
     if isinstance(raw_port, bool):
         return None
-    if isinstance(raw_port, float) and not raw_port.is_integer():
+    if isinstance(raw_port, str):
+        text_port = raw_port.strip()
+        if not re.fullmatch(r"[0-9]{1,5}", text_port):
+            return None
+        raw_port = int(text_port)
+    elif isinstance(raw_port, float):
+        if not math.isfinite(raw_port) or not raw_port.is_integer():
+            return None
+        raw_port = int(raw_port)
+    elif not isinstance(raw_port, int):
         return None
-    try:
-        port = int(raw_port)
-    except (TypeError, ValueError):
-        return None
+    port = raw_port
     if not (1 <= port <= 65535):
         return None
 
@@ -617,9 +723,33 @@ def normalize_node(p: dict):
         if key not in node:
             continue
         value = node[key]
-        if value is None or isinstance(value, (dict, list, bool)):
+        if value is None:
+            if key in ("sni", "servername"):
+                node.pop(key, None)
+                continue
+            return None
+        if isinstance(value, (dict, list)):
+            return None
+        if isinstance(value, bool):
+            if key in ("sni", "servername"):
+                node.pop(key, None)
+                continue
+            return None
+        if isinstance(value, float) and not math.isfinite(value):
+            if key in ("sni", "servername"):
+                node.pop(key, None)
+                continue
             return None
         text_value = str(value).strip()
+        if text_value and _is_yaml_ambiguous_text(text_value):
+            # Clash Verge re-serializes strings such as 'off' without quotes;
+            # mihomo then reads them as YAML 1.1 booleans and rejects the whole
+            # profile. SNI-like fields can safely fall back to the default; any
+            # other ambiguous text field makes the node itself unusable.
+            if key in ("sni", "servername"):
+                node.pop(key, None)
+                continue
+            return None
         if text_value:
             node[key] = text_value
         else:
@@ -645,21 +775,24 @@ def normalize_node(p: dict):
         if key in node and not _valid_bandwidth(node[key]):
             return None
     if "ports" in node:
-        ports = node["ports"]
-        if isinstance(ports, (dict, bool)) or not isinstance(ports, (str, int, list)):
-            return None
-        if isinstance(ports, list) and any(
-            isinstance(part, (dict, list, bool, float)) or not isinstance(part, (str, int)) for part in ports
-        ):
+        if not _valid_ports_spec(node["ports"]):
             return None
     if "alpn" in node:
         alpn = node["alpn"]
         if isinstance(alpn, str):
             alpn = [part.strip() for part in alpn.split(",") if part.strip()]
         elif isinstance(alpn, list):
-            if any(isinstance(part, (dict, list, bool)) for part in alpn):
-                return None
-            alpn = [str(part).strip() for part in alpn if isinstance(part, (str, int, float)) and str(part).strip()]
+            parts = []
+            for part in alpn:
+                if isinstance(part, bool) or not isinstance(part, (str, int, float)):
+                    return None
+                if isinstance(part, float) and not math.isfinite(part):
+                    return None
+                text_part = str(part).strip()
+                if not text_part:
+                    return None
+                parts.append(text_part)
+            alpn = parts
         else:
             return None
         if alpn:
@@ -684,6 +817,8 @@ def normalize_node(p: dict):
     node["server"] = server
     node["port"] = port
     node["name"] = name
+    if _has_yaml_ambiguous_scalar(node):
+        return None
     return node
 
 
