@@ -99,6 +99,19 @@ SEED_SOURCES = [
     "https://cdn.jsdelivr.net/gh/Alvin9999/pac2@latest/clash/config.yaml",
     "https://cdn.jsdelivr.net/gh/shaoyouvip/free@main/mihomo.yaml",
     "https://cdn.jsdelivr.net/gh/kooker/FreeSubsCheck@main/mihomo.yaml",
+    # Additional tested public sources (verified 2027-01-02, raw GitHub first).
+    "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/clash.yaml",
+    "https://raw.githubusercontent.com/krisxu23/FreeProxy-sub/main/output/residential-clash.yaml",
+    "https://raw.githubusercontent.com/cbusifabcap/daily_free_vpn/main/sub/ClashMeta.yml",
+    "https://raw.githubusercontent.com/VPN-Subcription-Links/ClashX-V2Ray-TopFreeProxy/main/combine/clash.config.yaml",
+    "https://raw.githubusercontent.com/freenodess/freenodess/main/nodes/clash.yaml",
+    "https://raw.githubusercontent.com/SnapdragonLee/SystemProxy/master/dist/clash_config_extra.yaml",
+    "https://raw.githubusercontent.com/SnapdragonLee/SystemProxy/master/dist/clash_config_extra_US.yaml",
+    "https://radarhub.top/clash.yaml",
+    "https://raw.githubusercontent.com/xyfqzy/free-nodes/main/docs/subscriptions/clash.yaml",
+    "https://raw.githubusercontent.com/sunmiao4458/free-proxy-airport/main/output/clash.yaml",
+    "https://raw.githubusercontent.com/lemonnova/free-clash-nodes/main/clash.yaml",
+    "https://raw.githubusercontent.com/badhope/nodepulse/main/site/clash.yaml",
 ]
 
 KEEP_TYPES = ("hysteria2", "anytls", "trojan", "hysteria", "tuic")
@@ -528,6 +541,28 @@ def _has_text_value(value) -> bool:
     return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(str(value).strip())
 
 
+_BANDWIDTH_RE = re.compile(r"^\s*\+?(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?:[kmgt]?bps)?\s*$", re.I)
+
+
+def _valid_bandwidth(value) -> bool:
+    if isinstance(value, (bool, type(None))):
+        return False
+    if isinstance(value, (int, float)):
+        try:
+            return value >= 0 and math.isfinite(float(value))
+        except (OverflowError, ValueError, TypeError):
+            return False
+    if isinstance(value, str):
+        m = _BANDWIDTH_RE.match(value)
+        if not m:
+            return False
+        try:
+            return math.isfinite(float(m.group(1)))
+        except (ValueError, OverflowError):
+            return False
+    return False
+
+
 def normalize_node(p: dict):
     if not isinstance(p, dict):
         return None
@@ -566,7 +601,7 @@ def normalize_node(p: dict):
             return None
         # mihomo requires both bandwidth fields for Hysteria v1; reject incomplete
         # nodes here so the probe YAML and the published profile always parse.
-        if not all(_has_text_value(p.get(k)) for k in ("up", "down")):
+        if not all(_valid_bandwidth(p.get(k)) for k in ("up", "down")):
             return None
 
     allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
@@ -607,7 +642,7 @@ def normalize_node(p: dict):
             return None
         node[key] = coerced_number
     for key in ("up", "down"):
-        if key in node and not _has_text_value(node[key]):
+        if key in node and not _valid_bandwidth(node[key]):
             return None
     if "ports" in node:
         ports = node["ports"]

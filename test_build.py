@@ -334,11 +334,25 @@ class ConnectionIdentityTests(unittest.TestCase):
                 "port": 443,
                 **auth,
             }
-            for bad in (float("nan"), float("inf"), float("-inf")):
+            for bad in (
+                float("nan"),
+                float("inf"),
+                float("-inf"),
+                "NaN",
+                "Infinity",
+                " inf Mbps",
+                "InfinityMbps",
+                "-InfinityMbps",
+                "1e309 Mbps",
+                10**400,
+                -1,
+            ):
                 with self.subTest(ptype=ptype, bad=bad):
                     self.assertIsNone(build.normalize_node(dict(base, up=bad, down="50 Mbps")))
                     self.assertIsNone(build.normalize_node(dict(base, up="10 Mbps", down=bad)))
-            self.assertIsNotNone(build.normalize_node(dict(base, up=10, down=50)))
+            for good in (10, 0, "10", "10 Mbps", "10mbps", "1 Gbps", "500 kbps"):
+                with self.subTest(ptype=ptype, good=good):
+                    self.assertIsNotNone(build.normalize_node(dict(base, up=good, down="50 Mbps")))
 
 
 class FetchTests(unittest.TestCase):
