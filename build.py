@@ -1994,7 +1994,7 @@ def write(nodes: list) -> None:
             }
         )
 
-    manual_proxies = ["DIRECT", "REJECT", "自动-综合最快", "自动选择"]
+    manual_proxies = ["自动-综合最快", "DIRECT", "REJECT", "自动选择"]
     if tcp_names:
         manual_proxies.append(STABLE_TCP_GROUP)
     manual_proxies += proto_group_names + region_group_names + ["故障转移"] + names
