@@ -941,6 +941,12 @@ class VergeProfileTests(unittest.TestCase):
         self.assertEqual(groups["DNS解析"]["proxies"], all_names + ["故障转移"])
         for name in all_names:
             self.assertIn(name, groups["手动"]["proxies"])
+        # The rules target 手动, so its default (first) choice must be a working
+        # auto group rather than DIRECT; a stale store-selected cache can make
+        # a Selector fall back to its first member.
+        self.assertEqual(groups["手动"]["proxies"][0], "自动-综合最快")
+        self.assertIn("DIRECT", groups["手动"]["proxies"])
+        self.assertIn("REJECT", groups["手动"]["proxies"])
         self.assertIn(build.STABLE_TCP_GROUP, groups["手动"]["proxies"])
         expected_tcp = [node["name"] for node in nodes if node["type"] in build.TCP_TYPES]
         self.assertEqual(groups[build.STABLE_TCP_GROUP]["proxies"], expected_tcp)
