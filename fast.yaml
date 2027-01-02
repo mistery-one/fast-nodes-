@@ -51,27 +51,14 @@ dns:
     - https://94.140.14.14/dns-query#DNS解析
     github.com,githubusercontent.com,githubassets.com,github.io: *id001
 proxies:
-- name: hysteria2-16.216.65.131-8443-US
-  type: hysteria2
-  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
-  port: 8443
-  server: 16.216.65.131
+- name: 🇺🇸 美国 | USA 19
+  password: duOSNJWobdaVe47lJQVpw4
+  port: 2053
+  server: 23.185.224.94
   skip-cert-verify: true
-  sni: 16.216.65.131
+  sni: 23-185-224-94.sslip.io
+  type: anytls
   udp: true
-- name: US 🇺🇸 | @Raydikalx | 6E6A6C
-  server: 16.216.65.131
-  port: 8443
-  type: hysteria2
-  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
-  skip-cert-verify: true
-- name: hysteria2-2152213181
-  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
-  port: 8443
-  server: 16.216.65.131
-  skip-cert-verify: true
-  sni: video131.dxpros.space
-  type: hysteria2
 - name: 🇺🇸 美国 (United States) 639 ⚡282.7M
   server: 198.44.19.125
   port: 8444
@@ -84,6 +71,35 @@ proxies:
   - h3
   obfs: salamander
   obfs-password: f8ceea3b22c936043d4e
+- name: hysteria2-16.216.65.131-8443-US
+  type: hysteria2
+  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
+  port: 8443
+  server: 16.216.65.131
+  skip-cert-verify: true
+  sni: 16.216.65.131
+  udp: true
+- name: hysteria2-2152213181
+  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
+  port: 8443
+  server: 16.216.65.131
+  skip-cert-verify: true
+  sni: video131.dxpros.space
+  type: hysteria2
+- name: US 🇺🇸 | @Raydikalx | 6E6A6C
+  server: 16.216.65.131
+  port: 8443
+  type: hysteria2
+  password: 2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6
+  skip-cert-verify: true
+- name: 🇺🇸 美国 | USA 2 [2]
+  password: 1e5a05fa-fe16-4651-aaa3-afc73cf1abc5
+  port: 39099
+  server: 192.3.64.202
+  skip-cert-verify: true
+  sni: www.bing.com
+  type: anytls
+  udp: true
 - name: 🇺🇸 美国 | USA 2
   password: 36a06b00fd6590f1
   port: 8444
@@ -108,6 +124,18 @@ proxies:
   password: 7afc60e328294e377a62701d4678e4d0
   sni: www.bing.com
   skip-cert-verify: true
+- name: 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
+  server: 74.208.55.79
+  port: 8444
+  udp: true
+  type: hysteria2
+  password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
+  sni: vpn.local
+  skip-cert-verify: true
+  alpn:
+  - h3
+  obfs: salamander
+  obfs-password: JGdHdB3KKnCG9sTv
 - name: '[US] CAP-01 static'
   type: hysteria2
   server: 74.208.55.79
@@ -117,9 +145,25 @@ proxies:
   skip-cert-verify: true
   obfs: salamander
   obfs-password: JGdHdB3KKnCG9sTv
-- name: 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
+- name: '[US] CAP-01 static #2'
+  type: hysteria2
   server: 74.208.55.79
+  port: 8447
+  password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
+  sni: vpn.local
+  skip-cert-verify: true
+  obfs: salamander
+  obfs-password: JGdHdB3KKnCG9sTv
+- name: 🇺🇸 美国 | USA 15
+  password: 1N3rTYGTRBvrYC4SBUSfoA==
   port: 8444
+  server: 132.226.90.98
+  skip-cert-verify: true
+  type: anytls
+  udp: true
+- name: 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  server: 74.208.55.79
+  port: 8445
   udp: true
   type: hysteria2
   password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
@@ -133,15 +177,6 @@ proxies:
   type: hysteria2
   server: 74.208.55.79
   port: 8446
-  password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
-  sni: vpn.local
-  skip-cert-verify: true
-  obfs: salamander
-  obfs-password: JGdHdB3KKnCG9sTv
-- name: '[US] CAP-01 static #2'
-  type: hysteria2
-  server: 74.208.55.79
-  port: 8447
   password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
   sni: vpn.local
   skip-cert-verify: true
@@ -169,29 +204,6 @@ proxies:
   udp-relay-mode: native
   alpn:
   - h3
-- name: 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
-  server: us010.fjolskylduoryggisverndar.com
-  port: 443
-  udp: true
-  type: anytls
-  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
-  sni: us010.fjolskylduoryggisverndar.com
-  skip-cert-verify: false
-- name: trojan-2140635968
-  password: 7791bb300c8e7840b29e95b062148425
-  port: 8444
-  server: 154.23.160.126
-  skip-cert-verify: true
-  type: trojan
-  udp: true
-- name: '@OutlineReleasedKey #4'
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  port: 2443
-  server: 23.82.99.162
-  skip-cert-verify: true
-  sni: dal3.freeguard.org
-  tls: false
-  type: hysteria2
 - name: 🌐 其他 01
   type: hysteria2
   server: 23.82.99.162
@@ -199,13 +211,14 @@ proxies:
   password: b652305a-0c63-4527-8cb3-0ea582076124
   skip-cert-verify: true
   sni: dal3.freeguard.org
-- name: US 🇺🇸 | @Raydikalx | 38DF3E
-  server: 23.106.44.13
-  port: 2443
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: sj5.freeguard.org
+- name: 🇯🇵 日本 | JPN 7
+  password: d97d007d55ba3d5ce8184c626c036550
+  port: 8444
+  server: 168.110.45.7
   skip-cert-verify: true
+  sni: www.bing.com
+  type: anytls
+  udp: true
 - name: trojan-2133761626
   password: 7791bb300c8e7840b29e95b062148425
   port: 8444
@@ -214,19 +227,13 @@ proxies:
   sni: 154.23.160.126
   type: trojan
   udp: true
-- name: hysteria2-1828373602
-  password: H7mP2xY9kJ4nQ8wR5tF6vB3z
-  port: 443
-  server: vpn-us-004.fastervpn.world
+- name: trojan-2140635968
+  password: 7791bb300c8e7840b29e95b062148425
+  port: 8444
+  server: 154.23.160.126
   skip-cert-verify: true
-  sni: vpn-us-004.fastervpn.world
-  type: hysteria2
-- name: US 🇺🇸 | @Raydikalx | 132F8A
-  server: 23.82.99.162
-  port: 2443
-  type: hysteria2
-  password: b652305a-0c63-4527-8cb3-0ea582076124
-  sni: dal3.freeguard.org
+  type: trojan
+  udp: true
 - name: 🇯🇵 日本 (Japan) 1020 ⚡184.1M
   server: 131.143.214.124
   port: 40000
@@ -234,6 +241,14 @@ proxies:
   type: hysteria2
   password: po0JtdUbOMJBefAwTiPIDrnH
   sni: yy.997815.xyz
+  skip-cert-verify: false
+- name: 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
+  server: us010.fjolskylduoryggisverndar.com
+  port: 443
+  udp: true
+  type: anytls
+  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
+  sni: us010.fjolskylduoryggisverndar.com
   skip-cert-verify: false
 - name: 🇯🇵 日本 (Japan) 1335 ⚡122.6M
   server: 131.143.214.124
@@ -245,40 +260,70 @@ proxies:
   skip-cert-verify: false
   alpn:
   - h3
-- name: '@OutlineReleasedKey #5'
+- name: '@OutlineReleasedKey #4'
   password: b652305a-0c63-4527-8cb3-0ea582076124
   port: 2443
-  server: 51.81.87.73
-  sni: rs6.freeguard.org
+  server: 23.82.99.162
+  skip-cert-verify: true
+  sni: dal3.freeguard.org
   tls: false
   type: hysteria2
-- name: hysteria2-2140132005
-  password: oracle_hy2_pass_2026
-  port: 8443
-  server: 129.225.181.46
-  skip-cert-verify: true
-  sni: bing.com%2cjp
+- name: '[GB] CAP-01 static'
   type: hysteria2
-- name: hysteria2-2193745167
-  password: oracle_hy2_pass_2026
-  port: 8443
-  server: 129.225.181.46
+  server: 46.250.250.149
+  port: 8444
+  password: capadm846529de:AXjVbgSxfFQvOUkYHRdNeVur
+  sni: vpn.local
   skip-cert-verify: true
-  sni: bing.com,jp,jp,jp
+  obfs: salamander
+  obfs-password: DIund6xQMgpvoja1
+- name: US 🇺🇸 | @Raydikalx | 38DF3E
+  server: 23.106.44.13
+  port: 2443
   type: hysteria2
-- name: hysteria2-2132840312
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: sj5.freeguard.org
+  skip-cert-verify: true
+- name: hysteria2-2132840315
   password: oracle_hy2_pass_2026
   port: 8443
   server: 129.225.181.46
   skip-cert-verify: true
-  sni: bing.com,jp
+  sni: off,jp
   type: hysteria2
-- name: hysteria2-2149753975
+- name: US 🇺🇸 | @Raydikalx | 132F8A
+  server: 23.82.99.162
+  port: 2443
+  type: hysteria2
+  password: b652305a-0c63-4527-8cb3-0ea582076124
+  sni: dal3.freeguard.org
+- name: hysteria2-2075649694
   password: oracle_hy2_pass_2026
   port: 8443
   server: 129.225.181.46
   skip-cert-verify: true
-  sni: bing.com%252cjp
+  sni: 129.225.181.46
+  type: hysteria2
+- name: hysteria2-2052923665
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: bing.com
+  type: hysteria2
+- name: hysteria2-2169104339
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: off%2525252cjp
+  type: hysteria2
+- name: hysteria2-2171505926
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: off,jp,jp
   type: hysteria2
 - name: hysteria2-2140132017
   password: oracle_hy2_pass_2026
@@ -287,38 +332,6 @@ proxies:
   skip-cert-verify: true
   sni: off%2cjp
   type: hysteria2
-- name: hysteria2-2132840315
-  password: oracle_hy2_pass_2026
-  port: 8443
-  server: 129.225.181.46
-  skip-cert-verify: true
-  sni: off,jp
-  type: hysteria2
-- name: 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
-  server: 74.208.55.79
-  port: 8445
-  udp: true
-  type: hysteria2
-  password: capadm3ef1363f:1GdM6pA9CiqY35ffsN4UAn34
-  sni: vpn.local
-  skip-cert-verify: true
-  alpn:
-  - h3
-  obfs: salamander
-  obfs-password: JGdHdB3KKnCG9sTv
-- name: hysteria2-2169104339
-  password: oracle_hy2_pass_2026
-  port: 8443
-  server: 129.225.181.46
-  skip-cert-verify: true
-  sni: off%2525252cjp
-  type: hysteria2
-- name: hysteria2-2074570584
-  password: oracle_hy2_pass_2026
-  port: 8443
-  server: 129.225.181.46
-  skip-cert-verify: true
-  type: hysteria2
 - name: hysteria2-2221084203
   password: oracle_hy2_pass_2026
   port: 8443
@@ -326,34 +339,34 @@ proxies:
   skip-cert-verify: true
   sni: 129.225.181.46%25252cjp
   type: hysteria2
-- name: hysteria2-2170289341
+- name: hysteria2-2185585333
   password: oracle_hy2_pass_2026
   port: 8443
   server: 129.225.181.46
   skip-cert-verify: true
-  sni: off%252525252cjp
+  sni: bing.com%252cjp%252cjp
   type: hysteria2
-- name: 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  server: us014.fjolskylduoryggisverndar.com
-  port: 443
-  udp: true
-  type: anytls
-  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
-  sni: us014.fjolskylduoryggisverndar.com
-  skip-cert-verify: false
-- name: 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
-  server: 8c09515a-tk7400-tlvq5w-1jcwu.pccw3.hyhuawei.com
-  port: 443
-  udp: true
-  type: tuic
-  uuid: f93486ce-cc84-11ed-9e98-f23c913c8d2b
-  password: f93486ce-cc84-11ed-9e98-f23c913c8d2b
-  sni: 8c09515a-tk7400-tlvq5w-1jcwu.pccw3.hyhuawei.com
-  skip-cert-verify: false
-  congestion-controller: bbr
-  udp-relay-mode: native
-  alpn:
-  - h3
+- name: hysteria2-2144887818
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: off%252cjp
+  type: hysteria2
+- name: hysteria2-2140132005
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: bing.com%2cjp
+  type: hysteria2
+- name: hysteria2-2178810326
+  password: oracle_hy2_pass_2026
+  port: 8443
+  server: 129.225.181.46
+  skip-cert-verify: true
+  sni: off%2cjp%2cjp
+  type: hysteria2
 - name: 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   server: 46b61821-tki800-tlwmty-1gevg.pccw3.hyhuawei.com
   port: 443
@@ -380,37 +393,30 @@ proxies:
   udp-relay-mode: native
   alpn:
   - h3
-- password: d97d007d55ba3d5ce8184c626c036550
-  port: 8444
-  server: 168.110.45.7
-  skip-cert-verify: true
-  sni: www.bing.com
+- name: 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
+  server: us014.fjolskylduoryggisverndar.com
+  port: 443
+  udp: true
   type: anytls
+  password: 01a2471c-8430-7592-81d4-f7ae9bfa2a00
+  sni: us014.fjolskylduoryggisverndar.com
+  skip-cert-verify: false
+- name: 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  server: oshk01.somethingstranges.com
+  port: 8888
   udp: true
-  name: JP - zhuhai.uk 03 [5151499ebe431b8c]
-- alpn:
-  - h3
-  congestion-controller: cubic
-  name: 🇺🇸US_143|635KB/s|M003-260806
-  password: alvin9999.com
-  port: 33556
-  server: quick2.634570.xyz
-  sni: quick2.634570.xyz
-  type: tuic
+  type: anytls
+  password: IhON69C2
+  sni: download.mihoyo.yuanshen.com
+  skip-cert-verify: true
+- name: 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
+  server: ostw01.somethingstranges.com
+  port: 8888
   udp: true
-  udp-relay-mode: native
-  uuid: 4aa8b639-21ab-45df-acf3-1b9f9a605e35
-- name: US 🇺🇸 | @Raydikalx | A097E9
-  server: quick2.634570.xyz
-  port: 33556
-  type: tuic
-  uuid: 4aa8b639-21ab-45df-acf3-1b9f9a605e35
-  password: alvin9999.com
-  congestion-controller: bbr
-  udp-relay-mode: native
-  sni: quick2.634570.xyz
-  alpn:
-  - h3
+  type: anytls
+  password: IhON69C2
+  sni: download.mihoyo.yuanshen.com
+  skip-cert-verify: true
 proxy-groups:
 - name: 自动-综合最快
   type: url-test
@@ -420,86 +426,50 @@ proxy-groups:
   timeout: 2000
   lazy: false
   proxies: &id002
-  - hysteria2-16.216.65.131-8443-US
-  - US 🇺🇸 | @Raydikalx | 6E6A6C
-  - hysteria2-2152213181
+  - 🇺🇸 美国 | USA 19
   - 🇺🇸 美国 (United States) 639 ⚡282.7M
+  - hysteria2-16.216.65.131-8443-US
+  - hysteria2-2152213181
+  - US 🇺🇸 | @Raydikalx | 6E6A6C
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
   - 🇺🇸 美国 | USA 17
   - US 🇺🇸 | @Raydikalx | 8C92C0
-  - '[US] CAP-01 static'
   - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
-  - '[US] CAP-01 static #3'
+  - '[US] CAP-01 static'
   - '[US] CAP-01 static #2'
+  - 🇺🇸 美国 | USA 15
+  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - '[US] CAP-01 static #3'
   - '[US] CAP-01 static #4'
   - 🇯🇵 日本 (Japan) 898 ⚡211.4M R57
-  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
-  - trojan-2140635968
-  - '@OutlineReleasedKey #4'
   - 🌐 其他 01
-  - US 🇺🇸 | @Raydikalx | 38DF3E
+  - 🇯🇵 日本 | JPN 7
   - trojan-2133761626
-  - hysteria2-1828373602
-  - US 🇺🇸 | @Raydikalx | 132F8A
+  - trojan-2140635968
   - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
+  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
-  - '@OutlineReleasedKey #5'
-  - hysteria2-2140132005
-  - hysteria2-2193745167
-  - hysteria2-2132840312
-  - hysteria2-2149753975
-  - hysteria2-2140132017
+  - '@OutlineReleasedKey #4'
+  - '[GB] CAP-01 static'
+  - US 🇺🇸 | @Raydikalx | 38DF3E
   - hysteria2-2132840315
-  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - US 🇺🇸 | @Raydikalx | 132F8A
+  - hysteria2-2075649694
+  - hysteria2-2052923665
   - hysteria2-2169104339
-  - hysteria2-2074570584
+  - hysteria2-2171505926
+  - hysteria2-2140132017
   - hysteria2-2221084203
-  - hysteria2-2170289341
-  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
+  - hysteria2-2185585333
+  - hysteria2-2144887818
+  - hysteria2-2140132005
+  - hysteria2-2178810326
   - 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   - 🇭🇰 中国香港 (Hong Kong) 1284 (家宽·原生) ⚡134.6M
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
-  - 🇺🇸US_143|635KB/s|M003-260806
-  - US 🇺🇸 | @Raydikalx | A097E9
-- name: 自动-hysteria2
-  type: url-test
-  url: https://cp.cloudflare.com/generate_204
-  interval: 600
-  tolerance: 100
-  timeout: 2000
-  lazy: true
-  proxies:
-  - hysteria2-16.216.65.131-8443-US
-  - US 🇺🇸 | @Raydikalx | 6E6A6C
-  - hysteria2-2152213181
-  - 🇺🇸 美国 (United States) 639 ⚡282.7M
-  - 🇺🇸 美国 | USA 17
-  - US 🇺🇸 | @Raydikalx | 8C92C0
-  - '[US] CAP-01 static'
-  - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
-  - '[US] CAP-01 static #3'
-  - '[US] CAP-01 static #2'
-  - '[US] CAP-01 static #4'
-  - '@OutlineReleasedKey #4'
-  - 🌐 其他 01
-  - US 🇺🇸 | @Raydikalx | 38DF3E
-  - hysteria2-1828373602
-  - US 🇺🇸 | @Raydikalx | 132F8A
-  - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
-  - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
-  - '@OutlineReleasedKey #5'
-  - hysteria2-2140132005
-  - hysteria2-2193745167
-  - hysteria2-2132840312
-  - hysteria2-2149753975
-  - hysteria2-2140132017
-  - hysteria2-2132840315
-  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
-  - hysteria2-2169104339
-  - hysteria2-2074570584
-  - hysteria2-2221084203
-  - hysteria2-2170289341
+  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
 - name: 自动-anytls
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -508,10 +478,53 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
+  - 🇺🇸 美国 | USA 19
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
+  - 🇺🇸 美国 | USA 15
+  - 🇯🇵 日本 | JPN 7
   - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
+- name: 自动-hysteria2
+  type: url-test
+  url: https://cp.cloudflare.com/generate_204
+  interval: 600
+  tolerance: 100
+  timeout: 2000
+  lazy: true
+  proxies:
+  - 🇺🇸 美国 (United States) 639 ⚡282.7M
+  - hysteria2-16.216.65.131-8443-US
+  - hysteria2-2152213181
+  - US 🇺🇸 | @Raydikalx | 6E6A6C
+  - 🇺🇸 美国 | USA 17
+  - US 🇺🇸 | @Raydikalx | 8C92C0
+  - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
+  - '[US] CAP-01 static'
+  - '[US] CAP-01 static #2'
+  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - '[US] CAP-01 static #3'
+  - '[US] CAP-01 static #4'
+  - 🌐 其他 01
+  - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
+  - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
+  - '@OutlineReleasedKey #4'
+  - '[GB] CAP-01 static'
+  - US 🇺🇸 | @Raydikalx | 38DF3E
+  - hysteria2-2132840315
+  - US 🇺🇸 | @Raydikalx | 132F8A
+  - hysteria2-2075649694
+  - hysteria2-2052923665
+  - hysteria2-2169104339
+  - hysteria2-2171505926
+  - hysteria2-2140132017
+  - hysteria2-2221084203
+  - hysteria2-2185585333
+  - hysteria2-2144887818
+  - hysteria2-2140132005
+  - hysteria2-2178810326
 - name: 自动-tuic
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -521,11 +534,8 @@ proxy-groups:
   lazy: true
   proxies:
   - 🇯🇵 日本 (Japan) 898 ⚡211.4M R57
-  - 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
   - 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   - 🇭🇰 中国香港 (Hong Kong) 1284 (家宽·原生) ⚡134.6M
-  - 🇺🇸US_143|635KB/s|M003-260806
-  - US 🇺🇸 | @Raydikalx | A097E9
 - name: 自动-trojan
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -534,8 +544,8 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
-  - trojan-2140635968
   - trojan-2133761626
+  - trojan-2140635968
 - name: 自动选择
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -552,24 +562,25 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
+  - 🇺🇸 美国 | USA 19
+  - 🇺🇸 美国 (United States) 639 ⚡282.7M
   - hysteria2-16.216.65.131-8443-US
   - US 🇺🇸 | @Raydikalx | 6E6A6C
-  - 🇺🇸 美国 (United States) 639 ⚡282.7M
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
   - 🇺🇸 美国 | USA 17
   - US 🇺🇸 | @Raydikalx | 8C92C0
-  - '[US] CAP-01 static'
   - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
-  - '[US] CAP-01 static #3'
+  - '[US] CAP-01 static'
   - '[US] CAP-01 static #2'
+  - 🇺🇸 美国 | USA 15
+  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - '[US] CAP-01 static #3'
   - '[US] CAP-01 static #4'
   - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - US 🇺🇸 | @Raydikalx | 38DF3E
   - US 🇺🇸 | @Raydikalx | 132F8A
-  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
   - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - 🇺🇸US_143|635KB/s|M003-260806
-  - US 🇺🇸 | @Raydikalx | A097E9
 - name: 地区-香港
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -578,9 +589,18 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
-  - 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
   - 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   - 🇭🇰 中国香港 (Hong Kong) 1284 (家宽·原生) ⚡134.6M
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+- name: 地区-台湾
+  type: url-test
+  url: https://cp.cloudflare.com/generate_204
+  interval: 600
+  tolerance: 100
+  timeout: 2000
+  lazy: true
+  proxies:
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
 - name: 地区-日本
   type: url-test
   url: https://cp.cloudflare.com/generate_204
@@ -590,9 +610,18 @@ proxy-groups:
   lazy: true
   proxies:
   - 🇯🇵 日本 (Japan) 898 ⚡211.4M R57
+  - 🇯🇵 日本 | JPN 7
   - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
   - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
+- name: 地区-英国
+  type: url-test
+  url: https://cp.cloudflare.com/generate_204
+  interval: 600
+  tolerance: 100
+  timeout: 2000
+  lazy: true
+  proxies:
+  - '[GB] CAP-01 static'
 - name: 故障转移
   type: fallback
   url: https://cp.cloudflare.com/generate_204
@@ -607,48 +636,50 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
-  - hysteria2-16.216.65.131-8443-US
-  - US 🇺🇸 | @Raydikalx | 6E6A6C
-  - hysteria2-2152213181
+  - 🇺🇸 美国 | USA 19
   - 🇺🇸 美国 (United States) 639 ⚡282.7M
+  - hysteria2-16.216.65.131-8443-US
+  - hysteria2-2152213181
+  - US 🇺🇸 | @Raydikalx | 6E6A6C
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
   - 🇺🇸 美国 | USA 17
   - US 🇺🇸 | @Raydikalx | 8C92C0
-  - '[US] CAP-01 static'
   - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
-  - '[US] CAP-01 static #3'
+  - '[US] CAP-01 static'
   - '[US] CAP-01 static #2'
+  - 🇺🇸 美国 | USA 15
+  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - '[US] CAP-01 static #3'
   - '[US] CAP-01 static #4'
   - 🇯🇵 日本 (Japan) 898 ⚡211.4M R57
-  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
-  - trojan-2140635968
-  - '@OutlineReleasedKey #4'
   - 🌐 其他 01
-  - US 🇺🇸 | @Raydikalx | 38DF3E
+  - 🇯🇵 日本 | JPN 7
   - trojan-2133761626
-  - hysteria2-1828373602
-  - US 🇺🇸 | @Raydikalx | 132F8A
+  - trojan-2140635968
   - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
+  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
-  - '@OutlineReleasedKey #5'
-  - hysteria2-2140132005
-  - hysteria2-2193745167
-  - hysteria2-2132840312
-  - hysteria2-2149753975
-  - hysteria2-2140132017
+  - '@OutlineReleasedKey #4'
+  - '[GB] CAP-01 static'
+  - US 🇺🇸 | @Raydikalx | 38DF3E
   - hysteria2-2132840315
-  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - US 🇺🇸 | @Raydikalx | 132F8A
+  - hysteria2-2075649694
+  - hysteria2-2052923665
   - hysteria2-2169104339
-  - hysteria2-2074570584
+  - hysteria2-2171505926
+  - hysteria2-2140132017
   - hysteria2-2221084203
-  - hysteria2-2170289341
-  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
+  - hysteria2-2185585333
+  - hysteria2-2144887818
+  - hysteria2-2140132005
+  - hysteria2-2178810326
   - 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   - 🇭🇰 中国香港 (Hong Kong) 1284 (家宽·原生) ⚡134.6M
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
-  - 🇺🇸US_143|635KB/s|M003-260806
-  - US 🇺🇸 | @Raydikalx | A097E9
+  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
   - 故障转移
 - name: 稳定-TCP
   type: url-test
@@ -658,12 +689,17 @@ proxy-groups:
   timeout: 2000
   lazy: true
   proxies:
+  - 🇺🇸 美国 | USA 19
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
-  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
-  - trojan-2140635968
+  - 🇺🇸 美国 | USA 15
+  - 🇯🇵 日本 | JPN 7
   - trojan-2133761626
+  - trojan-2140635968
+  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
 - name: 手动
   type: select
   proxies:
@@ -672,56 +708,60 @@ proxy-groups:
   - 自动-综合最快
   - 自动选择
   - 稳定-TCP
-  - 自动-hysteria2
   - 自动-anytls
+  - 自动-hysteria2
   - 自动-tuic
   - 自动-trojan
   - 地区-美国
   - 地区-香港
+  - 地区-台湾
   - 地区-日本
+  - 地区-英国
   - 故障转移
-  - hysteria2-16.216.65.131-8443-US
-  - US 🇺🇸 | @Raydikalx | 6E6A6C
-  - hysteria2-2152213181
+  - 🇺🇸 美国 | USA 19
   - 🇺🇸 美国 (United States) 639 ⚡282.7M
+  - hysteria2-16.216.65.131-8443-US
+  - hysteria2-2152213181
+  - US 🇺🇸 | @Raydikalx | 6E6A6C
+  - 🇺🇸 美国 | USA 2 [2]
   - 🇺🇸 美国 | USA 2
   - 🇺🇸 美国 | USA 17
   - US 🇺🇸 | @Raydikalx | 8C92C0
-  - '[US] CAP-01 static'
   - 🇺🇸 美国 (United States) 1783 (家宽·原生) ⚡157.2M ⚠R ⚠TLS
-  - '[US] CAP-01 static #3'
+  - '[US] CAP-01 static'
   - '[US] CAP-01 static #2'
+  - 🇺🇸 美国 | USA 15
+  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - '[US] CAP-01 static #3'
   - '[US] CAP-01 static #4'
   - 🇯🇵 日本 (Japan) 898 ⚡211.4M R57
-  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
-  - trojan-2140635968
-  - '@OutlineReleasedKey #4'
   - 🌐 其他 01
-  - US 🇺🇸 | @Raydikalx | 38DF3E
+  - 🇯🇵 日本 | JPN 7
   - trojan-2133761626
-  - hysteria2-1828373602
-  - US 🇺🇸 | @Raydikalx | 132F8A
+  - trojan-2140635968
   - 🇯🇵 日本 (Japan) 1020 ⚡184.1M
+  - 🇺🇸 美国 (United States) 1710 ⚡33.1M R42
   - 🇯🇵 日本 (Japan) 1335 ⚡122.6M
-  - '@OutlineReleasedKey #5'
-  - hysteria2-2140132005
-  - hysteria2-2193745167
-  - hysteria2-2132840312
-  - hysteria2-2149753975
-  - hysteria2-2140132017
+  - '@OutlineReleasedKey #4'
+  - '[GB] CAP-01 static'
+  - US 🇺🇸 | @Raydikalx | 38DF3E
   - hysteria2-2132840315
-  - 🇺🇸 美国 (United States) 1785 (家宽·原生) ⚡143.8M ⚠R ⚠TLS
+  - US 🇺🇸 | @Raydikalx | 132F8A
+  - hysteria2-2075649694
+  - hysteria2-2052923665
   - hysteria2-2169104339
-  - hysteria2-2074570584
+  - hysteria2-2171505926
+  - hysteria2-2140132017
   - hysteria2-2221084203
-  - hysteria2-2170289341
-  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
-  - 🇭🇰 中国香港 (Hong Kong) 1140 (家宽·原生·Gemini) ⚡164.3M
+  - hysteria2-2185585333
+  - hysteria2-2144887818
+  - hysteria2-2140132005
+  - hysteria2-2178810326
   - 🇭🇰 中国香港 (Hong Kong) 1339 (家宽·原生) ⚡122.0M
   - 🇭🇰 中国香港 (Hong Kong) 1284 (家宽·原生) ⚡134.6M
-  - JP - zhuhai.uk 03 [5151499ebe431b8c]
-  - 🇺🇸US_143|635KB/s|M003-260806
-  - US 🇺🇸 | @Raydikalx | A097E9
+  - 🇺🇸 美国 (United States) 1713 ⚡31.7M R42
+  - 🇭🇰 中国香港 (Hong Kong) 1751 (家宽·原生) ⚡81.2M ⚠TLS
+  - 🇹🇼 中国台湾 (Taiwan) 1776 (家宽·原生) ⚡7.7M ⚠TLS
 rules:
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
 - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
