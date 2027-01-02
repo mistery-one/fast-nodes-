@@ -523,6 +523,8 @@ def _coerce_number(value):
 
 
 def _has_text_value(value) -> bool:
+    if isinstance(value, float) and not math.isfinite(value):
+        return False
     return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(str(value).strip())
 
 
@@ -561,6 +563,10 @@ def normalize_node(p: dict):
             return None
     elif ptype == "hysteria":
         if not any(_has_text_value(p.get(k)) for k in ("auth-str", "auth_str", "auth")):
+            return None
+        # mihomo requires both bandwidth fields for Hysteria v1; reject incomplete
+        # nodes here so the probe YAML and the published profile always parse.
+        if not all(_has_text_value(p.get(k)) for k in ("up", "down")):
             return None
 
     allowed_fields = _NODE_ALLOWED_FIELDS[ptype]
@@ -601,9 +607,7 @@ def normalize_node(p: dict):
             return None
         node[key] = coerced_number
     for key in ("up", "down"):
-        if key in node and (
-            isinstance(node[key], (dict, list, bool)) or not isinstance(node[key], (int, float, str))
-        ):
+        if key in node and not _has_text_value(node[key]):
             return None
     if "ports" in node:
         ports = node["ports"]

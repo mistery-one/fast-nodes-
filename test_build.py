@@ -295,6 +295,8 @@ class ConnectionIdentityTests(unittest.TestCase):
                 "server": "example.com",
                 "port": 443,
                 "auth-str": "secret",
+                "up": "10 Mbps",
+                "down": "50 Mbps",
                 "obfs": "xplus",
                 "obfs-password": "obfs-secret",
             }
@@ -302,6 +304,41 @@ class ConnectionIdentityTests(unittest.TestCase):
         self.assertIsNotNone(node)
         self.assertEqual(node["obfs"], "xplus")
         self.assertEqual(node["obfs-password"], "obfs-secret")
+
+    def test_normalize_hysteria_requires_bandwidth_fields(self):
+        base = {
+            "type": "hysteria",
+            "name": "hy-bandwidth",
+            "server": "example.com",
+            "port": 443,
+            "auth-str": "secret",
+        }
+        self.assertIsNone(build.normalize_node(base))
+        for missing in ("up", "down"):
+            candidate = dict(base, up="10 Mbps", down="50 Mbps")
+            candidate.pop(missing)
+            self.assertIsNone(build.normalize_node(candidate))
+        self.assertIsNone(build.normalize_node(dict(base, up=" ", down="50 Mbps")))
+        self.assertIsNotNone(build.normalize_node(dict(base, up="10 Mbps", down="50 Mbps")))
+        self.assertIsNotNone(build.normalize_node(dict(base, up=10, down=50)))
+
+    def test_normalize_rejects_non_finite_bandwidth_fields(self):
+        for ptype, auth in (
+            ("hysteria", {"auth-str": "secret"}),
+            ("hysteria2", {"password": "secret"}),
+        ):
+            base = {
+                "type": ptype,
+                "name": f"{ptype}-finite",
+                "server": "example.com",
+                "port": 443,
+                **auth,
+            }
+            for bad in (float("nan"), float("inf"), float("-inf")):
+                with self.subTest(ptype=ptype, bad=bad):
+                    self.assertIsNone(build.normalize_node(dict(base, up=bad, down="50 Mbps")))
+                    self.assertIsNone(build.normalize_node(dict(base, up="10 Mbps", down=bad)))
+            self.assertIsNotNone(build.normalize_node(dict(base, up=10, down=50)))
 
 
 class FetchTests(unittest.TestCase):
